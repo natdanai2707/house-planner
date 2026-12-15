@@ -1,0 +1,47 @@
+{
+ "laminate_dark": {
+  "photo": "01-fl1-foyer-altar.jpg",
+  "crop": [
+   455,
+   1540,
+   700,
+   1880
+  ],
+  "size_m": [
+   0.3,
+   0.42
+  ],
+  "photo_mean_hex": "#574848",
+  "normalised_to": "#4A3D36"
+ },
+ "stone_panel": {
+  "photo": "01-fl1-foyer-altar.jpg",
+  "crop": [
+   205,
+   420,
+   340,
+   1330
+  ],
+  "size_m": [
+   0.32,
+   1.28
+  ],
+  "photo_mean_hex": "#81766D",
+  "normalised_to": "#B4B1AA"
+ },
+ "white_door": {
+  "photo": "03-fl1-kitchen-cooking-wall.jpg",
+  "crop": [
+   130,
+   160,
+   430,
+   620
+  ],
+  "size_m": [
+   0.4,
+   0.4
+  ],
+  "photo_mean_hex": "#C5C6BE",
+  "normalised_to": "#ECEBE6"
+ }
+}

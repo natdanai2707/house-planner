@@ -146,3 +146,23 @@ export function marbleTileTexture(hex: string, tileMm: [number, number], seed = 
   }
   return { map: tex(c), size };
 }
+
+/** Normal map from the luminance of a texture canvas (grout lines, plank joints, grain) – PROMPT-2 phase B. */
+export function normalFromCanvas(src: HTMLCanvasElement, strength = 1, maxSize = 512) {
+  const s = Math.min(1, maxSize / Math.max(src.width, src.height));
+  const w = Math.max(4, Math.round(src.width * s)), h = Math.max(4, Math.round(src.height * s));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d')!; g.drawImage(src, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data;
+  const L = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) L[i] = (0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]) / 255;
+  const out = g.createImageData(w, h);
+  const at = (x: number, y: number) => L[((y + h) % h) * w + ((x + w) % w)];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const dx = (at(x + 1, y) - at(x - 1, y)) * strength * (w / 256), dy = (at(x, y + 1) - at(x, y - 1)) * strength * (h / 256);
+    const n = 1 / Math.hypot(dx, dy, 1), i = (y * w + x) * 4;
+    out.data[i] = (-dx * n * 0.5 + 0.5) * 255; out.data[i + 1] = (dy * n * 0.5 + 0.5) * 255; out.data[i + 2] = (n * 0.5 + 0.5) * 255; out.data[i + 3] = 255;
+  }
+  g.putImageData(out, 0, 0);
+  return tex(c, false);
+}
