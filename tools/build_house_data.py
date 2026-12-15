@@ -420,13 +420,13 @@ FURNITURE = [
       top="ไม้โอ๊คอ่อน", base="ขาเดี่ยวลอน 2 ขา", note="โต๊ะ 8 ที่นั่ง 2.40 x 0.95 ตามเรนเดอร์ (เจ้าของบ้านเลือก) A-15 เป็นโต๊ะ 2.00 x 0.80"),
     F("ff_dining_chairs_n", "fl1_dining", "chair_row", [750, 3150, 3050, 3650], 800, "render 01, 02", conf="estimate", count=4, facing="south"),
     F("ff_dining_chairs_s", "fl1_dining", "chair_row", [750, 4600, 3050, 5100], 800, "render 01, 02", conf="estimate", count=4, facing="north"),
-    F("ff_sofa_l", "fl1_living", "sofa_l", [4300, 2900, 5000, 5200], 800, "A-15"),
+    F("ff_sofa_l", "fl1_living", "sofa_l", [4300, 2900, 5000, 5200], 800, "A-15", facing="east"),
     F("ff_armchair_a", "fl1_living", "armchair", [5100, 2900, 6200, 3600], 800, "A-15"),
-    F("ff_armchair_b", "fl1_living", "armchair", [5600, 3700, 6200, 5000], 800, "A-15"),
-    F("ff_br1_bed", "fl1_bedroom1", "bed", [650, 11730, 2350, 13730], 450, "A-15", headboard="south"),
+    F("ff_armchair_b", "fl1_living", "armchair", [5600, 3700, 6200, 5000], 800, "A-15", facing="west"),
+    F("ff_br1_bed", "fl1_bedroom1", "bed", [650, 11730, 2350, 13730], 450, "A-15", headboard="south", facing="north"),
     F("ff_br1_side_a", "fl1_bedroom1", "side_table_round", [600, 11800, 1000, 12200], 500, "A-15"),
     F("ff_br1_side_b", "fl1_bedroom1", "side_table_round", [2350, 11800, 2750, 12200], 500, "A-15"),
-    F("ff_br1_armchair", "fl1_bedroom1", "armchair_round", [3000, 12300, 3800, 13100], 750, "A-15"),
+    F("ff_br1_armchair", "fl1_bedroom1", "armchair_round", [3000, 12300, 3800, 13100], 750, "A-15", facing="west"),
     F("ff_br1_desk", "fl1_bedroom1", "desk", [700, 10700, 1200, 11200], 750, "A-15"),
     F("ff_car_1", "fl1_carport", "car", [4300, 10200, 6100, 14400], 1500, "A-15"),
     F("ff_car_2", "fl1_carport", "car", [6600, 10200, 8500, 14400], 1600, "A-15"),
@@ -537,6 +537,68 @@ def finalize():
         c["eye"] = lv[c["room"]] + 1200
         c["eye_note"] = "z ตา = ระดับพื้นห้อง + 1.20 ม."
 
+# ---------------- site / fence (A-11.2) ----------------
+SITE = {
+    "boundary": [[-2100, -500], [12400, -500], [12400, 16500], [-2100, 16500]],
+    "ground_level": 200, "road_level": 0, "src": "A-11.2", "conf": "scaled",
+    "note": "ที่ดิน 14.50 x 17.00 ม. ระยะร่น ตะวันตก 2.00 ตะวันออก 1.50 เหนือ 2.80 ใต้ 2.60",
+    "fences": [
+        {"id": "fence_front_w", "type": "wall_bar", "path": [[-2100, 16500], [4000, 16500]], "wall_h": 600, "height": 1500, "colour_key": "fence_bronze",
+         "src": "A-11.2, cover", "conf": "estimate", "note": "ผนังเตี้ยฉาบทาสี + รั้วเหล็กแนวตั้งสีบรอนซ์ (ภาพปก)"},
+        {"id": "gate_front", "type": "sliding_gate", "path": [[4000, 16500], [10900, 16500]], "height": 1500, "colour_key": "fence_bronze",
+         "src": "A-11.2, cover", "conf": "estimate", "note": "ประตูรั้วเลื่อน 6.90"},
+        {"id": "fence_front_e", "type": "wall", "path": [[10900, 16500], [12400, 16500]], "height": 1800, "src": "A-11.2, cover", "conf": "estimate"},
+        {"id": "fence_w", "type": "wall", "path": [[-2100, -500], [-2100, 16500]], "height": 1800, "src": "A-11.2", "conf": "estimate"},
+        {"id": "fence_e", "type": "wall", "path": [[12400, -500], [12400, 16500]], "height": 1800, "src": "A-11.2", "conf": "estimate"},
+        {"id": "fence_n", "type": "wall", "path": [[-2100, -500], [12400, -500]], "height": 1800, "src": "A-11.2", "conf": "estimate"},
+    ],
+    "paving": [{"id": "drive", "polygon": [[4000, 14600], [10900, 14600], [10900, 16500], [4000, 16500]], "level": 100, "src": "A-11.2 (ทางลาด)"}],
+}
+
+# ---------------- curtains / blinds (renders) ----------------
+DRESSINGS = [
+    {"id": "cur_d7a", "opening": "fl1_d7a", "type": "curtain", "layers": ["sheer", "drape"], "colour_key": "curtain_sheer", "src": "render 01, 02"},
+    {"id": "cur_d7b", "opening": "fl1_d7b", "type": "curtain", "layers": ["sheer", "drape"], "colour_key": "curtain_sheer", "src": "render 01"},
+    {"id": "cur_d15", "opening": "fl1_d15", "type": "curtain", "layers": ["sheer", "drape"], "colour_key": "curtain_sheer", "src": "render 02"},
+    {"id": "cur_d14", "opening": "fl1_d14", "type": "curtain", "layers": ["sheer", "drape"], "colour_key": "curtain_sheer", "src": "render 08"},
+    {"id": "cur_d13", "opening": "fl2_d13", "type": "curtain", "layers": ["sheer", "drape"], "colour_key": "curtain_sheer", "src": "render 11"},
+    {"id": "cur_d20", "opening": "fl2_d20", "type": "curtain", "layers": ["sheer", "drape"], "colour_key": "curtain_sheer", "src": "render 12"},
+    {"id": "cur_d18", "opening": "fl2_d18", "type": "curtain", "layers": ["sheer"], "colour_key": "curtain_sheer", "src": "render 17, 20"},
+    {"id": "cur_d17", "opening": "fl2_d17", "type": "curtain", "layers": ["sheer"], "colour_key": "curtain_sheer", "src": "render 10"},
+    {"id": "bl_w7", "opening": "fl2_w7", "type": "blind", "colour_key": "wood_oak_laminate", "src": "render 11"},
+    {"id": "bl_w9a", "opening": "fl2_w9a", "type": "blind", "colour_key": "wood_oak_laminate", "src": "render 12"},
+    {"id": "bl_w9b", "opening": "fl2_w9b", "type": "blind", "colour_key": "wood_oak_laminate", "src": "render 14"},
+    {"id": "bl_w2", "opening": "fl1_w2", "type": "blind", "colour_key": "wood_oak_laminate", "src": "estimate"},
+]
+
+# ---------------- beams (S-02..S-04; generated along column lines) ----------------
+def gen_beams():
+    out = []
+    for fl, z_top, depth in (("FL1", 3900, 400), ("FL2", 7200, 400)):
+        cs = [c["center"] for c in COLS if c["floor"] == fl]
+        seen = set()
+        for i, a in enumerate(cs):
+            for j, b in enumerate(cs):
+                if j <= i: continue
+                for ax in (0, 1):
+                    o = 1 - ax
+                    if abs(a[o] - b[o]) > 60: continue
+                    lo, hi = sorted((a[ax], b[ax]))
+                    if hi - lo > 6500: continue
+                    # nearest neighbour only
+                    if any(abs(c[o] - a[o]) <= 60 and lo < c[ax] < hi for c in cs): continue
+                    key = (fl, ax, round(a[o]), lo, hi)
+                    if key in seen: continue
+                    seen.add(key)
+                    if ax == 1:
+                        r = [a[0] - 100, lo, a[0] + 100, hi]
+                    else:
+                        r = [lo, a[1] - 100, hi, a[1] + 100]
+                    out.append({"id": f"{fl.lower()}_b{len(out):02d}", "floor": fl, "rect": r, "top": z_top, "bottom": z_top - depth,
+                                "size": "200x400", "src": "S-02..S-04", "conf": "estimate", "note": "สร้างจากแนวเสาที่อยู่ติดกัน ขนาดทั่วไป 200x400"})
+    return out
+BEAMS = gen_beams()
+
 def main():
     finalize()
     data = {
@@ -551,7 +613,7 @@ def main():
         },
         "grid": GRID, "floors": FLOORS, "levels": LEVELS, "rooms": ROOMS, "walls": WALLS, "columns": COLS,
         "openings": OPENINGS, "stair": STAIR, "voids": VOIDS, "balconies": BALCONIES, "railings": RAILINGS,
-        "planters": PLANTERS, "canopies": CANOPIES, "roof": ROOF, "facade": FACADE,
+        "planters": PLANTERS, "canopies": CANOPIES, "roof": ROOF, "facade": FACADE, "site": SITE, "dressings": DRESSINGS, "beams": BEAMS,
         "builtins": BUILTINS, "fixtures": FIXTURES, "mounting_heights": MOUNTING, "furniture": FURNITURE,
         "materials": MATERIALS, "render_cameras": CAMERAS,
     }

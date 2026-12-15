@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>บ้าน B8 · 3D Home Planner</title>
+  <meta name="theme-color" content="#f4f1ec" />
+</head>
+<body>
+  <div id="app">
+    <header id="top">
+      <div class="brand"><b>บ้าน B8</b><span>The Olive Nature Park</span></div>
+      <div class="seg" id="views" role="group" aria-label="มุมมอง">
+        <button data-view="iso" class="on" title="มุมมอง 3D">3D</button>
+        <button data-view="plan" title="แปลน 2D">แปลน</button>
+        <button data-view="walk" title="เดินในบ้าน">เดิน</button>
+      </div>
+      <div class="seg" id="floors" role="group" aria-label="ชั้น">
+        <button data-floor="FL1">ชั้น 1</button>
+        <button data-floor="FL2">ชั้น 2</button>
+        <button data-floor="ALL" class="on">ทั้งหลัง</button>
+      </div>
+      <select id="roomSel" aria-label="เลือกห้อง"></select>
+      <div class="tools">
+        <button id="btnMeasure" title="วัดระยะ (M)">📏 <span>วัด</span></button>
+        <button id="btnUndo" title="ย้อนกลับ (Ctrl+Z)">↶</button>
+        <button id="btnRedo" title="ทำซ้ำ (Ctrl+Y)">↷</button>
+        <button id="btnFile" title="บันทึก/เปิด/ส่งออก">💾 <span>ไฟล์</span></button>
+      </div>
+    </header>
+
+    <div id="stage">
+      <canvas id="c"></canvas>
+      <div id="labels"></div>
+      <div id="hint"></div>
+      <div id="joy"><div id="joyKnob"></div></div>
+      <div id="walkHelp">คลิกเพื่อหมุนมุมมอง · WASD เดิน · Shift วิ่ง · Esc ออก</div>
+    </div>
+
+    <aside id="left" class="panel">
+      <div class="phead"><b>คลังเฟอร์นิเจอร์</b><button class="close" data-close="left">✕</button></div>
+      <div id="cats" class="chips"></div>
+      <div id="lib" class="lib"></div>
+      <div class="sect">
+        <b>แสดงผล</b>
+        <label><input type="checkbox" id="tBuiltins" checked /> บิลท์อิน (ล็อก)</label>
+        <label><input type="checkbox" id="tFurniture" checked /> เฟอร์นิเจอร์ลอยตัว</label>
+        <label><input type="checkbox" id="tCurtains" checked /> ม่าน/มู่ลี่</label>
+        <label><input type="checkbox" id="tRoof" checked /> หลังคา (ซ่อนเองเมื่อตัด)</label>
+        <label><input type="checkbox" id="tLow" /> ผนังเตี้ย ~1.0 ม.</label>
+        <label><input type="checkbox" id="tSite" checked /> รั้ว/ภายนอก</label>
+      </div>
+    </aside>
+
+    <aside id="right" class="panel">
+      <div class="phead"><b id="roomTitle">ห้อง</b><button class="close" data-close="right">✕</button></div>
+      <div id="editor"></div>
+      <div id="roomList"></div>
+    </aside>
+
+    <footer id="bottom">
+      <button class="mob" id="openLeft">＋ เพิ่ม</button>
+      <label class="cut">ตัดที่ <input type="range" id="cut" min="0" max="9500" step="50" value="9500" /> <output id="cutVal">ทั้งหลัง</output></label>
+      <button class="mob" id="openRight">☰ ห้อง</button>
+    </footer>
+
+    <dialog id="fileDlg">
+      <form method="dialog" class="dlg">
+        <h3>เลย์เอาต์</h3>
+        <div class="row"><input id="layoutName" placeholder="ชื่อเลย์เอาต์" /><button type="button" id="btnSave">บันทึก</button></div>
+        <ul id="layouts"></ul>
+        <div class="row wrap">
+          <button type="button" id="btnExport">ส่งออก JSON</button>
+          <button type="button" id="btnImport">นำเข้า JSON</button>
+          <button type="button" id="btnPng">ภาพ PNG</button>
+          <button type="button" id="btnReset">ค่าเริ่มต้นตามแบบ</button>
+        </div>
+        <input type="file" id="fileIn" accept="application/json,.json" hidden />
+        <div class="row end"><button value="close">ปิด</button></div>
+      </form>
+    </dialog>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

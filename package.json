@@ -1,0 +1,36 @@
+{
+  "name": "house-planner",
+  "version": "1.0.0",
+  "description": "3D planner บ้าน B8 The Olive Nature Park สำหรับวางแผนจัดเฟอร์นิเจอร์",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "data": "python3 tools/build_house_data.py"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/natdanai2707/house-planner.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/natdanai2707/house-planner/issues"
+  },
+  "homepage": "https://github.com/natdanai2707/house-planner#readme",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  },
+  "private": true,
+  "type": "module"
+}

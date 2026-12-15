@@ -1,0 +1,595 @@
+import './style.css';
+import * as THREE from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { H, roomById, polyBBox, polyArea, polyCentroid, pointInPoly } from './data';
+import { M } from './geom';
+import { CLIP } from './materials';
+import { buildHouse } from './build/house';
+import { CATALOG, CATEGORIES, byType } from './furniture/catalog';
+import { Furniture, defaultItems, floorGroup, type FItem } from './app/furniture';
+import { Walk } from './app/walk';
+import type { XY, Room } from './types';
+
+type View = 'iso' | 'plan' | 'walk';
+type FloorMode = 'FL1' | 'FL2' | 'ALL';
+const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
+const isTouch = matchMedia('(pointer:coarse)').matches;
+if (isTouch) document.body.classList.add('touch');
+
+// ---------------- renderer & scene ----------------
+const canvas = $<HTMLCanvasElement>('#c');
+const stage = $('#stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const labelR = new CSS2DRenderer({ element: $('#labels') });
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#e8edf0');
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+scene.add(new THREE.HemisphereLight('#fdfbf6', '#b8a98f', 1.6));
+const sun = new THREE.DirectionalLight('#fff4e2', 2.4);
+sun.position.set(-8, 22, 20); sun.target.position.set(5, 0, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(isTouch ? 2048 : 4096, isTouch ? 2048 : 4096);
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 1, far: 60 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+// ---------------- house ----------------
+const hb = buildHouse();
+const houseRoot = new THREE.Group(); houseRoot.name = 'house';
+for (const g of hb.layers.values()) houseRoot.add(g);
+scene.add(houseRoot);
+hb.planSymbols.visible = false; scene.add(hb.planSymbols);
+
+// section poché (dark fill where walls are cut)
+const pocheMat = new THREE.MeshBasicMaterial({ color: '#3b3833', side: THREE.DoubleSide });
+const poche = new THREE.Mesh(new THREE.BufferGeometry(), pocheMat); poche.renderOrder = 2; scene.add(poche);
+
+// furniture
+const furn = new Furniture(hb);
+scene.add(furn.group);
+
+// ---------------- cameras ----------------
+const CENTER = new THREE.Vector3(5.2, 2, 8);
+const isoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, -100, 200);
+isoCam.position.copy(CENTER).add(new THREE.Vector3(14, 13, 17));
+isoCam.zoom = 1;
+const isoCtl = new OrbitControls(isoCam, canvas);
+isoCtl.target.copy(CENTER); isoCtl.enableDamping = true; isoCtl.dampingFactor = 0.12;
+isoCtl.maxPolarAngle = Math.PI / 2 - 0.02; isoCtl.minZoom = 0.3; isoCtl.maxZoom = 12;
+isoCtl.screenSpacePanning = true;
+
+const planCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+planCam.up.set(0, 0, -1); planCam.position.set(5.2, 60, 8); planCam.lookAt(5.2, 0, 8);
+const planCtl = new OrbitControls(planCam, canvas);
+planCtl.target.set(5.2, 0, 8); planCtl.enableRotate = false; planCtl.screenSpacePanning = true;
+planCtl.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+planCtl.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+planCtl.minZoom = 0.3; planCtl.maxZoom = 15; planCtl.enabled = false;
+
+const walkColliders = hb.colliders.filter((c) => !(c.kind === 'glass' && H.openings.find((o) => o.id === c.id)?.operation === 'slide_partition'));
+const walk = new Walk(canvas, walkColliders, () => hb.walkables.filter((w) => w.visible));
+walk.extraObstacles = () => furn.items.filter((i) => !furn.isRug(i) && furnVisible(i)).map((i) => ({ poly: furn.footprint(i), z0: furn.level(i), z1: furn.level(i) + i.h }));
+
+const HALF = 11; // iso/plan half height in metres at zoom 1
+function resize() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); labelR.setSize(w, h);
+  const a = w / Math.max(1, h);
+  for (const c of [isoCam, planCam]) { c.left = -HALF * a; c.right = HALF * a; c.top = HALF; c.bottom = -HALF; c.updateProjectionMatrix(); }
+  walk.cam.aspect = a; walk.cam.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(stage);
+
+// ---------------- state ----------------
+const S = {
+  view: 'iso' as View, floor: 'ALL' as FloorMode, cut: 9500, low: false,
+  builtins: true, furniture: true, curtains: true, roof: true, site: true,
+  room: 'fl1_living', measure: false, cat: CATEGORIES[0],
+};
+const activeCam = () => (S.view === 'iso' ? isoCam : S.view === 'plan' ? planCam : walk.cam);
+const furnVisible = (it: FItem) => S.furniture && floorShown(it.floor);
+function floorShown(f: string) {
+  if (S.view === 'walk' || S.floor === 'ALL') return true;
+  if (S.floor === 'FL1') return f === 'FL1' || f === 'SITE';
+  return true;
+}
+
+function applyVisibility() {
+  const cut = S.view === 'walk' ? 1e5 : S.cut;
+  CLIP.cut.constant = cut * M;
+  const lowAt = (S.floor === 'FL1' ? 400 : 4000) + 1000;
+  CLIP.low.constant = lowAt * M;
+  CLIP.walls[0] = S.low && S.view !== 'walk' ? CLIP.low : CLIP.cut;
+  for (const [name, g] of hb.layers) {
+    const [fl, cat] = name.split('|');
+    let v = floorShown(fl);
+    if (fl === 'ROOF') v = S.view === 'walk' || (S.roof && S.floor === 'ALL' && cut >= 8700);
+    if (fl === 'SITE') v = S.site || S.view === 'walk';
+    if (cat === 'builtins') v &&= S.builtins;
+    if (cat === 'dressings') v &&= S.curtains;
+    if (cat === 'ceiling') v &&= S.view === 'walk';
+    if (cat === 'exterior' && S.view === 'plan' && fl !== 'FL1') v &&= S.floor !== 'FL1';
+    g.visible = v;
+  }
+  furn.setVisibleFloors((f) => furnVisible({ floor: f } as FItem));
+  if (!S.furniture || S.view === 'walk') furn.hideSel(); else furn.refreshSel();
+  hb.planSymbols.visible = S.view === 'plan';
+  for (const l of hb.planSymbols.children) l.visible = S.floor === 'FL1' ? l.userData.floor === 'FL1' : l.userData.floor !== 'FL1';
+  planLabels.visible = S.view === 'plan';
+  for (const c of planLabels.children) c.visible = S.view === 'plan' && (c.userData.floor === '*' || (S.floor === 'FL1' ? c.userData.floor === 'FL1' : c.userData.floor !== 'FL1'));
+  updatePoche(); updateFurnOutline();
+  const out = $('#cutVal') as HTMLOutputElement;
+  out.textContent = S.cut >= 9500 ? 'ทั้งหลัง' : `+${(S.cut / 1000).toFixed(2)} ม.`;
+}
+
+/** Dark fill on walls/columns where the section plane cuts them. */
+function updatePoche() {
+  const pts: number[] = [];
+  const wallCut = S.low ? Math.min(S.cut, (S.floor === 'FL1' ? 400 : 4000) + 1000) : S.cut;
+  if (S.view !== 'walk') for (const c of hb.colliders) {
+    if (c.kind !== 'wall' && c.kind !== 'column') continue;
+    if (!floorShown(c.floor)) continue;
+    const z = c.kind === 'wall' ? wallCut : S.cut;
+    if (!(z > c.z0 && z < c.z1)) continue;
+    const [x0, y0, x1, y1] = c.rect, y = z * M - 0.001;
+    pts.push(x0 * M, y, y0 * M, x1 * M, y, y0 * M, x1 * M, y, y1 * M, x0 * M, y, y0 * M, x1 * M, y, y1 * M, x0 * M, y, y1 * M);
+  }
+  poche.geometry.dispose();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  poche.geometry = g;
+}
+
+// furniture outlines in plan view
+const furnOutline = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x4a443c, depthTest: false }));
+furnOutline.renderOrder = 5; scene.add(furnOutline);
+function updateFurnOutline() {
+  const v: number[] = [];
+  if (S.view === 'plan' && S.furniture) for (const it of furn.items) {
+    if (!furnVisible(it)) continue;
+    const fp = furn.footprint(it), y = (furn.level(it) + Math.min(it.h, 1100) + 5) * M;
+    for (let i = 0; i < 4; i++) { const a = fp[i], b = fp[(i + 1) % 4]; v.push(a[0] * M, y, a[1] * M, b[0] * M, y, b[1] * M); }
+  }
+  furnOutline.geometry.dispose();
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  furnOutline.geometry = g;
+}
+
+// ---------------- plan labels ----------------
+const planLabels = new THREE.Group(); scene.add(planLabels);
+function tag(html: string, cls: string, x: number, y: number, z: number, floor: string) {
+  const el = document.createElement('div'); el.className = 'tag ' + cls; el.innerHTML = html;
+  const o = new CSS2DObject(el); o.position.set(x * M, z * M, y * M); o.userData.floor = floor; planLabels.add(o); return o;
+}
+function buildPlanLabels() {
+  for (const r of H.rooms) {
+    if (r.floor === 'MEZZ' && r.id === 'mz_balcony') continue;
+    const b = polyBBox(r.polygon); let [cx, cy] = polyCentroid(r.polygon);
+    if (!pointInPoly(cx, cy, r.polygon)) [cx, cy] = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2];
+    const w = (b[2] - b[0]) / 1000, d = (b[3] - b[1]) / 1000, a = polyArea(r.polygon) / 1e6;
+    const lv = r.level >= 0 ? `+${(r.level / 1000).toFixed(2)}` : (r.level / 1000).toFixed(2);
+    if (a < 5) { tag(`<b>${r.name}</b>`, 'tag-room small', cx, cy, r.level + 10, r.floor); continue; }
+    tag(`<b>${r.name}</b><small>${w.toFixed(2)} × ${d.toFixed(2)} ม. · ${a.toFixed(1)} ม²<br>FFL ${lv}</small>`, 'tag-room', cx, cy, r.level + 10, r.floor);
+  }
+  for (const o of H.openings) {
+    const [x0, y0, x1, y1] = o.rect;
+    const L = Math.max(x1 - x0, y1 - y0);
+    tag(`${o.code} ${(L / 1000).toFixed(2)}`, 'tag-op', (x0 + x1) / 2, (y0 + y1) / 2, o.sill + 20, o.floor);
+  }
+  // grid bubbles + chain dimensions
+  const gx = Object.entries(H.grid.x).sort((a, b) => a[1] - b[1]);
+  const gy = Object.entries(H.grid.y).sort((a, b) => a[1] - b[1]);
+  const top = -1700, left = -3000, lines: number[] = [];
+  for (const [n, x] of gx) { tag(n, 'tag-grid', x, top, 0, '*'); lines.push(x, -1450, x, 16500); }
+  for (const [n, y] of gy) { tag(n, 'tag-grid', left, y, 0, '*'); lines.push(-2750, y, 12400, y); }
+  for (let i = 0; i < gx.length - 1; i++) tag(`${gx[i + 1][1] - gx[i][1]}`, 'tag-dim', (gx[i][1] + gx[i + 1][1]) / 2, top + 350, 0, '*');
+  for (let i = 0; i < gy.length - 1; i++) { if (gy[i + 1][1] - gy[i][1] < 300) continue; tag(`${gy[i + 1][1] - gy[i][1]}`, 'tag-dim', left + 650, (gy[i][1] + gy[i + 1][1]) / 2, 0, '*'); }
+  tag(`รวม ${gx[gx.length - 1][1] - gx[0][1]}`, 'tag-dim', (gx[0][1] + gx[gx.length - 1][1]) / 2, top - 450, 0, '*');
+  tag(`รวม ${gy[gy.length - 1][1] - gy[0][1]}`, 'tag-dim', left - 900, (gy[0][1] + gy[gy.length - 1][1]) / 2, 0, '*');
+  const v: number[] = [];
+  for (let i = 0; i < lines.length; i += 4) v.push(lines[i] * M, 9.6, lines[i + 1] * M, lines[i + 2] * M, 9.6, lines[i + 3] * M);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
+  const gl = new THREE.LineSegments(g, new THREE.LineDashedMaterial({ color: 0x9a8f80, dashSize: 0.25, gapSize: 0.12, transparent: true, opacity: 0.6 }));
+  gl.computeLineDistances(); gl.userData.floor = '*'; planLabels.add(gl);
+}
+buildPlanLabels();
+
+// ---------------- views & floors ----------------
+function setView(v: View) {
+  if (S.view === 'walk' && v !== 'walk' && document.pointerLockElement) document.exitPointerLock();
+  S.view = v;
+  isoCtl.enabled = v === 'iso'; planCtl.enabled = v === 'plan'; walk.active = v === 'walk';
+  document.body.classList.toggle('walk', v === 'walk');
+  document.querySelectorAll<HTMLButtonElement>('#views button').forEach((b) => b.classList.toggle('on', b.dataset.view === v));
+  if (v === 'plan') { if (S.floor === 'ALL') setFloor('FL1', false); else setFloor(S.floor, false); }
+  if (v === 'walk') {
+    setMeasure(false);
+    walkInRoom(S.room);
+  }
+  applyVisibility();
+  hint(v === 'walk' ? (isTouch ? 'จอยซ้ายล่างเพื่อเดิน · ลากจอเพื่อหมุน' : 'คลิกจอเพื่อหมุนด้วยเมาส์ · WASD เดิน') : '');
+}
+function setFloor(f: FloorMode, setCut = true) {
+  if (S.view === 'plan' && f === 'ALL') f = 'FL2';
+  S.floor = f;
+  if (setCut || S.view === 'plan') S.cut = f === 'FL1' ? 1600 : f === 'FL2' ? 5200 : 9500;
+  ($('#cut') as HTMLInputElement).value = String(S.cut);
+  document.querySelectorAll<HTMLButtonElement>('#floors button').forEach((b) => b.classList.toggle('on', b.dataset.floor === f));
+  applyVisibility();
+}
+function interiorPoint(r: Room): XY {
+  const [cx, cy] = polyCentroid(r.polygon);
+  if (pointInPoly(cx, cy, r.polygon)) return [cx, cy];
+  const b = polyBBox(r.polygon);
+  for (let i = 1; i < 10; i++) for (let j = 1; j < 10; j++) {
+    const x = b[0] + ((b[2] - b[0]) * i) / 10, y = b[1] + ((b[3] - b[1]) * j) / 10;
+    if (pointInPoly(x, y, r.polygon)) return [x, y];
+  }
+  return [cx, cy];
+}
+
+/** Walk start: the render camera of this room if any, else the room centre looking along its long side. */
+function walkInRoom(id: string) {
+  const r = roomById(id)!;
+  const cam = H.render_cameras.find((c) => c.room === id);
+  if (cam) { walk.start(cam.pos, r.level, cam.look); return; }
+  const c = interiorPoint(r), b = polyBBox(r.polygon);
+  const look: XY = b[2] - b[0] >= b[3] - b[1] ? [b[0], c[1]] : [c[0], b[3]];
+  walk.start(c, r.level, look);
+}
+
+// fly animation
+let fly: { t: number; from: THREE.Vector3; to: THREE.Vector3; fromT: THREE.Vector3; toT: THREE.Vector3; z0: number; z1: number; cam: THREE.OrthographicCamera; ctl: OrbitControls } | null = null;
+function flyToRoom(id: string) {
+  const r = roomById(id); if (!r) return;
+  S.room = id; ($('#roomSel') as HTMLSelectElement).value = id;
+  const fl = floorGroup(r.floor) as FloorMode;
+  if (S.view !== 'walk' && S.floor !== fl) setFloor(fl);
+  const b = polyBBox(r.polygon);
+  const c = interiorPoint(r);
+  const span = Math.max((b[2] - b[0]) * M, (b[3] - b[1]) * M, 3);
+  if (S.view === 'walk') { walkInRoom(id); renderRoomPanel(); return; }
+  const cam = S.view === 'plan' ? planCam : isoCam, ctl = S.view === 'plan' ? planCtl : isoCtl;
+  const toT = new THREE.Vector3(((b[0] + b[2]) / 2) * M, r.level * M, ((b[1] + b[3]) / 2) * M);
+  const off = cam.position.clone().sub(ctl.target);
+  if (S.view === 'iso') off.setLength(30);
+  const aspect = stage.clientWidth / Math.max(1, stage.clientHeight);
+  const z1 = Math.min(ctl.maxZoom, (2 * HALF * Math.min(1, aspect)) / (span * 1.5));
+  fly = { t: 0, from: cam.position.clone(), to: toT.clone().add(off), fromT: ctl.target.clone(), toT, z0: cam.zoom, z1, cam, ctl };
+  renderRoomPanel();
+}
+
+// ---------------- picking & dragging ----------------
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+function setNdc(e: PointerEvent | MouseEvent) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, activeCam());
+}
+function shown(o: THREE.Object3D) { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; }
+function pickFurniture(): string | null {
+  const hits = ray.intersectObjects([...furn.meshes.values()], true).filter((h) => shown(h.object) && h.point.y <= S.cut * M + 0.01);
+  return hits.length ? (hits[0].object.userData.itemId as string) : null;
+}
+function pickAny(): THREE.Intersection | null {
+  const objs = [houseRoot, furn.group];
+  const hits = ray.intersectObjects(objs, true).filter((h) => shown(h.object) && (h.object as THREE.Mesh).isMesh && h.point.y <= (S.view === 'walk' ? 1e3 : S.cut * M + 0.005));
+  return hits[0] ?? null;
+}
+
+let drag: { id: string; plane: THREE.Plane; off: THREE.Vector3; moved: boolean } | null = null;
+let down: { x: number; y: number } | null = null;
+canvas.addEventListener('pointerdown', (e) => {
+  down = { x: e.clientX, y: e.clientY };
+  if (S.view === 'walk' || e.button !== 0) return;
+  setNdc(e);
+  if (S.measure) return;
+  const id = S.furniture ? pickFurniture() : null;
+  if (!id) return;
+  const it = furn.byId(id)!;
+  select(id);
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -furn.level(it) * M);
+  const hit = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(plane, hit)) return;
+  drag = { id, plane, off: hit.sub(new THREE.Vector3(it.x * M, 0, it.y * M)), moved: false };
+  isoCtl.enabled = planCtl.enabled = false;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  setNdc(e);
+  const hit = new THREE.Vector3();
+  if (!ray.ray.intersectPlane(drag.plane, hit)) return;
+  const it = furn.byId(drag.id)!;
+  const [x, y] = furn.snapPos(it, (hit.x - drag.off.x) / M, (hit.z - drag.off.z) / M);
+  if (x !== it.x || y !== it.y) { furn.update(it.id, { x, y }, false); drag.moved = true; renderEditor(); updateFurnOutline(); }
+});
+canvas.addEventListener('pointerup', (e) => {
+  const click = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6;
+  if (drag) {
+    if (drag.moved) { furn.commit(); renderRoomPanel(); }
+    drag = null; isoCtl.enabled = S.view === 'iso'; planCtl.enabled = S.view === 'plan';
+  } else if (click && S.view !== 'walk' && e.button === 0) {
+    setNdc(e);
+    if (S.measure) measureClick();
+    else if (!pickFurniture()) select(null);
+  }
+  down = null;
+});
+
+// ---------------- measure ----------------
+const meas = new THREE.Group(); scene.add(meas);
+let mPts: THREE.Vector3[] = [];
+function setMeasure(on: boolean) {
+  S.measure = on; $('#btnMeasure').classList.toggle('on', on);
+  if (!on) { meas.clear(); mPts = []; }
+  hint(on ? 'คลิก 2 จุดเพื่อวัดระยะ' : '');
+}
+function measureClick() {
+  const h = pickAny(); if (!h) return;
+  if (mPts.length >= 2) { meas.clear(); mPts = []; }
+  const p = h.point.clone();
+  if (S.view === 'plan' && mPts.length) p.y = mPts[0].y;
+  mPts.push(p);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 8), new THREE.MeshBasicMaterial({ color: 0xd1495b, depthTest: false }));
+  dot.position.copy(p); dot.renderOrder = 20; meas.add(dot);
+  if (mPts.length === 2) {
+    const [a, b] = mPts;
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, b]), new THREE.LineBasicMaterial({ color: 0xd1495b, depthTest: false }));
+    line.renderOrder = 20; meas.add(line);
+    const d = a.distanceTo(b) / M, dh = Math.hypot(a.x - b.x, a.z - b.z) / M, dz = Math.abs(a.y - b.y) / M;
+    const el = document.createElement('div'); el.className = 'tag tag-meas';
+    el.textContent = `${Math.round(d).toLocaleString()} มม.` + (dz > 20 && dh > 20 ? ` (ราบ ${Math.round(dh)} · ดิ่ง ${Math.round(dz)})` : '');
+    const o = new CSS2DObject(el); o.position.copy(a).add(b).multiplyScalar(0.5); meas.add(o);
+    hint(`ระยะ ${Math.round(d).toLocaleString()} มม. · คลิกใหม่เพื่อวัดอีกครั้ง`);
+  }
+}
+
+// ---------------- UI: rooms ----------------
+const roomSel = $<HTMLSelectElement>('#roomSel');
+const FLOOR_NAME: Record<string, string> = { FL1: 'ชั้น 1', MEZZ: 'ชั้นลอย', FL2: 'ชั้น 2' };
+for (const f of ['FL1', 'MEZZ', 'FL2']) {
+  const og = document.createElement('optgroup'); og.label = FLOOR_NAME[f];
+  for (const r of H.rooms.filter((r) => r.floor === f)) { const o = document.createElement('option'); o.value = r.id; o.textContent = r.name; og.appendChild(o); }
+  roomSel.appendChild(og);
+}
+roomSel.value = S.room;
+roomSel.addEventListener('change', () => flyToRoom(roomSel.value));
+
+// ---------------- UI: library ----------------
+function renderLib() {
+  $('#cats').innerHTML = CATEGORIES.map((c) => `<button data-cat="${c}" class="${c === S.cat ? 'on' : ''}">${c}</button>`).join('');
+  $('#lib').innerHTML = CATALOG.filter((c) => c.category === S.cat).map((c) => `<button data-type="${c.type}">${c.label}<small>${c.w}×${c.d}×${c.h}</small></button>`).join('');
+}
+$('#cats').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b?.dataset.cat) { S.cat = b.dataset.cat; renderLib(); } });
+$('#lib').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest('button'); if (!b?.dataset.type) return;
+  const r = roomById(S.room)!;
+  const it = furn.add(b.dataset.type, r.id, interiorPoint(r));
+  const [x, y] = furn.snapPos(it, it.x, it.y); furn.update(it.id, { x, y }, false); furn.commit();
+  if (!S.furniture) { S.furniture = true; ($('#tFurniture') as HTMLInputElement).checked = true; }
+  const fl = floorGroup(r.floor) as FloorMode; if (S.view !== 'walk' && S.floor !== 'ALL' && S.floor !== fl) setFloor(fl);
+  applyVisibility(); closePanels();
+});
+renderLib();
+
+// ---------------- UI: right panel ----------------
+function select(id: string | null) {
+  furn.selected = id; furn.refreshSel();
+  const it = furn.byId(id);
+  if (it && it.room !== S.room) { S.room = it.room; roomSel.value = it.room; }
+  renderRoomPanel();
+}
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+function renderEditor() {
+  const it = furn.byId(furn.selected);
+  const ed = $('#editor');
+  if (!it) { ed.innerHTML = `<div class="msg info">แตะเฟอร์นิเจอร์เพื่อเลือก ลากเพื่อย้าย (สแนป 50 มม. และชิดผนัง)</div>`; return; }
+  const cat = byType(it.type), c = furn.check(it);
+  const msgs = [
+    ...c.collisions.map((n) => `<div class="msg bad">ชน: ${esc(n)}</div>`),
+    ...c.doors.map((d) => `<div class="msg door">บังวงเปิดประตู ${esc(d)}</div>`),
+    isFinite(c.clearance) ? `<div class="msg ${c.clearance < 600 ? 'bad' : 'info'}">ระยะทางเดินเหลือ ${Math.round(c.clearance)} มม. ถึง ${esc(c.clearWith)}${c.clearance < 600 ? ' (น้อยกว่า 600)' : ''}</div>` : '',
+    !c.collisions.length && !c.doors.length ? `<div class="msg ok">ไม่ชนสิ่งใด</div>` : '',
+  ].join('');
+  ed.innerHTML = `<div class="card">
+    <h4>${esc(it.name || cat.label)}</h4>
+    <div class="grid3">
+      <label>กว้าง มม.<input type="number" step="10" min="50" data-k="w" value="${it.w}"></label>
+      <label>ลึก มม.<input type="number" step="10" min="10" data-k="d" value="${it.d}"></label>
+      <label>สูง มม.<input type="number" step="10" min="5" data-k="h" value="${it.h}"></label>
+    </div>
+    <div class="row"><span class="fld">สี</span><input type="color" data-k="color" value="${it.color}">
+      ${it.type === 'chair_row' ? `<span class="fld">จำนวน</span><input type="number" min="1" max="8" data-k="count" value="${it.count ?? 3}" style="width:56px">` : ''}
+      <span class="fld" style="margin-left:auto">X ${Math.round(it.x)} · Y ${Math.round(it.y)}</span></div>
+    <div class="row"><button data-a="rl">⟲ 90°</button><button data-a="rr">⟳ 90°</button>
+      <input type="range" min="0" max="359" step="1" data-k="rot" value="${Math.round(it.rot)}"><span class="fld" id="rotV">${Math.round(it.rot)}°</span></div>
+    <div class="row"><button data-a="dup">ทำสำเนา</button><button data-a="del" style="color:var(--warn)">ลบ</button></div>
+    ${msgs}
+  </div>`;
+}
+$('#editor').addEventListener('change', (e) => {
+  const t = e.target as HTMLInputElement, k = t.dataset.k, it = furn.byId(furn.selected); if (!k || !it) return;
+  const v = k === 'color' ? t.value : Math.max(1, Number(t.value));
+  furn.update(it.id, { [k]: v } as Partial<FItem>); renderRoomPanel();
+});
+$('#editor').addEventListener('input', (e) => {
+  const t = e.target as HTMLInputElement, it = furn.byId(furn.selected);
+  if (t.dataset.k === 'rot' && it) { furn.update(it.id, { rot: Number(t.value) }, false); $('#rotV').textContent = t.value + '°'; }
+});
+$('#editor').addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest('button')?.dataset.a, it = furn.byId(furn.selected); if (!a || !it) return;
+  if (a === 'rl' || a === 'rr') rotateSel(a === 'rr' ? 90 : -90);
+  if (a === 'del') { furn.remove(it.id); renderRoomPanel(); }
+  if (a === 'dup') { const n = furn.add(it.type, it.room, [it.x + 300, it.y + 300]); furn.update(n.id, { w: it.w, d: it.d, h: it.h, rot: it.rot, color: it.color, count: it.count }); select(n.id); }
+});
+function rotateSel(deg: number) {
+  const it = furn.byId(furn.selected); if (!it) return;
+  const rot = (((Math.round(it.rot / 90) * 90 + deg) % 360) + 360) % 360;
+  furn.update(it.id, { rot }, false);
+  const [x, y] = furn.snapPos(it, it.x, it.y); furn.update(it.id, { x, y }); renderRoomPanel();
+}
+function renderRoomPanel() {
+  const r = roomById(S.room);
+  $('#roomTitle').textContent = r ? `${r.name} · ${FLOOR_NAME[r.floor]}` : 'ห้อง';
+  renderEditor();
+  const items = furn.items.filter((i) => i.room === S.room);
+  const bis = H.builtins.filter((b) => b.room === S.room);
+  const li = (it: FItem) => {
+    const c = furn.check(it), bad = c.collisions.length || c.doors.length;
+    return `<li data-id="${it.id}" class="${it.id === furn.selected ? 'sel' : ''}"><span class="nm">${esc(it.name || byType(it.type).label)} ${bad ? '<span class="w">⚠</span>' : ''}<br><small>${it.w}×${it.d}×${it.h}</small></span><button data-del="${it.id}" title="ลบ">ลบ</button></li>`;
+  };
+  $('#roomList').innerHTML = `<h5>เฟอร์นิเจอร์ลอยตัว (${items.length})</h5><ul>${items.map(li).join('') || '<li><small>ยังไม่มี เพิ่มจากคลังด้านซ้าย</small></li>'}</ul>
+    <h5>บิลท์อิน ล็อกตำแหน่ง (${bis.length})</h5><ul>${bis.map((b) => `<li><span class="nm">🔒 ${esc(b.name)}<br><small>${b.box[2] - b.box[0]}×${b.box[3] - b.box[1]}×${b.z[1] - b.z[0]}</small></span></li>`).join('')}</ul>`;
+  $('#btnUndo').toggleAttribute('disabled', !furn.canUndo());
+  $('#btnRedo').toggleAttribute('disabled', !furn.canRedo());
+}
+$('#roomList').addEventListener('click', (e) => {
+  const t = e.target as HTMLElement;
+  const del = t.closest('button')?.dataset.del;
+  if (del) { furn.remove(del); renderRoomPanel(); return; }
+  const id = t.closest('li')?.dataset.id; if (id) select(id);
+});
+
+// ---------------- toggles ----------------
+const bindToggle = (sel: string, key: 'builtins' | 'furniture' | 'curtains' | 'roof' | 'low' | 'site') =>
+  $(sel).addEventListener('change', (e) => { S[key] = (e.target as HTMLInputElement).checked; applyVisibility(); });
+bindToggle('#tBuiltins', 'builtins'); bindToggle('#tFurniture', 'furniture'); bindToggle('#tCurtains', 'curtains');
+bindToggle('#tRoof', 'roof'); bindToggle('#tLow', 'low'); bindToggle('#tSite', 'site');
+$('#cut').addEventListener('input', (e) => { S.cut = Number((e.target as HTMLInputElement).value); applyVisibility(); });
+document.querySelectorAll<HTMLButtonElement>('#views button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view as View)));
+document.querySelectorAll<HTMLButtonElement>('#floors button').forEach((b) => b.addEventListener('click', () => setFloor(b.dataset.floor as FloorMode)));
+$('#btnMeasure').addEventListener('click', () => setMeasure(!S.measure));
+$('#btnUndo').addEventListener('click', () => { furn.undo(); renderRoomPanel(); });
+$('#btnRedo').addEventListener('click', () => { furn.redo(); renderRoomPanel(); });
+
+// mobile panels
+function closePanels() { document.querySelectorAll('.panel').forEach((p) => p.classList.remove('open')); }
+$('#openLeft').addEventListener('click', () => { $('#right').classList.remove('open'); $('#left').classList.toggle('open'); });
+$('#openRight').addEventListener('click', () => { $('#left').classList.remove('open'); $('#right').classList.toggle('open'); });
+document.querySelectorAll<HTMLButtonElement>('.close').forEach((b) => b.addEventListener('click', closePanels));
+
+// keyboard
+window.addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+  const k = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); e.shiftKey ? furn.redo() : furn.undo(); renderRoomPanel(); return; }
+  if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); furn.redo(); renderRoomPanel(); return; }
+  if (S.view === 'walk') { if (k === 'escape') setView('iso'); return; }
+  const it = furn.byId(furn.selected);
+  if (k === 'escape') { select(null); setMeasure(false); }
+  if (k === 'm') setMeasure(!S.measure);
+  if (!it) return;
+  if (k === 'delete' || k === 'backspace') { furn.remove(it.id); renderRoomPanel(); }
+  if (k === 'r') rotateSel(e.shiftKey ? -90 : 90);
+  const step = e.shiftKey ? 10 : 50;
+  const mv: Record<string, XY> = { arrowleft: [-step, 0], arrowright: [step, 0], arrowup: [0, -step], arrowdown: [0, step] };
+  if (mv[k]) { e.preventDefault(); furn.update(it.id, { x: it.x + mv[k][0], y: it.y + mv[k][1] }); renderEditor(); }
+});
+
+// joystick
+{
+  const joy = $('#joy'), knob = $('#joyKnob'); let pid: number | null = null;
+  const setK = (e: PointerEvent) => {
+    const r = joy.getBoundingClientRect();
+    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const L = Math.hypot(dx, dy), R = r.width / 2 - 10; if (L > R) { dx *= R / L; dy *= R / L; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`; walk.joy = [dx / R, dy / R];
+  };
+  joy.addEventListener('pointerdown', (e) => { pid = e.pointerId; joy.setPointerCapture(e.pointerId); setK(e); e.stopPropagation(); });
+  joy.addEventListener('pointermove', (e) => { if (e.pointerId === pid) setK(e); });
+  const end = () => { pid = null; knob.style.transform = ''; walk.joy = [0, 0]; };
+  joy.addEventListener('pointerup', end); joy.addEventListener('pointercancel', end);
+}
+
+// ---------------- layouts (localStorage / JSON / PNG) ----------------
+const LS_LAYOUTS = 'b8.layouts', LS_CUR = 'b8.current';
+type Saved = { items: FItem[]; at: string };
+const readLayouts = (): Record<string, Saved> => { try { return JSON.parse(localStorage.getItem(LS_LAYOUTS) || '{}'); } catch { return {}; } };
+function renderLayouts() {
+  const L = readLayouts();
+  $('#layouts').innerHTML = Object.entries(L).map(([n, s]) => `<li><span>${esc(n)}<br><small>${new Date(s.at).toLocaleString('th-TH')} · ${s.items.length} ชิ้น</small></span><button type="button" data-load="${esc(n)}">เปิด</button><button type="button" data-rm="${esc(n)}">ลบ</button></li>`).join('') || '<li><small>ยังไม่มีเลย์เอาต์ที่บันทึก</small></li>';
+}
+$('#btnFile').addEventListener('click', () => { renderLayouts(); ($('#fileDlg') as HTMLDialogElement).showModal(); });
+$('#btnSave').addEventListener('click', () => {
+  const n = ($('#layoutName') as HTMLInputElement).value.trim() || `เลย์เอาต์ ${new Date().toLocaleString('th-TH')}`;
+  const L = readLayouts(); L[n] = { items: furn.items, at: new Date().toISOString() };
+  localStorage.setItem(LS_LAYOUTS, JSON.stringify(L)); renderLayouts(); hint(`บันทึก "${n}" แล้ว`);
+});
+$('#layouts').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+  const L = readLayouts();
+  if (b.dataset.load && L[b.dataset.load]) { furn.load(L[b.dataset.load].items); applyVisibility(); renderRoomPanel(); hint(`เปิด "${b.dataset.load}"`); ($('#fileDlg') as HTMLDialogElement).close(); }
+  if (b.dataset.rm) { delete L[b.dataset.rm]; localStorage.setItem(LS_LAYOUTS, JSON.stringify(L)); renderLayouts(); }
+});
+function download(name: string, href: string) { const a = document.createElement('a'); a.href = href; a.download = name; document.body.appendChild(a); a.click(); a.remove(); }
+$('#btnExport').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify({ app: 'house-planner-b8', version: 1, saved: new Date().toISOString(), items: furn.items }, null, 1)], { type: 'application/json' });
+  download('b8-layout.json', URL.createObjectURL(blob));
+});
+$('#btnImport').addEventListener('click', () => ($('#fileIn') as HTMLInputElement).click());
+$('#fileIn').addEventListener('change', async (e) => {
+  const f = (e.target as HTMLInputElement).files?.[0]; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text()); const items = Array.isArray(j) ? j : j.items;
+    if (!Array.isArray(items)) throw new Error('no items');
+    furn.load(items.filter((i: FItem) => i && i.type && roomById(i.room))); applyVisibility(); renderRoomPanel(); hint('นำเข้าแล้ว');
+  } catch { hint('ไฟล์ไม่ถูกต้อง'); }
+  (e.target as HTMLInputElement).value = '';
+});
+$('#btnPng').addEventListener('click', () => { renderer.render(scene, activeCam()); download(`b8-${S.view}.png`, canvas.toDataURL('image/png')); });
+$('#btnReset').addEventListener('click', () => { furn.load(defaultItems()); applyVisibility(); renderRoomPanel(); hint('คืนค่าตามแบบ A-15/A-16'); });
+furn.onChange = () => { updateFurnOutline(); try { localStorage.setItem(LS_CUR, JSON.stringify(furn.items)); } catch { /* quota */ } };
+
+let hintT = 0;
+function hint(s: string) {
+  const h = $('#hint'); h.textContent = s; h.style.display = s ? 'block' : 'none';
+  clearTimeout(hintT); if (s) hintT = window.setTimeout(() => (h.style.display = 'none'), 4000);
+}
+
+// ---------------- boot ----------------
+let saved: FItem[] | null = null;
+try { saved = JSON.parse(localStorage.getItem(LS_CUR) || 'null'); } catch { saved = null; }
+furn.load(Array.isArray(saved) && saved.length ? saved : defaultItems());
+resize();
+{ const a = stage.clientWidth / Math.max(1, stage.clientHeight); isoCam.zoom = Math.min(1, a / 1.3); planCam.zoom = Math.min(1, a / 0.75); isoCam.updateProjectionMatrix(); planCam.updateProjectionMatrix(); }
+setFloor('ALL');
+setView('iso');
+renderRoomPanel();
+
+const timer = new THREE.Timer();
+function frame(t?: number) {
+  timer.update(t);
+  const dt = Math.min(0.05, timer.getDelta());
+  $('#labels').classList.toggle('far', S.view === 'plan' && planCam.zoom < 1.7);
+  if (fly) {
+    fly.t = Math.min(1, fly.t + dt / 0.6);
+    const k = 1 - Math.pow(1 - fly.t, 3);
+    fly.cam.position.lerpVectors(fly.from, fly.to, k);
+    fly.ctl.target.lerpVectors(fly.fromT, fly.toT, k);
+    fly.cam.zoom = fly.z0 + (fly.z1 - fly.z0) * k; fly.cam.updateProjectionMatrix();
+    if (fly.t >= 1) fly = null;
+  }
+  if (S.view === 'walk') walk.update(dt);
+  else (S.view === 'iso' ? isoCtl : planCtl).update();
+  const cam = activeCam();
+  renderer.render(scene, cam);
+  labelR.render(scene, cam);
+  requestAnimationFrame(frame);
+}
+frame();
+
+// test hooks (Playwright)
+(window as any).__cam = activeCam;
+(window as any).__app = { S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };

@@ -1,0 +1,682 @@
+// Builds every static part of the house from data/house-data.json.
+import * as THREE from 'three';
+import { H, roomAt, roomById, pointInPoly, colourOf, polyBBox } from '../data';
+import { Builder, M, v3, prismFromShape, shapeFromPoly, roundedRectShape } from '../geom';
+import { mat, matForKey, wallMatForRoom } from '../materials';
+import type { Rect, XY, Opening, Builtin, Room } from '../types';
+
+/** 2D obstacle for collisions (first-person and furniture checks). */
+export interface Collider { kind: 'wall' | 'column' | 'builtin' | 'rail' | 'fixture' | 'planter' | 'glass'; id: string; floor: string; rect: Rect; z0: number; z1: number; }
+
+export interface HouseBuild {
+  layers: Map<string, THREE.Group>;
+  walkables: THREE.Object3D[];
+  colliders: Collider[];
+  planSymbols: THREE.Group; // door swings etc. (plan view only)
+  doorSwings: { opening: Opening; hinge: XY; leafEnd: XY; openEnd: XY; floor: string }[];
+}
+
+const WALL_BASE: Record<string, number> = { FL1: 0, FL2: 3900 };
+const WALL_TOP: Record<string, number> = { FL1: 4000, FL2: 7200 };
+const floorGroup = (f: string) => (f === 'MEZZ' ? 'FL2' : f);
+const searchFloors = (f: string) => (floorGroup(f) === 'FL1' ? ['FL1'] : ['FL2', 'MEZZ']);
+const P = H.materials.palette;
+
+function overlap(a0: number, a1: number, b0: number, b1: number) { return Math.min(a1, b1) - Math.max(a0, b0); }
+function subtract(segs: [number, number][], c0: number, c1: number) {
+  const out: [number, number][] = [];
+  for (const [s0, s1] of segs) {
+    if (c1 <= s0 || c0 >= s1) { out.push([s0, s1]); continue; }
+    if (c0 > s0) out.push([s0, c0]);
+    if (c1 < s1) out.push([c1, s1]);
+  }
+  return out.filter(([a, b]) => b - a > 5);
+}
+
+/** distance from point to polygon boundary */
+function distToPoly(x: number, y: number, p: XY[]) {
+  let d = Infinity;
+  for (let i = 0; i < p.length; i++) {
+    const [ax, ay] = p[i], [bx, by] = p[(i + 1) % p.length];
+    const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy;
+    const t = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L2)) : 0;
+    d = Math.min(d, Math.hypot(x - (ax + t * dx), y - (ay + t * dy)));
+  }
+  return d;
+}
+
+/** Which side of a box is its back (closest to the room boundary). Returns unit vector pointing to the FRONT. */
+export function frontDir(box: Rect, room?: Room): XY {
+  const [x0, y0, x1, y1] = box;
+  const mids: [XY, XY][] = [[[x0, (y0 + y1) / 2], [1, 0]], [[x1, (y0 + y1) / 2], [-1, 0]], [[(x0 + x1) / 2, y0], [0, 1]], [[(x0 + x1) / 2, y1], [0, -1]]];
+  if (!room) return [0, 1];
+  let best = mids[0], bd = Infinity;
+  for (const m of mids) { const d = distToPoly(m[0][0], m[0][1], room.polygon); if (d < bd) { bd = d; best = m; } }
+  return best[1];
+}
+
+export function buildHouse(): HouseBuild {
+  const B = new Builder();
+  const colliders: Collider[] = [];
+  const walkLayers = new Set<string>();
+  const planSymbols = new THREE.Group(); planSymbols.name = 'planSymbols';
+  const doorSwings: HouseBuild['doorSwings'] = [];
+  const ceilingMat = mat('plain:' + P.ceiling.hex);
+  const intPaint = mat('paint:' + P.wall_interior.hex, { wall: true });
+
+  // ---------- floors & ceilings ----------
+  for (const r of H.rooms) {
+    const fg = floorGroup(r.floor);
+    const thick = fg === 'FL1' ? 400 : 200;
+    let code = r.floor_finish == null ? 'concrete' : String(r.floor_finish);
+    if (r.floor === 'MEZZ' && code === '6') code = 'mezz';
+    const fm = code === 'concrete' ? mat('concrete:#bdb8b0') : mat('floor:' + code);
+    const shape = shapeFromPoly(r.polygon);
+    const lay = `${r.floor}|floor`;
+    B.add(lay, fm, prismFromShape(shape, r.level - thick, r.level));
+    walkLayers.add(lay);
+    if (r.ceiling_height) {
+      const g = new THREE.ShapeGeometry(shape); g.rotateX(Math.PI / 2); g.translate(0, (r.level + r.ceiling_height) * M, 0);
+      B.add(`${r.floor}|ceiling`, ceilingMat, g.toNonIndexed());
+    }
+  }
+
+  // ---------- walls (cut by openings) ----------
+  const opsByFloor = (fg: string) => H.openings.filter((o) => floorGroup(o.floor) === fg);
+  const wallPieces: { fg: string; rect: Rect; z0: number; z1: number; id: string; type: string }[] = [];
+  for (const w of H.walls) {
+    const fg = floorGroup(w.floor);
+    const base = WALL_BASE[fg], top = WALL_TOP[fg];
+    const [x0, y0, x1, y1] = w.rect;
+    const vert = w.orient === 'v';
+    const [a0, a1] = vert ? [y0, y1] : [x0, x1];
+    let segs: [number, number][] = [[a0, a1]];
+    for (const o of opsByFloor(fg)) {
+      const [ox0, oy0, ox1, oy1] = o.rect;
+      const along = vert ? overlap(oy0, oy1, y0, y1) : overlap(ox0, ox1, x0, x1);
+      const across = vert ? overlap(ox0, ox1, x0, x1) : overlap(oy0, oy1, y0, y1);
+      if (along > 1 && across > 1) segs = subtract(segs, vert ? oy0 : ox0, vert ? oy1 : ox1);
+    }
+    for (const [s0, s1] of segs) {
+      const r: Rect = vert ? [x0, s0, x1, s1] : [s0, y0, s1, y1];
+      wallPieces.push({ fg, rect: r, z0: base, z1: top, id: w.id, type: w.type });
+    }
+  }
+  // infill above/below every opening
+  for (const o of H.openings) {
+    if (o.operation === 'open' && o.code !== 'OPEN') continue;
+    const fg = floorGroup(o.floor);
+    const base = WALL_BASE[fg], top = WALL_TOP[fg];
+    let [x0, y0, x1, y1] = o.rect;
+    const vert = y1 - y0 > x1 - x0;
+    // use the thickness of a wall touching the opening if any
+    const host = H.walls.find((w) => floorGroup(w.floor) === fg && (vert
+      ? overlap(w.rect[0], w.rect[2], x0, x1) > 1 && overlap(w.rect[1] - 30, w.rect[3] + 30, y0, y1) > -1
+      : overlap(w.rect[1], w.rect[3], y0, y1) > 1 && overlap(w.rect[0] - 30, w.rect[2] + 30, x0, x1) > -1));
+    if (host) { if (vert) { x0 = host.rect[0]; x1 = host.rect[2]; } else { y0 = host.rect[1]; y1 = host.rect[3]; } }
+    const r: Rect = [x0, y0, x1, y1];
+    const sillBase = o.floor === 'MEZZ' ? 3180 : base;
+    if (o.sill - sillBase > 20) wallPieces.push({ fg, rect: r, z0: sillBase, z1: o.sill, id: o.id + '_sill', type: 'infill' });
+    if (top - o.head > 20 && o.code !== 'OPEN') wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill' });
+    if (o.code === 'OPEN' && top - o.head > 20) wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill' });
+  }
+  for (const p of wallPieces) {
+    const [x0, y0, x1, y1] = p.rect;
+    const lay = `${p.fg}|walls`;
+    if (p.type === 'breeze_block') { breeze(B, lay, p.rect, 300, p.z1); colliders.push({ kind: 'wall', id: p.id, floor: p.fg, rect: p.rect, z0: 300, z1: p.z1 }); continue; }
+    const fl = searchFloors(p.fg);
+    const side = (x: number, y: number) => { const r = roomAt(x, y, fl); return r && r.ceiling_height ? wallMatForRoom(r.id) : r ? wallMatForRoom(null) : wallMatForRoom(null); };
+    const cy = (y0 + y1) / 2, cx = (x0 + x1) / 2;
+    B.boxM(lay, {
+      px: side(x1 + 150, cy), nx: side(x0 - 150, cy), py: side(cx, y1 + 150), ny: side(cx, y0 - 150),
+    }, intPaint, x0, y0, p.z0, x1, y1, p.z1);
+    colliders.push({ kind: 'wall', id: p.id, floor: p.fg, rect: p.rect, z0: p.z0, z1: p.z1 });
+  }
+
+  // ---------- columns & beams ----------
+  for (const c of H.columns) {
+    const [x, y] = c.center, [w, d] = c.size;
+    const top = c.floor === 'FL1' ? 3900 : 7200;
+    const rect: Rect = [x - w / 2, y - d / 2, x + w / 2, y + d / 2];
+    B.box(`${c.floor}|structure`, mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0], rect[1], c.base, rect[2], rect[3], top);
+    colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: c.base, z1: top });
+  }
+  for (const b of H.beams) {
+    const [x0, y0, x1, y1] = b.rect;
+    B.box(`${b.floor}|structure`, mat('paint:' + P.ceiling.hex), x0, y0, b.bottom, x1, y1, b.top);
+  }
+
+  // ---------- stair ----------
+  const stairM = mat('wood:' + P.floor_wood_fl2.hex);
+  for (const f of H.stair.flights) {
+    const [x0, y0, x1, y1] = f.rect;
+    const n = f.risers, rise = (f.to_level - f.from_level) / n;
+    const lay = `${f.from_level >= 3280 ? 'MEZZ' : f.to_level > 3000 ? 'MEZZ' : 'FL1'}|stair`;
+    walkLayers.add(lay);
+    for (let i = 0; i < n; i++) {
+      const t0 = i / n, t1 = (i + 1) / n;
+      let r: Rect;
+      if (f.dir === '+x') r = [x0 + (x1 - x0) * t0, y0, x0 + (x1 - x0) * t1, y1];
+      else if (f.dir === '-x') r = [x1 - (x1 - x0) * t1, y0, x1 - (x1 - x0) * t0, y1];
+      else if (f.dir === '+y') r = [x0, y0 + (y1 - y0) * t0, x1, y0 + (y1 - y0) * t1];
+      else r = [x0, y1 - (y1 - y0) * t1, x1, y1 - (y1 - y0) * t0];
+      const top = f.from_level + rise * (i + 1);
+      B.box(lay, stairM, r[0], r[1], Math.max(400, top - rise - 220), r[2], r[3], top);
+    }
+  }
+  for (const l of H.stair.landings) {
+    const lay = `${l.level > 2000 ? 'MEZZ' : 'FL1'}|stair`;
+    B.box(lay, stairM, l.rect[0], l.rect[1], l.level - 200, l.rect[2], l.rect[3], l.level);
+    walkLayers.add(lay);
+  }
+
+  // ---------- railings ----------
+  for (const r of H.railings) {
+    const lay = `${r.floor}|exterior`;
+    const mid = r.path[0];
+    const base = railBase(r.path, r.floor);
+    const z1 = base + r.height;
+    for (let i = 0; i < r.path.length - 1; i++) {
+      const p0 = r.path[i], p1 = r.path[i + 1];
+      const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      const dir: XY = [(p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L];
+      const at = (s: number): XY => [p0[0] + dir[0] * s, p0[1] + dir[1] * s];
+      const bronze = mat('metal:' + P.frame_bronze.hex);
+      if (r.type === 'timber_slat') {
+        for (let s = 0; s <= L; s += 110) B.bar(lay, mat('wood:' + P.wood_oak.hex), at(s), at(Math.min(L, s + 40)), 40, base, z1);
+        B.bar(lay, mat('wood:' + P.wood_oak.hex), p0, p1, 60, z1 - 40, z1);
+      } else if (r.type === 'acrylic_panel') {
+        B.bar(lay, mat('glass'), p0, p1, 12, base + 100, z1);
+        B.bar(lay, bronze, p0, p1, 50, z1 - 40, z1);
+        for (let s = 0; s <= L; s += 1200) B.bar(lay, bronze, at(s), at(s + 50), 50, base, z1);
+      } else if (r.type === 'steel_rail') {
+        for (const h of [0.3, 0.6, 1]) B.bar(lay, bronze, p0, p1, 40, base + r.height * h - 75, base + r.height * h);
+        for (let s = 0; s <= L; s += 1500) B.bar(lay, bronze, at(s), at(s + 40), 40, base, z1);
+      } else { // steel flat bar balusters
+        for (let s = 0; s <= L; s += 120) B.bar(lay, bronze, at(s), at(s + 12), 50, base, z1);
+        B.bar(lay, mat('wood:' + P.wood_oak.hex), p0, p1, 50, z1 - 40, z1);
+      }
+      const t = 60;
+      const rect: Rect = [Math.min(p0[0], p1[0]) - t, Math.min(p0[1], p1[1]) - t, Math.max(p0[0], p1[0]) + t, Math.max(p0[1], p1[1]) + t];
+      colliders.push({ kind: 'rail', id: r.id, floor: floorGroup(r.floor), rect, z0: base, z1 });
+      void mid;
+    }
+  }
+
+  // ---------- planters, canopies, roof, facade ----------
+  const white = mat('satin:' + P.ext_planter.hex);
+  for (const p of H.planters) {
+    const [x0, y0, x1, y1] = p.rect, lay = `${p.floor}|exterior`;
+    B.box(lay, white, x0, y0, p.bottom, x1, y1, p.top);
+    B.box(lay, mat('soil'), x0 + 100, y0 + 100, p.top - 80, x1 - 100, y1 - 100, p.top + 2, ['bottom']);
+    const n = Math.max(2, Math.round((Math.max(x1 - x0, y1 - y0)) / 450));
+    for (let i = 0; i < n; i++) {
+      const t = (i + 0.5) / n;
+      const along = x1 - x0 > y1 - y0;
+      const x = along ? x0 + (x1 - x0) * t : (x0 + x1) / 2, y = along ? (y0 + y1) / 2 : y0 + (y1 - y0) * t;
+      B.sphere(lay, mat('leaf'), x, y, p.top + 120, 230, 0.8);
+    }
+    // hanging greenery on the street face (cover image)
+    if (p.id !== 'planter_corner_e') B.box(lay, mat('leaf:#4f6d35'), x0, y1, p.top - 700, x1, y1 + 60, p.top - 20);
+    else for (let i = 0; i < 3; i++) B.sphere(lay, mat('leaf:#62803f'), (x0 + x1) / 2, (y0 + y1) / 2, p.top + 900 + i * 600, 600 - i * 120, 1.2);
+    colliders.push({ kind: 'planter', id: p.id, floor: floorGroup(p.floor), rect: p.rect, z0: p.bottom, z1: p.top });
+  }
+  for (const c of H.canopies) B.add(`ROOF|roof`, mat('roof'), prismFromShape(shapeFromPoly(c.polygon), c.level, c.level + 100));
+  {
+    const r = H.roof;
+    const g = prismFromShape(shapeFromPoly(r.outline), 0, 150);
+    const bb = polyBBox(r.outline);
+    const pos = g.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) {
+      const yPlan = pos.getZ(i) / M; const t = (yPlan - bb[1]) / (bb[3] - bb[1]);
+      const lvl = r.high_side === 'south' ? r.level_low + t * (r.level_high - r.level_low) : r.level_high - t * (r.level_high - r.level_low);
+      pos.setY(i, pos.getY(i) + (lvl - 150) * M);
+    }
+    g.computeVertexNormals();
+    B.add('ROOF|roof', mat('roof'), g);
+    // soffit underside (beige, cover image)
+    const s = new THREE.ShapeGeometry(shapeFromPoly(r.outline)); s.rotateX(Math.PI / 2);
+    const sp = s.getAttribute('position');
+    for (let i = 0; i < sp.count; i++) {
+      const t = (sp.getZ(i) / M - bb[1]) / (bb[3] - bb[1]);
+      sp.setY(i, (r.level_low + t * (r.level_high - r.level_low) - 160) * M);
+    }
+    B.add('ROOF|roof', mat('plain:' + P.ext_soffit_louvre.hex), s.toNonIndexed());
+  }
+  for (const f of H.facade) {
+    const lay = 'FL2|exterior';
+    const m = mat('wood:' + colourOf(f.colour_key));
+    for (let i = 0; i < f.path.length - 1; i++) {
+      const p0 = f.path[i], p1 = f.path[i + 1];
+      for (let k = 0; k < f.slats; k++) {
+        const z = f.base + 150 + k * ((f.height - 150) / (f.slats - 1));
+        B.bar(lay, m, p0, p1, 150, z - 50, z);
+      }
+      const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      const n = Math.max(1, Math.round(L / 800));
+      for (let k = 0; k <= n; k++) {
+        const t = k / n, x = p0[0] + (p1[0] - p0[0]) * t, y = p0[1] + (p1[1] - p0[1]) * t;
+        B.box(lay, m, x - 25, y - 25, f.base, x + 25, y + 25, f.base + f.height);
+      }
+    }
+  }
+
+  // ---------- site ----------
+  {
+    const s = H.site;
+    const ground = mat('grass');
+    B.add('SITE|site', ground, prismFromShape(shapeFromPoly(s.boundary), -200, 90));
+    walkLayers.add('SITE|site');
+    for (const p of s.paving) B.add('SITE|site', mat('concrete:#cfc8bd'), prismFromShape(shapeFromPoly(p.polygon), 0, p.level));
+    B.box('SITE|site', mat('concrete:#8a8782'), -8000, 16500, -100, 20000, 26000, 0);
+    for (const f of s.fences) {
+      for (let i = 0; i < f.path.length - 1; i++) {
+        const p0 = f.path[i], p1 = f.path[i + 1];
+        const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); const d: XY = [(p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L];
+        const at = (t: number): XY => [p0[0] + d[0] * t, p0[1] + d[1] * t];
+        const bronze = mat('metal:' + colourOf(f.colour_key || 'ext_fence_bronze'));
+        if (f.type === 'wall') B.bar('SITE|site', mat('paint:' + P.ext_wall.hex), p0, p1, 150, 0, f.height);
+        else {
+          const wh = f.wall_h ?? 0;
+          if (wh) B.bar('SITE|site', mat('paint:' + P.ext_wall.hex), p0, p1, 200, 0, wh);
+          for (let t = 0; t < L; t += 110) B.bar('SITE|site', bronze, at(t), at(t + 25), 25, wh || 50, f.height);
+          B.bar('SITE|site', bronze, p0, p1, 50, f.height - 50, f.height);
+          if (!wh) B.bar('SITE|site', bronze, p0, p1, 50, 30, 80);
+        }
+        colliders.push({ kind: 'wall', id: f.id, floor: 'FL1', rect: [Math.min(p0[0], p1[0]) - 100, Math.min(p0[1], p1[1]) - 100, Math.max(p0[0], p1[0]) + 100, Math.max(p0[1], p1[1]) + 100], z0: 0, z1: f.height });
+      }
+    }
+  }
+
+  // ---------- openings ----------
+  for (const o of H.openings) buildOpening(B, o, planSymbols, doorSwings, colliders);
+
+  // ---------- built-ins & fixtures ----------
+  for (const b of H.builtins) {
+    const room = roomById(b.room)!;
+    buildBuiltin(B, b, room);
+    colliders.push({ kind: 'builtin', id: b.id, floor: floorGroup(room.floor), rect: b.box, z0: room.level + b.z[0], z1: room.level + b.z[1] });
+  }
+  for (const f of H.fixtures) {
+    const room = roomById(f.room)!;
+    const r = buildFixture(B, f, room);
+    if (r) colliders.push({ kind: 'fixture', id: f.id, floor: floorGroup(room.floor), rect: r, z0: room.level, z1: room.level + 800 });
+  }
+
+  // ---------- curtains / blinds ----------
+  for (const d of H.dressings) buildDressing(B, d);
+
+  const layers = B.build();
+  const walkables: THREE.Object3D[] = [];
+  for (const k of walkLayers) { const g = layers.get(k); if (g) walkables.push(g); }
+  return { layers, walkables, colliders, planSymbols, doorSwings };
+}
+
+function railBase(path: XY[], floor: string) {
+  const [p0, p1] = [path[0], path[path.length - 1]];
+  const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) || 1;
+  const nx = -(p1[1] - p0[1]) / L, ny = (p1[0] - p0[0]) / L;
+  const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2;
+  const fl = searchFloors(floor);
+  const lv = [roomAt(mx + nx * 200, my + ny * 200, fl), roomAt(mx - nx * 200, my - ny * 200, fl)].filter(Boolean).map((r) => r!.level);
+  return lv.length ? Math.max(...lv) : floor === 'MEZZ' ? 3280 : floor === 'FL2' ? 4000 : 400;
+}
+
+function breeze(B: Builder, lay: string, r: Rect, z0: number, z1: number) {
+  const m = mat('plain:#d9d0c1');
+  const [x0, y0, x1, y1] = r;
+  for (let z = z0; z < z1; z += 180) B.box(lay, m, x0, y0, z, x1, y1, Math.min(z1, z + 90));
+  const vert = y1 - y0 > x1 - x0;
+  const L0 = vert ? y0 : x0, L1 = vert ? y1 : x1;
+  for (let s = L0; s <= L1; s += 290) {
+    if (vert) B.box(lay, m, x0, s, z0, x1, s + 40, z1); else B.box(lay, m, s, y0, z0, s + 40, y1, z1);
+  }
+}
+
+// ---------------- openings ----------------
+function buildOpening(B: Builder, o: Opening, sym: THREE.Group, swings: HouseBuild['doorSwings'], colliders: Collider[]) {
+  if (o.operation === 'open') return;
+  const fg = floorGroup(o.floor);
+  const lay = `${o.floor}|openings`;
+  const [x0, y0, x1, y1] = o.rect;
+  const vert = y1 - y0 > x1 - x0;
+  const L0 = vert ? y0 : x0, L1 = vert ? y1 : x1;
+  const c = vert ? (x0 + x1) / 2 : (y0 + y1) / 2;
+  const frameTxt = o.frame || '';
+  const woodLeaf = /ไม้|HDF/.test(frameTxt);
+  const steelLeaf = /เหล็ก/.test(frameTxt);
+  const frameM = woodLeaf ? mat('wood:' + P.wood_oak.hex) : mat('metal:' + P.frame_bronze.hex);
+  const glassM = mat(o.glass && /ฝ้า/.test(o.glass) ? 'fluted' : 'glass');
+  const z0 = o.sill, z1 = o.head;
+  const seg = (a: number, b: number, off: number, w: number, za: number, zb: number, m: THREE.Material) => {
+    if (vert) B.box(lay, m, c + off - w / 2, a, za, c + off + w / 2, b, zb); else B.box(lay, m, a, c + off - w / 2, za, b, c + off + w / 2, zb);
+  };
+  const fw = 50, depth = 80;
+  // outer frame
+  seg(L0, L0 + fw, 0, depth, z0, z1, frameM); seg(L1 - fw, L1, 0, depth, z0, z1, frameM);
+  seg(L0, L1, 0, depth, z1 - fw, z1, frameM); if (z0 > (fg === 'FL1' ? 420 : 4020) || /awning|fixed$/.test(o.operation)) seg(L0, L1, 0, depth, z0, z0 + fw, frameM);
+  const leafH = o.height_schedule && o.height_schedule < z1 - z0 - 50 ? o.height_schedule : z1 - z0;
+  const transom = z1 - z0 - leafH > 60;
+  if (transom) {
+    seg(L0, L1, 0, depth, z0 + leafH, z0 + leafH + fw, frameM);
+    seg(L0 + fw, L1 - fw, 0, 8, z0 + leafH + fw, z1 - fw, /เกล็ด/.test(o.note || '') ? mat('wood:' + P.wood_oak.hex) : glassM);
+  }
+  const lz0 = z0, lz1 = z0 + leafH;
+  const op = o.operation;
+  const L = L1 - L0;
+  const opaque = woodLeaf || steelLeaf;
+  const leafM = woodLeaf ? mat('wood:' + P.wood_oak.hex) : steelLeaf ? mat('metal:#6d655a') : glassM;
+  const pane = (a: number, b: number, off: number) => {
+    seg(a, b, off, 40, lz1 - 40, lz1, frameM); seg(a, b, off, 40, lz0, lz0 + 40, frameM);
+    seg(a, a + 40, off, 40, lz0, lz1, frameM); seg(b - 40, b, off, 40, lz0, lz1, frameM);
+    seg(a + 40, b - 40, off, opaque ? 40 : 8, lz0 + 40, lz1 - 40, leafM);
+  };
+  if (/slide|pocket|partition/.test(op)) {
+    const n = o.panels || 2;
+    const pw = (L - 2 * fw) / n;
+    for (let i = 0; i < n; i++) pane(L0 + fw + i * pw - (i ? 30 : 0), L0 + fw + (i + 1) * pw, (i % 2 ? 25 : -25));
+  } else if (/bifold/.test(op)) {
+    const n = 4, pw = (L - 2 * fw) / n;
+    for (let i = 0; i < n; i++) pane(L0 + fw + i * pw, L0 + fw + (i + 1) * pw, 0);
+  } else if (/swing/.test(op)) {
+    const hinge = o.swing?.hinge;
+    const leafW = op === 'swing+fixed' ? 1200 : L - 2 * fw;
+    let a = L0 + fw, b = L0 + fw + leafW;
+    if (hinge && Math.abs((vert ? hinge[1] : hinge[0]) - L1) < Math.abs((vert ? hinge[1] : hinge[0]) - L0)) { b = L1 - fw; a = b - leafW; }
+    if (op === 'double_swing') { pane(L0 + fw, (L0 + L1) / 2, 0); pane((L0 + L1) / 2, L1 - fw, 0); }
+    else pane(a, b, 0);
+    if (op === 'swing+fixed') { // fixed glass beside the leaf
+      if (a > L0 + fw + 10) seg(L0 + fw, a, 0, 8, lz0, lz1, glassM); else seg(b, L1 - fw, 0, 8, lz0, lz1, glassM);
+    }
+    // plan swing symbol
+    const hingeAt = hinge ? (vert ? hinge[1] : hinge[0]) : a;
+    const hingeEnd = Math.abs(hingeAt - a) < Math.abs(hingeAt - b) ? a : b;
+    const freeEnd = hingeEnd === a ? b : a;
+    const into = o.swing?.into ? roomById(o.swing.into) : undefined;
+    let sign = 1;
+    if (into) {
+      const mid = (L0 + L1) / 2;
+      const t = vert ? [c + 300, mid] : [mid, c + 300];
+      sign = pointInPoly(t[0], t[1], into.polygon) ? 1 : -1;
+    }
+    const lvl = o.floor === 'FL1' ? 420 : 4020;
+    const H2: XY = vert ? [c, hingeEnd] : [hingeEnd, c];
+    const F: XY = vert ? [c, freeEnd] : [freeEnd, c];
+    const R = Math.abs(freeEnd - hingeEnd);
+    const O: XY = vert ? [c + sign * R, hingeEnd] : [hingeEnd, c + sign * R];
+    const pts: THREE.Vector3[] = [];
+    const a0 = Math.atan2(F[1] - H2[1], F[0] - H2[0]), a1 = Math.atan2(O[1] - H2[1], O[0] - H2[0]);
+    let da = a1 - a0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    for (let i = 0; i <= 24; i++) { const t = a0 + (da * i) / 24; pts.push(v3(H2[0] + Math.cos(t) * R, H2[1] + Math.sin(t) * R, lvl)); }
+    pts.push(v3(H2[0], H2[1], lvl));
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0x1f6fd1, dashSize: 0.06, gapSize: 0.04 }));
+    line.computeLineDistances(); line.userData.floor = o.floor; sym.add(line);
+    swings.push({ opening: o, hinge: H2, leafEnd: F, openEnd: O, floor: fg });
+  } else {
+    // windows: fixed + awning panes, split ~ every 1.1 m
+    const n = Math.max(1, Math.round(L / 1100));
+    const pw = (L - 2 * fw) / n;
+    for (let i = 0; i < n; i++) pane(L0 + fw + i * pw, L0 + fw + (i + 1) * pw, 0);
+    if (/awning/.test(op) && z1 - z0 > 1200) seg(L0, L1, 0, depth, z0 + (z1 - z0) * 0.55, z0 + (z1 - z0) * 0.55 + 40, frameM);
+  }
+  // glass that blocks walking: fixed panes and windows (doors are walkable)
+  if (!/swing|slide|pocket|bifold|open/.test(op) || op === 'slide_partition') {
+    colliders.push({ kind: 'glass', id: o.id, floor: fg, rect: o.rect, z0, z1 });
+  }
+}
+
+// ---------------- built-ins ----------------
+function frontSplit(B: Builder, lay: string, box: Rect, front: XY, z0: number, z1: number, doorW = 500) {
+  const [x0, y0, x1, y1] = box;
+  const gapM = mat('plain:#5a5248');
+  const alongX = front[1] !== 0;
+  const L0 = alongX ? x0 : y0, L1 = alongX ? x1 : y1;
+  const n = Math.max(1, Math.round((L1 - L0) / doorW));
+  const fpos = front[0] > 0 ? x1 : front[0] < 0 ? x0 : front[1] > 0 ? y1 : y0;
+  for (let i = 1; i < n; i++) {
+    const s = L0 + ((L1 - L0) * i) / n;
+    if (alongX) B.box(lay, gapM, s - 2, fpos - 1, z0 + 10, s + 2, fpos + 1, z1 - 10);
+    else B.box(lay, gapM, fpos - 1, s - 2, z0 + 10, fpos + 1, s + 2, z1 - 10);
+  }
+  // horizontal reveal near the top
+  if (z1 - z0 > 1200) {
+    const z = z0 + (z1 - z0) * 0.78;
+    if (alongX) B.box(lay, gapM, x0 + 10, fpos - 1, z - 2, x1 - 10, fpos + 1, z + 2);
+    else B.box(lay, gapM, fpos - 1, y0 + 10, z - 2, fpos + 1, y1 - 10, z + 2);
+  }
+}
+function ledStrip(B: Builder, lay: string, box: Rect, front: XY, z: number) {
+  const [x0, y0, x1, y1] = box; const m = mat('led');
+  if (front[1] !== 0) { const y = front[1] > 0 ? y1 - 40 : y0 + 25; B.box(lay, m, x0 + 20, y, z - 8, x1 - 20, y + 15, z); }
+  else { const x = front[0] > 0 ? x1 - 40 : x0 + 25; B.box(lay, m, x, y0 + 20, z - 8, x + 15, y1 - 20, z); }
+}
+function inset(box: Rect, front: XY, d: number): Rect {
+  // shrink the box from the front by d
+  const [x0, y0, x1, y1] = box;
+  if (front[0] > 0) return [x0, y0, x1 - d, y1]; if (front[0] < 0) return [x0 + d, y0, x1, y1];
+  if (front[1] > 0) return [x0, y0, x1, y1 - d]; return [x0, y0 + d, x1, y1];
+}
+
+function buildBuiltin(B: Builder, b: Builtin, room: Room) {
+  const lay = `${room.floor}|builtins`;
+  const lv = room.level;
+  const [x0, y0, x1, y1] = b.box;
+  const z0 = lv + b.z[0], z1 = lv + b.z[1];
+  const front = frontDir(b.box, room);
+  const body = matForKey(b.colour_key, '#e9e2d6');
+  const id = b.id;
+  const isBed = /_bed$/.test(id);
+  const isFluted = b.colour_key === 'fluted_glass_tinted';
+  const rounded = (r: Rect, za: number, zb: number, m: THREE.Material) => {
+    if (b.radius) B.add(lay, m, prismFromShape(roundedRectShape(r[0], r[1], r[2], r[3], b.radius), za, zb, 6));
+    else B.box(lay, m, r[0], r[1], za, r[2], r[3], zb);
+  };
+
+  if (isBed) {
+    const back = [-front[0], -front[1]] as XY;
+    B.box(lay, mat('black'), x0 + 200, y0 + 200, lv, x1 - 200, y1 - 200, lv + 140);
+    const plinthRect: Rect = [x0 + 200, y0 + 200, x1 - 200, y1 - 200];
+    B.box(lay, mat('led'), plinthRect[0] - 5, plinthRect[1] - 5, lv + 2, plinthRect[2] + 5, plinthRect[3] + 5, lv + 12);
+    B.box(lay, body, x0, y0, lv + 140, x1, y1, lv + 330);
+    B.box(lay, mat('fabric:#efebe4'), x0 + 60, y0 + 60, lv + 330, x1 - 60, y1 - 60, lv + 540);
+    // duvet (grey) on the foot 60 %
+    const foot = (t: number): Rect => {
+      if (back[0] > 0) return [x0 + 40, y0 + 40, x0 + (x1 - x0) * t, y1 - 40];
+      if (back[0] < 0) return [x1 - (x1 - x0) * t, y0 + 40, x1 - 40, y1 - 40];
+      if (back[1] > 0) return [x0 + 40, y0 + 40, x1 - 40, y0 + (y1 - y0) * t];
+      return [x0 + 40, y1 - (y1 - y0) * t, x1 - 40, y1 - 40];
+    };
+    const d = foot(0.62); B.box(lay, mat('fabric:#bdb7ad'), d[0], d[1], lv + 540, d[2], d[3], lv + 570);
+    // pillows
+    const n = 2;
+    for (let i = 0; i < n; i++) {
+      const t0 = (i + 0.1) / n, t1 = (i + 0.9) / n;
+      let r: Rect;
+      if (back[0] !== 0) { const xa = back[0] > 0 ? x1 - 480 : x0 + 80; r = [xa, y0 + (y1 - y0) * t0, xa + 400, y0 + (y1 - y0) * t1]; }
+      else { const ya = back[1] > 0 ? y1 - 480 : y0 + 80; r = [x0 + (x1 - x0) * t0, ya, x0 + (x1 - x0) * t1, ya + 400]; }
+      B.box(lay, mat('fabric:#f5f3ef'), r[0], r[1], lv + 540, r[2], r[3], lv + 700);
+    }
+  } else if (/tv_wall/.test(id)) {
+    rounded(b.box, z0, z1, body);
+    frontSplit(B, lay, b.box, front, z0 + 600, z1, 600);
+    const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+    const tvW = 1450, fx = front[0], fy = front[1];
+    const fp = fx > 0 ? x1 : fx < 0 ? x0 : fy > 0 ? y1 : y0;
+    if (fx !== 0) B.box(lay, mat('black'), fp, cy - tvW / 2, z0 + 900, fp + fx * 40, cy + tvW / 2, z0 + 1720);
+    else B.box(lay, mat('black'), cx - tvW / 2, fp, z0 + 900, cx + tvW / 2, fp + fy * 40, z0 + 1720);
+  } else if (/altar/.test(id)) {
+    // concave curved wood wall made of slats + hidden LED
+    const m = body;
+    const N = 28, sag = 250;
+    const alongX = front[1] !== 0;
+    const L0 = alongX ? x0 : y0, L1 = alongX ? x1 : y1;
+    const backPos = alongX ? (front[1] > 0 ? y0 : y1) : (front[0] > 0 ? x0 : x1);
+    const sgn = alongX ? front[1] : front[0];
+    for (let i = 0; i < N; i++) {
+      const t = (i + 0.5) / N, s = L0 + (L1 - L0) * t, w = (L1 - L0) / N;
+      const depth = 60 + sag * (1 - Math.pow(2 * t - 1, 2)) * 0 + sag * Math.pow(2 * t - 1, 2);
+      const r: Rect = alongX ? [s - w / 2 + 3, Math.min(backPos, backPos + sgn * depth), s + w / 2 - 3, Math.max(backPos, backPos + sgn * depth)]
+        : [Math.min(backPos, backPos + sgn * depth), s - w / 2 + 3, Math.max(backPos, backPos + sgn * depth), s + w / 2 - 3];
+      B.box(lay, m, r[0], r[1], z0, r[2], r[3], z1);
+    }
+    ledStrip(B, lay, b.box, [-front[0], -front[1]], z1 - 20);
+    const shelf = inset(b.box, front, 0);
+    B.box(lay, body, shelf[0], shelf[1], z0 + 1150, shelf[2], shelf[3], z0 + 1190);
+  } else if (/mirror/.test(id)) {
+    B.box(lay, mat('mirror'), x0, y0, z0, x1, y1, z1);
+  } else {
+    // generic cabinet / counter / panel
+    const hasTop = !!b.top;
+    const topThk = b.top?.thk ?? 0;
+    const bodyTop = z1 - topThk;
+    const isLow = z1 - lv <= 1000 && z0 - lv < 200;
+    const kick = isLow && z0 - lv < 50 && !/vanity/.test(id) ? 100 : 0;
+    if (kick) B.box(lay, mat('black'), ...(inset(b.box, front, 60).slice(0, 2) as [number, number]), z0, ...(inset(b.box, front, 60).slice(2) as [number, number]), z0 + kick);
+    const bodyM = isFluted ? mat('plain:#2b2824') : body;
+    if (isFluted) {
+      // dark frame carcass, shelves, fluted glass doors
+      const inner = inset(b.box, front, 25);
+      rounded(inner, z0, z1, mat('plain:#3a342d'));
+      const fpos = front[0] > 0 ? x1 : front[0] < 0 ? x0 : front[1] > 0 ? y1 : y0;
+      if (front[1] !== 0) B.box(lay, mat('fluted'), x0 + 15, fpos - front[1] * 22, z0 + 15, x1 - 15, fpos - front[1] * 4, z1 - 15);
+      else B.box(lay, mat('fluted'), fpos - front[0] * 22, y0 + 15, z0 + 15, fpos - front[0] * 4, y1 - 15, z1 - 15);
+      frontSplit(B, lay, b.box, front, z0, z1, 450);
+    } else {
+      rounded(b.box, z0 + kick, bodyTop, bodyM);
+      if (!/headboard|panel/.test(id) && !/ผนัง|แผง/.test(b.name)) frontSplit(B, lay, b.box, front, z0 + kick, bodyTop, 500);
+    }
+    if (hasTop) {
+      const tm = matForKey(b.top!.colour_key);
+      const [a, c, bb, d] = b.box;
+      const ov = 20; const t: Rect = [a - (front[0] < 0 ? ov : 0), c - (front[1] < 0 ? ov : 0), bb + (front[0] > 0 ? ov : 0), d + (front[1] > 0 ? ov : 0)];
+      B.box(lay, tm, t[0], t[1], bodyTop, t[2], t[3], z1);
+    }
+    if (b.led) ledStrip(B, lay, b.box, front, z0 - lv > 1000 ? z0 + 8 : z0 + (z1 - z0) * 0.55);
+    for (const a of b.appliances || []) {
+      if (a.type === 'fridge' && a.box) B.box(lay, mat('black'), a.box[0], a.box[1], z0, a.box[2], a.box[3], z0 + 1850);
+      else if (a.type === 'hob' && a.at) B.box(lay, mat('black'), a.at[0] - 260, a.at[1] - 300, z1, a.at[0] + 260, a.at[1] + 300, z1 + 8);
+      else if (a.type === 'sink' && a.at) B.box(lay, mat('black'), a.at[0] - 220, a.at[1] - 380, z1 - 150, a.at[0] + 220, a.at[1] + 380, z1 + 2);
+      else if (a.type === 'hood' && a.at && a.z) B.box(lay, mat('metal:#cfcac2'), a.at[0] - 250, a.at[1] - 400, lv + a.z[0], a.at[0] + 300, a.at[1] + 400, lv + a.z[1]);
+    }
+    if (b.mirror) {
+      const fpos = front[0] > 0 ? x0 : front[0] < 0 ? x1 : front[1] > 0 ? y0 : y1;
+      const r = b.mirror.d / 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, zc = lv + b.mirror.z;
+      const g = new THREE.CircleGeometry(r * M, 40);
+      if (front[0] !== 0) g.rotateY(front[0] > 0 ? Math.PI / 2 : -Math.PI / 2); else if (front[1] < 0) g.rotateY(Math.PI);
+      const px = front[0] !== 0 ? fpos + front[0] * 15 : cx, py = front[1] !== 0 ? fpos + front[1] * 15 : cy;
+      g.translate(px * M, zc * M, py * M);
+      B.add(lay, mat('mirror'), g.toNonIndexed());
+    }
+  }
+  for (const p of b.parts || []) {
+    const r = p.box ?? b.box;
+    const pm = matForKey(p.colour_key ?? b.colour_key);
+    if (!p.box && /ตู้บน|เคาน์เตอร์|ท็อป/.test(p.name)) {
+      // part of the main body: only a coloured band on the front at that height
+      const fr = front; const thin = 15;
+      const fp = fr[0] > 0 ? r[2] : fr[0] < 0 ? r[0] : fr[1] > 0 ? r[3] : r[1];
+      const band: Rect = fr[1] !== 0 ? [r[0], Math.min(fp, fp + fr[1] * thin), r[2], Math.max(fp, fp + fr[1] * thin)] : [Math.min(fp, fp + fr[0] * thin), r[1], Math.max(fp, fp + fr[0] * thin), r[3]];
+      B.box(lay, /กระจก/.test(p.name) ? mat('clearglass') : pm, band[0], band[1], lv + p.z[0], band[2], band[3], lv + p.z[1]);
+      continue;
+    }
+    B.box(lay, pm, r[0], r[1], lv + p.z[0], r[2], r[3], lv + p.z[1]);
+    if (/ชั้นวางทีวี|คอนโซล/.test(p.name)) ledStrip(B, lay, r, front, lv + p.z[0] + 6);
+  }
+}
+
+// ---------------- fixtures ----------------
+function buildFixture(B: Builder, f: { id: string; type: string; at?: XY; box?: Rect; z?: number; zone?: Rect }, room: Room): Rect | null {
+  const lay = `${room.floor}|builtins`;
+  const lv = room.level;
+  const white = mat('white');
+  if (f.box) {
+    const [x0, y0, x1, y1] = f.box;
+    if (f.type === 'bathtub') {
+      B.add(lay, white, prismFromShape(roundedRectShape(x0, y0, x1, y1, 380), lv, lv + 560, 10));
+      B.add(lay, mat('plain:#cfe0e3'), prismFromShape(roundedRectShape(x0 + 70, y0 + 70, x1 - 70, y1 - 70, 320), lv + 545, lv + 562, 10));
+    } else {
+      B.box(lay, mat('stone:' + P.black_stone.hex), x0, y0, lv + 780, x1, y1, lv + 850);
+      B.box(lay, matForKey('bath_vanity_wood'), x0 + 20, y0 + 20, lv + 450, x1 - 20, y1 - 20, lv + 780);
+      B.cyl(lay, white, (x0 + x1) / 2, (y0 + y1) / 2, lv + 850, lv + 990, 190, 24, 210);
+    }
+    return f.box;
+  }
+  if (!f.at) return null;
+  const [x, y] = f.at;
+  const fr = frontDir([x - 200, y - 200, x + 200, y + 200], room);
+  if (f.type === 'wc') {
+    const back: XY = [x - fr[0] * 250, y - fr[1] * 250];
+    const tankC: XY = [back[0] + fr[0] * 90, back[1] + fr[1] * 90];
+    B.bar(lay, white, [tankC[0] - fr[0] * 90, tankC[1] - fr[1] * 90], [tankC[0] + fr[0] * 90, tankC[1] + fr[1] * 90], 400, lv, lv + 780);
+    const bowl: XY = [x + fr[0] * 80, y + fr[1] * 80];
+    B.cyl(lay, white, bowl[0], bowl[1], lv, lv + 400, 190, 24, 210);
+    return [x - 250, y - 330, x + 250, y + 330];
+  }
+  if (f.type === 'basin') { B.cyl(lay, white, x, y, lv + 850, lv + 990, 180, 24, 200); return null; }
+  if (f.type === 'shower') {
+    const z = lv + (f.z ?? 2200);
+    B.cyl(lay, mat('black'), x, y, z, z + 15, 130, 24);
+    B.cyl(lay, mat('black'), x, y, z + 15, z + 300, 12, 8);
+    if (f.zone) { const [a, b2, c2, d] = f.zone; B.box(lay, mat('plain:#2b2926'), (a + c2) / 2 - 60, (b2 + d) / 2 - 60, lv + 1, (a + c2) / 2 + 60, (b2 + d) / 2 + 60, lv + 4); }
+    return null;
+  }
+  return null;
+}
+
+// ---------------- curtains & blinds ----------------
+function buildDressing(B: Builder, d: { id: string; opening: string; type: string; layers?: string[]; colour_key: string }) {
+  const o = H.openings.find((q) => q.id === d.opening); if (!o) return;
+  const [x0, y0, x1, y1] = o.rect;
+  const vert = y1 - y0 > x1 - x0;
+  const c = vert ? (x0 + x1) / 2 : (y0 + y1) / 2;
+  const L0 = vert ? y0 : x0, L1 = vert ? y1 : x1, mid = (L0 + L1) / 2;
+  const fl = searchFloors(o.floor);
+  // room side = side with an interior room (has a ceiling)
+  let sign = 1, room: Room | undefined;
+  for (const s of [1, -1]) {
+    const p: XY = vert ? [c + s * 400, mid] : [mid, c + s * 400];
+    const r = roomAt(p[0], p[1], fl);
+    if (r && r.ceiling_height) { sign = s; room = r; break; }
+  }
+  if (!room) return;
+  const lay = `${room.floor}|dressings`;
+  const off = c + sign * (d.type === 'blind' ? 90 : 170);
+  if (d.type === 'blind') {
+    const m = mat('wood:' + colourOf(d.colour_key));
+    for (let z = o.sill + 40; z < o.head - 20; z += 55) {
+      const p0: XY = vert ? [off, L0 + 40] : [L0 + 40, off], p1: XY = vert ? [off, L1 - 40] : [L1 - 40, off];
+      B.bar(lay, m, p0, p1, 45, z, z + 4);
+    }
+    return;
+  }
+  const top = room.level + (room.ceiling_height ?? 2800) - 30, bot = room.level + 15;
+  const ext = 200;
+  const wav = (a: number, b: number, offset: number, m: THREE.Material, amp: number) => {
+    const n = Math.max(4, Math.round((b - a) / 30));
+    const pos: number[] = [], nor: number[] = [];
+    for (let i = 0; i < n; i++) {
+      const s0 = a + ((b - a) * i) / n, s1 = a + ((b - a) * (i + 1)) / n;
+      const w0 = amp * Math.sin((s0 / 120) * Math.PI), w1 = amp * Math.sin((s1 / 120) * Math.PI);
+      const P0 = vert ? v3(offset + w0, s0, bot) : v3(s0, offset + w0, bot);
+      const P1 = vert ? v3(offset + w1, s1, bot) : v3(s1, offset + w1, bot);
+      const Q0 = P0.clone(); Q0.y = top * M; const Q1 = P1.clone(); Q1.y = top * M;
+      for (const v of [P0, P1, Q1, P0, Q1, Q0]) pos.push(v.x, v.y, v.z);
+      const nx = vert ? 1 : 0, nz = vert ? 0 : 1;
+      for (let k = 0; k < 6; k++) nor.push(nx, 0, nz);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    B.add(lay, m, g);
+  };
+  if (d.layers?.includes('sheer')) wav(L0 - ext, L1 + ext, off, mat('curtain:#EEE9E1'), 30);
+  if (d.layers?.includes('drape')) {
+    const w = Math.min(600, (L1 - L0) * 0.18);
+    const dm = mat('drape:#B9AC98');
+    wav(L0 - ext, L0 - ext + w, off + sign * 80, dm, 45);
+    wav(L1 + ext - w, L1 + ext, off + sign * 80, dm, 45);
+  }
+  // track
+  const p0: XY = vert ? [off, L0 - ext] : [L0 - ext, off], p1: XY = vert ? [off, L1 + ext] : [L1 + ext, off];
+  B.bar(lay, mat('metal:#cfcac2'), p0, p1, 30, top - 10, top + 20);
+}
