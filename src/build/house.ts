@@ -19,6 +19,12 @@ export interface HouseBuild {
 const WALL_BASE: Record<string, number> = { FL1: 0, FL2: 3900 };
 const WALL_TOP: Record<string, number> = { FL1: 4000, FL2: 7200 };
 const floorGroup = (f: string) => (f === 'MEZZ' ? 'FL2' : f);
+/** Top of the roof sheet (mm) at plan y. */
+function roofZ(y: number) {
+  const r = H.roof, ys = r.outline.map((p) => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const t = Math.max(0, Math.min(1, (y - y0) / (y1 - y0)));
+  return r.high_side === 'south' ? r.level_low + t * (r.level_high - r.level_low) : r.level_high - t * (r.level_high - r.level_low);
+}
 const searchFloors = (f: string) => (floorGroup(f) === 'FL1' ? ['FL1'] : ['FL2', 'MEZZ']);
 const P = H.materials.palette;
 
@@ -102,23 +108,47 @@ export function buildHouse(): HouseBuild {
       wallPieces.push({ fg, rect: r, z0: base, z1: top, id: w.id, type: w.type });
     }
   }
-  // infill above/below every opening
+  // jambs: close small gaps (< 400 mm) between an opening and the wall/column it sits in
+  const columnsAt = (fg: string) => H.columns.filter((c) => floorGroup(c.floor) === fg).map((c) => [c.center[0] - c.size[0] / 2, c.center[1] - c.size[1] / 2, c.center[0] + c.size[0] / 2, c.center[1] + c.size[1] / 2] as Rect);
   for (const o of H.openings) {
     if (o.operation === 'open' && o.code !== 'OPEN') continue;
     const fg = floorGroup(o.floor);
     const base = WALL_BASE[fg], top = WALL_TOP[fg];
-    let [x0, y0, x1, y1] = o.rect;
+    const [x0, y0, x1, y1] = o.rect;
     const vert = y1 - y0 > x1 - x0;
-    // use the thickness of a wall touching the opening if any
-    const host = H.walls.find((w) => floorGroup(w.floor) === fg && (vert
-      ? overlap(w.rect[0], w.rect[2], x0, x1) > 1 && overlap(w.rect[1] - 30, w.rect[3] + 30, y0, y1) > -1
-      : overlap(w.rect[1], w.rect[3], y0, y1) > 1 && overlap(w.rect[0] - 30, w.rect[2] + 30, x0, x1) > -1));
-    if (host) { if (vert) { x0 = host.rect[0]; x1 = host.rect[2]; } else { y0 = host.rect[1]; y1 = host.rect[3]; } }
-    const r: Rect = [x0, y0, x1, y1];
+    const [A0, A1] = vert ? [x0, x1] : [y0, y1], [L0, L1] = vert ? [y0, y1] : [x0, x1];
+    const solids: [number, number][] = [];
+    for (const w of wallPieces) if (w.fg === fg) {
+      const r = w.rect; const a = vert ? [r[0], r[2]] : [r[1], r[3]], l = vert ? [r[1], r[3]] : [r[0], r[2]];
+      if (overlap(a[0], a[1], A0, A1) > (A1 - A0) * 0.3) solids.push(l as [number, number]);
+    }
+    for (const r of columnsAt(fg)) {
+      const a = vert ? [r[0], r[2]] : [r[1], r[3]], l = vert ? [r[1], r[3]] : [r[0], r[2]];
+      if (overlap(a[0], a[1], A0, A1) > (A1 - A0) * 0.4) solids.push(l as [number, number]);
+    }
+    const others = opsByFloor(fg).filter((q) => q !== o);
+    const free = (s0: number, s1: number) => !others.some((q) => {
+      const r = q.rect; const a = vert ? [r[0], r[2]] : [r[1], r[3]], l = vert ? [r[1], r[3]] : [r[0], r[2]];
+      return overlap(a[0], a[1], A0, A1) > 1 && overlap(l[0], l[1], s0, s1) > 1;
+    });
+    const before = solids.filter(([s0, s1]) => s1 <= L0 + 5 && s0 < L0 && L0 - s1 <= 400).map(([, s1]) => s1);
+    const after = solids.filter(([s0, s1]) => s0 >= L1 - 5 && s1 > L1 && s0 - L1 <= 400).map(([s0]) => s0);
+    const e0 = before.length ? Math.min(...before) : -Infinity, e1 = after.length ? Math.max(...after) : Infinity;
+    const add = (s0: number, s1: number) => {
+      if (s1 - s0 < 3 || s1 - s0 > 400 || !free(s0, s1)) return;
+      wallPieces.push({ fg, rect: vert ? [A0, s0, A1, s1] : [s0, A0, s1, A1], z0: o.floor === 'MEZZ' ? 3180 : base, z1: top, id: o.id + '_jamb', type: 'jamb' });
+    };
+    add(e0, L0); add(L1, e1);
+  }
+  // infill above/below every opening (in the opening's own thickness)
+  for (const o of H.openings) {
+    if (o.operation === 'open' && o.code !== 'OPEN') continue;
+    const fg = floorGroup(o.floor);
+    const base = WALL_BASE[fg], top = WALL_TOP[fg];
+    const r: Rect = [...o.rect] as Rect;
     const sillBase = o.floor === 'MEZZ' ? 3180 : base;
     if (o.sill - sillBase > 20) wallPieces.push({ fg, rect: r, z0: sillBase, z1: o.sill, id: o.id + '_sill', type: 'infill' });
-    if (top - o.head > 20 && o.code !== 'OPEN') wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill' });
-    if (o.code === 'OPEN' && top - o.head > 20) wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill' });
+    if (top - o.head > 20) wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill' });
   }
   for (const p of wallPieces) {
     const [x0, y0, x1, y1] = p.rect;
@@ -143,6 +173,9 @@ export function buildHouse(): HouseBuild {
   }
   for (const b of H.beams) {
     const [x0, y0, x1, y1] = b.rect;
+    // a beam never runs through glass that is taller than its underside
+    if (H.openings.some((o) => floorGroup(o.floor) === b.floor && o.head > b.bottom + 20 && o.sill < b.top &&
+      overlap(o.rect[0], o.rect[2], x0, x1) > 1 && overlap(o.rect[1], o.rect[3], y0, y1) > 1)) continue;
     B.box(`${b.floor}|structure`, mat('paint:' + P.ceiling.hex), x0, y0, b.bottom, x1, y1, b.top);
   }
 
@@ -221,6 +254,23 @@ export function buildHouse(): HouseBuild {
     else for (let i = 0; i < 3; i++) B.sphere(lay, mat('leaf:#62803f'), (x0 + x1) / 2, (y0 + y1) / 2, p.top + 900 + i * 600, 600 - i * 120, 1.2);
     colliders.push({ kind: 'planter', id: p.id, floor: floorGroup(p.floor), rect: p.rect, z0: p.bottom, z1: p.top });
   }
+  // exterior FL2 walls rise to the underside of the sloping roof (A-18)
+  for (const p of wallPieces) {
+    if (p.fg !== 'FL2' || p.z1 !== WALL_TOP.FL2 || p.type === 'infill' || p.type === 'breeze_block') continue;
+    const [x0, y0, x1, y1] = p.rect, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    if (!pointInPoly(cx, cy, H.roof.outline)) continue;
+    const vert = y1 - y0 > x1 - x0;
+    const sides: XY[] = vert ? [[x0 - 250, cy], [x1 + 250, cy]] : [[cx, y0 - 250], [cx, y1 + 250]];
+    if (sides.every(([x, y]) => roomAt(x, y, ['FL2', 'MEZZ']))) continue; // interior wall: stops at the ceiling beam
+    const g = prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), 0, 100);
+    const pos = g.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) {
+      const top = pos.getY(i) > 0.05;
+      pos.setY(i, (top ? roofZ(pos.getZ(i) / M) - 160 : WALL_TOP.FL2) * M);
+    }
+    g.computeVertexNormals();
+    B.add('FL2|walls', mat('paint:' + P.ext_wall.hex, { wall: true }), g);
+  }
   for (const c of H.canopies) B.add(`ROOF|roof`, mat('roof'), prismFromShape(shapeFromPoly(c.polygon), c.level, c.level + 100));
   {
     const r = H.roof;
@@ -242,6 +292,16 @@ export function buildHouse(): HouseBuild {
       sp.setY(i, (r.level_low + t * (r.level_high - r.level_low) - 160) * M);
     }
     B.add('ROOF|roof', mat('plain:' + P.ext_soffit_louvre.hex), s.toNonIndexed());
+    // fascia: tall board on the high (south) edge up to fascia_top, a 200 mm gutter elsewhere
+    const o = r.outline, fm = mat('plain:#5e5a52');
+    for (let i = 0; i < o.length; i++) {
+      const a = o[i], b = o[(i + 1) % o.length];
+      const zA = roofZ(a[1]), zB = roofZ(b[1]);
+      const south = Math.abs(a[1] - b[1]) < 1 && Math.abs(a[1] - bb[3]) < 1 && r.fascia_top;
+      const top = south ? r.fascia_top! : Math.max(zA, zB) + 60;
+      const bot = south ? top - (r.fascia_s_h ?? 780) : Math.min(zA, zB) - 200;
+      B.bar('ROOF|roof', fm, a, b, 40, bot, top);
+    }
   }
   for (const f of H.facade) {
     const lay = 'FL2|exterior';

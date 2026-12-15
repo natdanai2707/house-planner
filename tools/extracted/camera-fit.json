@@ -1,0 +1,282 @@
+{
+ "01-fl1-dining-living-01.jpg": {
+  "pos": [
+   275,
+   4500
+  ],
+  "look": [
+   3274,
+   4418
+  ],
+  "eye": 1700,
+  "fov_h": 93,
+  "score": 0.516,
+  "score_start": 0.506
+ },
+ "02-fl1-dining-living-02.jpg": {
+  "pos": [
+   275,
+   2900
+  ],
+  "look": [
+   2770,
+   4565
+  ],
+  "eye": 1625,
+  "fov_h": 82,
+  "score": 0.44,
+  "score_start": 0.365
+ },
+ "06-fl1-kitchen-03-galley.jpg": {
+  "pos": [
+   9250,
+   3124
+  ],
+  "look": [
+   8729,
+   6079
+  ],
+  "eye": 1638,
+  "fov_h": 83,
+  "score": 0.303,
+  "score_start": 0.169
+ },
+ "10-mezzanine-study.jpg": {
+  "pos": [
+   9850,
+   11500
+  ],
+  "look": [
+   6869,
+   11833
+  ],
+  "eye": 4268,
+  "fov_h": 55,
+  "score": 0.465,
+  "score_start": 0.438
+ },
+ "20-fl2-bedroom-04-balcony.jpg": {
+  "pos": [
+   3000,
+   9650
+  ],
+  "look": [
+   2576,
+   12620
+  ],
+  "eye": 4925,
+  "fov_h": 76,
+  "score": 0.433,
+  "score_start": 0.433
+ },
+ "03-fl1-bathroom-01.jpg": {
+  "pos": [
+   463,
+   6597
+  ],
+  "look": [
+   -60,
+   9552
+  ],
+  "eye": 1520,
+  "fov_h": 86,
+  "score": 0.366,
+  "score_start": 0.26
+ },
+ "04-fl1-kitchen-01-cooking.jpg": {
+  "pos": [
+   9200,
+   4600
+  ],
+  "look": [
+   12172,
+   4190
+  ],
+  "eye": 1500,
+  "fov_h": 85,
+  "score": 0.207,
+  "score_start": 0.039
+ },
+ "05-fl1-kitchen-02-laundry-sink.jpg": {
+  "pos": [
+   10050,
+   4400
+  ],
+  "look": [
+   7052,
+   4516
+  ],
+  "eye": 1600,
+  "fov_h": 86,
+  "score": 0.236,
+  "score_start": 0.21
+ },
+ "07-fl1-bedroom-01.jpg": {
+  "pos": [
+   463,
+   12462
+  ],
+  "look": [
+   3330,
+   13344
+  ],
+  "eye": 1500,
+  "fov_h": 78,
+  "score": 0.267,
+  "score_start": 0.172
+ },
+ "08-fl1-bedroom-02.jpg": {
+  "pos": [
+   1550,
+   10650
+  ],
+  "look": [
+   1585,
+   13650
+  ],
+  "eye": 1425,
+  "fov_h": 83,
+  "score": 0.316,
+  "score_start": 0.212
+ },
+ "09-fl1-foyer-altar.jpg": {
+  "pos": [
+   5000,
+   8150
+  ],
+  "look": [
+   5000,
+   5150
+  ],
+  "eye": 1450,
+  "fov_h": 85,
+  "score": 0.171,
+  "score_start": 0.089
+ },
+ "11-fl2-sitting-tv.jpg": {
+  "pos": [
+   3350,
+   3950
+  ],
+  "look": [
+   354,
+   4100
+  ],
+  "eye": 5425,
+  "fov_h": 82,
+  "score": 0.364,
+  "score_start": 0.221
+ },
+ "12-fl2-master-bedroom-01.jpg": {
+  "pos": [
+   3550,
+   4100
+  ],
+  "look": [
+   6550,
+   4060
+  ],
+  "eye": 5300,
+  "fov_h": 80,
+  "score": 0.244,
+  "score_start": -0.002
+ },
+ "13-fl2-master-bedroom-02.jpg": {
+  "pos": [
+   5900,
+   2800
+  ],
+  "look": [
+   5164,
+   5708
+  ],
+  "eye": 5475,
+  "fov_h": 85,
+  "score": 0.267,
+  "score_start": 0.079
+ },
+ "14-fl2-walkin-closet-01.jpg": {
+  "pos": [
+   9450,
+   6400
+  ],
+  "look": [
+   9158,
+   3414
+  ],
+  "eye": 5250,
+  "fov_h": 82,
+  "score": 0.278,
+  "score_start": 0.139
+ },
+ "15-fl2-walkin-closet-02.jpg": {
+  "pos": [
+   9700,
+   4700
+  ],
+  "look": [
+   7314,
+   6518
+  ],
+  "eye": 5300,
+  "fov_h": 77,
+  "score": 0.172,
+  "score_start": -0.126
+ },
+ "16-fl2-walkin-closet-03.jpg": {
+  "pos": [
+   9600,
+   6100
+  ],
+  "look": [
+   9051,
+   3151
+  ],
+  "eye": 5350,
+  "fov_h": 75,
+  "score": 0.189,
+  "score_start": 0.083
+ },
+ "17-fl2-bedroom-01.jpg": {
+  "pos": [
+   600,
+   12000
+  ],
+  "look": [
+   3542,
+   11411
+  ],
+  "eye": 5075,
+  "fov_h": 80,
+  "score": 0.355,
+  "score_start": 0.137
+ },
+ "18-fl2-bedroom-02.jpg": {
+  "pos": [
+   750,
+   12500
+  ],
+  "look": [
+   3406,
+   11105
+  ],
+  "eye": 5800,
+  "fov_h": 88,
+  "score": 0.113,
+  "score_start": 0.036
+ },
+ "19-fl2-bedroom-03.jpg": {
+  "pos": [
+   3600,
+   12800
+  ],
+  "look": [
+   3354,
+   9810
+  ],
+  "eye": 5550,
+  "fov_h": 76,
+  "score": 0.448,
+  "score_start": 0.067
+ }
+}

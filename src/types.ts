@@ -20,7 +20,7 @@ export interface Stair { flights: Flight[]; landings: { level: number; rect: Rec
 export interface Railing { id: string; floor: string; path: XY[]; height: number; type: string; }
 export interface Planter { id: string; floor: string; rect: Rect; top: number; bottom: number; }
 export interface Canopy { id: string; floor: string; polygon: XY[]; level: number; }
-export interface Roof { outline: XY[]; level_low: number; level_high: number; slope_deg: number; high_side: string; }
+export interface Roof { outline: XY[]; level_low: number; level_high: number; slope_deg: number; high_side: string; fascia_top?: number; fascia_s_h?: number; }
 export interface Facade { id: string; type: string; path: XY[]; base: number; height: number; slats: number; spacing: number; colour_key: string; }
 export interface Part { name: string; box?: Rect; z: [number, number]; colour_key?: string; }
 export interface Builtin {

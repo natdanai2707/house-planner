@@ -311,15 +311,15 @@ CANOPIES = [
      "src": "A-12 (เส้นประหลังคา), A-21", "conf": "estimate", "note": "หลังคาคลุมซักล้าง"},
 ]
 ROOF = {
-    "type": "mono_pitch", "material": "เมทัลชีท Snaplock SCG 0.35 มม. พร้อมฉนวน", "slope_deg": 4, "high_side": "south", "low_side": "north",
+    "type": "mono_pitch", "material": "เมทัลชีท Snaplock SCG 0.35 มม. พร้อมฉนวน", "slope_deg": 4.5, "high_side": "south", "low_side": "north",
     "outline": [[-900, 1150], [7300, 1150], [7300, 450], [11400, 450], [11400, 8500], [10900, 8500], [10900, 14300], [-900, 14300]],
-    "level_low": 8380, "level_high": 8660, "eave_n": 1250, "eave_s": 500, "fascia": "เหล็กรางน้ำ C", "src": "A-14, A-17..A-23", "conf": "scaled",
-    "note": "เส้นขอบหลังคาประมาณจาก A-14 ระดับต่ำคำนวณจากความชัน 4 องศา",
+    "level_low": 7340, "level_high": 8430, "fascia_top": 8660, "fascia_s_h": 780, "eave_n": 1250, "eave_s": 500, "fascia": "เหล็กรางน้ำ C", "src": "A-14, A-22 (เส้นหลังคาเวกเตอร์ ชัน 4.5°), A-18", "conf": "scaled",
+    "note": "ขั้นที่ 3 แก้: วัดเส้นหลังคาในรูปตัด B (A-22) ผิวบน +7.39 ที่ y 1.18 ม. ชัน 4.5° -> ขอบเหนือ (y 0.45) +7.34, ขอบใต้ (y 14.30) +8.43, เชิงชายด้านใต้สูง 0.78 ถึง +8.66 (∇+8.66 ในแบบ) ผนังภายนอกชั้น 2 ก่อขึ้นชนใต้หลังคา (A-18)",
 }
 FACADE = [
     {"id": "louvre_box", "type": "louvre", "material": "อลูมิเนียมลายไม้ 2\"x3\" โครง 2\"x6\"", "colour_key": "ext_soffit_beige",
-     "path": [[-1050, 12500], [-1050, 14400], [-550, 14950], [4250, 14950], [4750, 14450], [4750, 14100]], "base": 3900, "height": 3650, "slats": 16, "spacing": 250,
-     "src": "A-43, A-17, cover", "conf": "estimate", "note": "แนวจากเส้นประใน A-13 (ห่อด้านตะวันตกและด้านหน้าห้องนอน 2) A-43 ระบุยาว 5.16 มุมตัด 0.48 ความยาวด้านหน้าบนแปลน ~5.3 ดู issues"},
+     "path": [[-1050, 12500], [-1050, 14400], [-550, 14950], [4250, 14950], [4750, 14450], [4750, 14100]], "base": 5200, "height": 3650, "slats": 15, "spacing": 250,
+     "src": "A-43, A-17, cover", "conf": "measured", "note": "ระดับ: A-43 รูปตัด A-A ฐานสูงจากพื้นชั้น 2 1.20 ม. (+5.20) สูง 3.65 ม. (ขั้นที่ 3 แก้จาก +3.90) แนวจากเส้นประใน A-13 (ห่อด้านตะวันตกและด้านหน้าห้องนอน 2) A-43 ระบุยาว 5.16 มุมตัด 0.48 ความยาวด้านหน้าบนแปลน ~5.3 ดู issues"},
 ]
 
 # ---------------- built-ins ----------------
@@ -346,12 +346,12 @@ BUILTINS = [
       led="ไฟซ่อนใต้ตู้บน"),
     B("bi_kitchen_tall", "fl1_kitchen", "ตู้สูงไม้ + ช่องตู้เย็นดำ", [10200, 5100, 10800, 6500], 0, 2400, "ลามิเนตไม้", WOOD, "A-15, render 04",
       appliances=[{"type": "fridge", "box": [10150, 5200, 10800, 6050], "colour": "#1E1E1E"}]),
-    B("bi_kitchen_sink_run", "fl1_kitchen", "เคาน์เตอร์ฝั่งซิงก์ (ซิงก์ดำ)", [8000, 2600, 8600, 4900], 0, 900, "ลามิเนตไม้ + ท็อปควอตซ์", WOOD, "A-15, render 05",
-      top={"thk": 20, "colour_key": QUARTZ}, appliances=[{"type": "sink", "at": [8300, 3900], "colour": "#1E1E1E"}]),
-    B("bi_kitchen_sink_uppers", "fl1_kitchen", "ตู้บนขาว + ชั้นเปิดไฟ LED", [8000, 2600, 8350, 4900], 1500, 2300, "ลามิเนตขาว", WHITE, "render 05", led="ชั้นเปิดไฟซ่อน"),
-    B("bi_kitchen_laundry", "fl1_kitchen", "ช่องเครื่องซักผ้า + ตู้สูงราวแขวน", [8000, 4900, 8600, 5400], 0, 2400, "ลามิเนตขาว/ไม้", WHITE, "A-12 (ช่อง 0.80), render 05", conf="scaled"),
+    B("bi_kitchen_sink_run", "fl1_kitchen", "เคาน์เตอร์ฝั่งซิงก์ (ซิงก์ดำ)", [8000, 3150, 8600, 5450], 0, 900, "ลามิเนตไม้ + ท็อปควอตซ์", WOOD, "A-15, render 05",
+      top={"thk": 20, "colour_key": QUARTZ}, appliances=[{"type": "sink", "at": [8300, 4300], "colour": "#1E1E1E"}]),
+    B("bi_kitchen_sink_uppers", "fl1_kitchen", "ตู้บนขาว + ชั้นเปิดไฟ LED", [8000, 3150, 8350, 5450], 1500, 2300, "ลามิเนตขาว", WHITE, "render 05", led="ชั้นเปิดไฟซ่อน"),
+    B("bi_kitchen_laundry", "fl1_kitchen", "ช่องเครื่องซักผ้า + ตู้สูงราวแขวน", [8000, 2600, 8600, 3150], 0, 2400, "ลามิเนตขาว/ไม้", WHITE, "render 05, 06 (เครื่องซักผ้าอยู่ปลายทิศเหนือ ใกล้กล้อง render 06)", conf="estimate"),
     # bathrooms FL1
-    B("bi_bath2_vanity", "fl1_bath2", "ตู้ลอยไม้ ท็อปหินดำ อ่างวางบน + กระจกกลม", [1300, 6900, 2100, 7400], 450, 850, "ไม้ + หินดำ", "bath_vanity_wood", "A-37, render 03",
+    B("bi_bath2_vanity", "fl1_bath2", "ตู้ลอยไม้ ท็อปหินดำ อ่างวางบน + กระจกกลม", [1250, 7350, 2000, 7700], 450, 850, "ไม้ + หินดำ", "bath_vanity_wood", "A-12 (อ่างที่ x 1.3..1.9 ชิดเคาน์เตอร์ใต้), render 03",
       top={"thk": 20, "colour_key": "bath_top_black_stone"}, mirror={"shape": "round", "d": 600, "z": 1300}),
     B("bi_bath2_counter", "fl1_bath2", "เคาน์เตอร์คอนกรีต ท็อปหินสังเคราะห์", [100, 7700, 2100, 7950], 0, 850, "คอนกรีต + หินสังเคราะห์", "bath_top_black_stone", "A-37", conf="scaled"),
     B("bi_basin_counter", "fl1_basin", "เคาน์เตอร์อ่างล้างมือ", [100, 8100, 2100, 8450], 0, 850, "คอนกรีต + หินสังเคราะห์", "bath_top_black_stone", "A-12", conf="scaled"),
@@ -512,30 +512,44 @@ MATERIALS = {
 CAMERAS = [
     {"render": "01-fl1-dining-living-01.jpg", "room": "fl1_dining", "pos": [400, 4500], "look": [7700, 4300], "fov_h": 75, "conf": "estimate"},
     {"render": "02-fl1-dining-living-02.jpg", "room": "fl1_dining", "pos": [500, 2900], "look": [5000, 6000], "fov_h": 75, "conf": "estimate"},
-    {"render": "03-fl1-bathroom-01.jpg", "room": "fl1_bath2", "pos": [400, 7600], "look": [1700, 7000], "fov_h": 80, "conf": "estimate"},
-    {"render": "04-fl1-kitchen-01-cooking.jpg", "room": "fl1_kitchen", "pos": [8500, 6200], "look": [10800, 3500], "fov_h": 75, "conf": "estimate"},
-    {"render": "05-fl1-kitchen-02-laundry-sink.jpg", "room": "fl1_kitchen", "pos": [10300, 6200], "look": [8000, 3500], "fov_h": 75, "conf": "estimate"},
+    {"render": "03-fl1-bathroom-01.jpg", "room": "fl1_bath2", "pos": [1100, 6450], "look": [1000, 8000], "fov_h": 90, "conf": "estimate"},
+    {"render": "04-fl1-kitchen-01-cooking.jpg", "room": "fl1_kitchen", "pos": [7950, 4500], "look": [10800, 4500], "fov_h": 85, "conf": "estimate"},
+    {"render": "05-fl1-kitchen-02-laundry-sink.jpg", "room": "fl1_kitchen", "pos": [10850, 4300], "look": [8000, 4300], "fov_h": 85, "conf": "estimate"},
     {"render": "06-fl1-kitchen-03-galley.jpg", "room": "fl1_kitchen", "pos": [9400, 2700], "look": [9400, 6600], "fov_h": 75, "conf": "estimate"},
-    {"render": "07-fl1-bedroom-01.jpg", "room": "fl1_bedroom1", "pos": [400, 12000], "look": [3900, 11800], "fov_h": 75, "conf": "estimate"},
-    {"render": "08-fl1-bedroom-02.jpg", "room": "fl1_bedroom1", "pos": [2500, 10700], "look": [1500, 13800], "fov_h": 75, "conf": "estimate"},
-    {"render": "09-fl1-foyer-altar.jpg", "room": "fl1_hall", "pos": [4700, 8300], "look": [4800, 6600], "fov_h": 75, "conf": "estimate"},
+    {"render": "07-fl1-bedroom-01.jpg", "room": "fl1_bedroom1", "pos": [250, 11500], "look": [3800, 11100], "fov_h": 88, "conf": "estimate"},
+    {"render": "08-fl1-bedroom-02.jpg", "room": "fl1_bedroom1", "pos": [1700, 10650], "look": [1500, 13800], "fov_h": 80, "conf": "estimate"},
+    {"render": "09-fl1-foyer-altar.jpg", "room": "fl1_hall", "pos": [4880, 8480], "look": [4880, 6700], "fov_h": 90, "conf": "estimate"},
     {"render": "10-mezzanine-study.jpg", "room": "mz_study", "pos": [9500, 11500], "look": [4900, 11000], "fov_h": 75, "conf": "estimate"},
-    {"render": "11-fl2-sitting-tv.jpg", "room": "fl2_bedroom3", "pos": [3400, 4200], "look": [100, 4000], "fov_h": 75, "conf": "estimate", "mirrored": True},
-    {"render": "12-fl2-master-bedroom-01.jpg", "room": "fl2_bedroom3", "pos": [3950, 4100], "look": [7700, 4050], "fov_h": 75, "conf": "estimate", "mirrored": True},
-    {"render": "13-fl2-master-bedroom-02.jpg", "room": "fl2_bedroom3", "pos": [6600, 3300], "look": [5600, 6600], "fov_h": 75, "conf": "estimate", "mirrored": True},
-    {"render": "14-fl2-walkin-closet-01.jpg", "room": "fl2_walkin", "pos": [9400, 6300], "look": [9400, 4300], "fov_h": 80, "conf": "estimate"},
-    {"render": "15-fl2-walkin-closet-02.jpg", "room": "fl2_walkin", "pos": [8300, 4500], "look": [10800, 6300], "fov_h": 80, "conf": "estimate"},
-    {"render": "16-fl2-walkin-closet-03.jpg", "room": "fl2_walkin", "pos": [10400, 4500], "look": [8000, 6300], "fov_h": 80, "conf": "estimate"},
-    {"render": "17-fl2-bedroom-01.jpg", "room": "fl2_bedroom2", "pos": [1000, 12200], "look": [4800, 11600], "fov_h": 75, "conf": "estimate"},
-    {"render": "18-fl2-bedroom-02.jpg", "room": "fl2_bedroom2", "pos": [3500, 12800], "look": [2600, 8100], "fov_h": 75, "conf": "estimate"},
-    {"render": "19-fl2-bedroom-03.jpg", "room": "fl2_bedroom2", "pos": [4300, 11000], "look": [1800, 8300], "fov_h": 75, "conf": "estimate"},
+    {"render": "11-fl2-sitting-tv.jpg", "room": "fl2_bedroom3", "pos": [3450, 3950], "look": [100, 3950], "fov_h": 80, "conf": "estimate", "mirrored": True},
+    {"render": "12-fl2-master-bedroom-01.jpg", "room": "fl2_bedroom3", "pos": [3950, 4100], "look": [7700, 4050], "fov_h": 80, "conf": "estimate", "mirrored": True},
+    {"render": "13-fl2-master-bedroom-02.jpg", "room": "fl2_bedroom3", "pos": [6300, 2650], "look": [5300, 6600], "fov_h": 85, "conf": "estimate", "mirrored": True},
+    {"render": "14-fl2-walkin-closet-01.jpg", "room": "fl2_walkin", "pos": [9400, 6400], "look": [9300, 4300], "fov_h": 80, "conf": "estimate"},
+    {"render": "15-fl2-walkin-closet-02.jpg", "room": "fl2_walkin", "pos": [10100, 4700], "look": [8000, 6300], "fov_h": 80, "conf": "estimate"},
+    {"render": "16-fl2-walkin-closet-03.jpg", "room": "fl2_walkin", "pos": [9500, 6450], "look": [9100, 4300], "fov_h": 75, "conf": "estimate"},
+    {"render": "17-fl2-bedroom-01.jpg", "room": "fl2_bedroom2", "pos": [1000, 12200], "look": [4700, 11650], "fov_h": 80, "conf": "estimate"},
+    {"render": "18-fl2-bedroom-02.jpg", "room": "fl2_bedroom2", "pos": [700, 12700], "look": [4700, 10600], "fov_h": 85, "conf": "estimate"},
+    {"render": "19-fl2-bedroom-03.jpg", "room": "fl2_bedroom2", "pos": [3200, 12850], "look": [2700, 8200], "fov_h": 80, "conf": "estimate"},
     {"render": "20-fl2-bedroom-04-balcony.jpg", "room": "fl2_bedroom2", "pos": [3000, 9600], "look": [2400, 13800], "fov_h": 75, "conf": "estimate"},
 ]
+FIT_REJECT = {  # fits that matched the wrong wall on visual review (docs/compare.html); hand-placed camera kept
+    "03-fl1-bathroom-01.jpg", "04-fl1-kitchen-01-cooking.jpg", "05-fl1-kitchen-02-laundry-sink.jpg",
+    "07-fl1-bedroom-01.jpg", "09-fl1-foyer-altar.jpg", "12-fl2-master-bedroom-01.jpg"}
+
 def finalize():
     lv = {r["id"]: r["level"] for r in ROOMS}
     for c in CAMERAS:
         c["eye"] = lv[c["room"]] + 1200
         c["eye_note"] = "z ตา = ระดับพื้นห้อง + 1.20 ม."
+    # step 3: camera fit by edge-map correlation (tools/check/fitcams.cjs); kept only where it improved the match
+    fit_path = os.path.join(ROOT, "tools", "extracted", "camera-fit.json")
+    fits = json.load(open(fit_path, encoding="utf-8")) if os.path.exists(fit_path) else {}
+    for c in CAMERAS:
+        f = fits.get(c["render"])
+        if not f or c["render"] in FIT_REJECT or f["score"] < f["score_start"]:
+            continue
+        c.update(pos=f["pos"], look=f["look"], fov_h=f["fov_h"], eye=f["eye"], conf="fitted")
+        c["fit_score"] = f["score"]
+        c["eye_note"] = "ฟิตจากภาพเรนเดอร์ (correlation ขอบภาพ) ด้วย tools/check/fitcams.cjs"
 
 # ---------------- site / fence (A-11.2) ----------------
 SITE = {
@@ -543,16 +557,19 @@ SITE = {
     "ground_level": 200, "road_level": 0, "src": "A-11.2", "conf": "scaled",
     "note": "ที่ดิน 14.50 x 17.00 ม. ระยะร่น ตะวันตก 2.00 ตะวันออก 1.50 เหนือ 2.80 ใต้ 2.60",
     "fences": [
-        {"id": "fence_front_w", "type": "wall_bar", "path": [[-2100, 16500], [4000, 16500]], "wall_h": 600, "height": 1500, "colour_key": "fence_bronze",
-         "src": "A-11.2, cover", "conf": "estimate", "note": "ผนังเตี้ยฉาบทาสี + รั้วเหล็กแนวตั้งสีบรอนซ์ (ภาพปก)"},
-        {"id": "gate_front", "type": "sliding_gate", "path": [[4000, 16500], [10900, 16500]], "height": 1500, "colour_key": "fence_bronze",
-         "src": "A-11.2, cover", "conf": "estimate", "note": "ประตูรั้วเลื่อน 6.90"},
-        {"id": "fence_front_e", "type": "wall", "path": [[10900, 16500], [12400, 16500]], "height": 1800, "src": "A-11.2, cover", "conf": "estimate"},
-        {"id": "fence_w", "type": "wall", "path": [[-2100, -500], [-2100, 16500]], "height": 1800, "src": "A-11.2", "conf": "estimate"},
-        {"id": "fence_e", "type": "wall", "path": [[12400, -500], [12400, 16500]], "height": 1800, "src": "A-11.2", "conf": "estimate"},
-        {"id": "fence_n", "type": "wall", "path": [[-2100, -500], [12400, -500]], "height": 1800, "src": "A-11.2", "conf": "estimate"},
+        {"id": "fence_meter", "type": "wall", "path": [[-2100, 16500], [-400, 16500]], "height": 1600, "src": "A-45 แปลน/รูปด้านรั้ว", "conf": "measured",
+         "note": "ตู้มิเตอร์/ผนังทึบ 1.70 ลึก 0.70 มีประตูตู้"},
+        {"id": "fence_front_w", "type": "wall_bar", "path": [[-400, 16500], [2600, 16500]], "wall_h": 900, "height": 1600, "colour_key": "fence_bronze",
+         "src": "A-45 รูปตัด B-B", "conf": "measured", "note": "ผนังทึบล่าง + ระแนงเหล็กแนวตั้งด้านบน ยาว 3.00 สูง 1.60"},
+        {"id": "fence_pillar", "type": "wall", "path": [[2600, 16500], [4000, 16500]], "height": 1600, "src": "A-45 (ตู้จดหมาย BS01L)", "conf": "measured"},
+        {"id": "gate_front", "type": "sliding_gate", "path": [[4000, 16500], [12300, 16500]], "height": 1600, "colour_key": "fence_bronze",
+         "src": "A-45, A-46", "conf": "measured", "note": "ประตูรั้วเลื่อน ช่อง 6.00~8.30 (เต็มหน้าที่ดิน 8.30) สูง 1.60"},
+        {"id": "fence_front_e", "type": "wall", "path": [[12300, 16500], [12400, 16500]], "height": 1600, "src": "A-45 (เสา 0.10)", "conf": "measured"},
+        {"id": "fence_w", "type": "wall", "path": [[-2100, -500], [-2100, 16500]], "height": 1800, "src": "A-44, A-47, A-48", "conf": "scaled"},
+        {"id": "fence_e", "type": "wall", "path": [[12400, -500], [12400, 16500]], "height": 1800, "src": "A-44, A-47, A-48", "conf": "scaled"},
+        {"id": "fence_n", "type": "wall", "path": [[-2100, -500], [12400, -500]], "height": 1800, "src": "A-44, A-47, A-48", "conf": "scaled"},
     ],
-    "paving": [{"id": "drive", "polygon": [[4000, 14600], [10900, 14600], [10900, 16500], [4000, 16500]], "level": 100, "src": "A-11.2 (ทางลาด)"}],
+    "paving": [{"id": "drive", "polygon": [[4000, 14600], [12300, 14600], [12300, 16500], [4000, 16500]], "level": 100, "src": "A-11.2 (ทางลาด), A-45 (ลานจอดรถ +0.20 ลาด 1:8~10)"}],
 }
 
 # ---------------- curtains / blinds (renders) ----------------
@@ -599,8 +616,90 @@ def gen_beams():
     return out
 BEAMS = gen_beams()
 
+SNAP_TOL = 130
+SNAP_LOG = []
+def _inside(x, y, poly):
+    c = False; n = len(poly)
+    for i in range(n):
+        (xi, yi), (xj, yj) = poly[i], poly[i - 1]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi: c = not c
+    return c
+
+def snap_rooms():
+    """Move each axis-aligned room edge onto the wall face behind it (within SNAP_TOL mm),
+    so floors, labels and areas follow the clear inside of the walls. Logs every move."""
+    for r in ROOMS:
+        fl = ("FL1",) if r["floor"] == "FL1" else ("FL2", "MEZZ")
+        # wall faces and the infill of openings (columns may stand proud of the face, so they are left out)
+        walls = [w["rect"] for w in WALLS if w["floor"] in fl] + [o["rect"] for o in OPENINGS if o["floor"] in fl and o["code"] != "OPEN"]
+        P = [list(p) for p in r["polygon"]]
+        n = len(P)
+        for i in range(n):
+            a, b = P[i], P[(i + 1) % n]
+            vert = abs(a[0] - b[0]) < 1 and abs(a[1] - b[1]) > 1
+            horz = abs(a[1] - b[1]) < 1 and abs(a[0] - b[0]) > 1
+            if not (vert or horz): continue
+            k = 0 if vert else 1          # coordinate that is constant on this edge
+            c = a[k]; lo, hi = sorted((a[1 - k], b[1 - k])); L = hi - lo
+            mid = (lo + hi) / 2
+            probe = (c + 5, mid) if vert else (mid, c + 5)
+            inner = 1 if _inside(probe[0], probe[1], P) else -1   # +1: room lies on the + side
+            best = None
+            for w in walls:
+                w0, w1 = (w[0], w[2]) if vert else (w[1], w[3])
+                s0, s1 = (w[1], w[3]) if vert else (w[0], w[2])
+                ov = min(hi, s1) - max(lo, s0)
+                if ov < min(300, 0.3 * L): continue
+                face = w1 if inner == 1 else w0      # face looking into the room
+                body = (w0 + w1) / 2
+                if (body - face) * inner > 0: continue   # wall must lie outside the room
+                d = face - c
+                if abs(d) <= SNAP_TOL and (best is None or d * inner > best * inner): best = d   # innermost face
+            if best and abs(best) >= 3:
+                nc = round(c + best)
+                SNAP_LOG.append((r["id"], "x" if vert else "y", c, nc))
+                a[k] = nc; b[k] = nc
+        r["polygon"] = P
+
+def snap_openings():
+    """Align each opening's thickness to the wall it sits in (walls on both/either side along its axis)."""
+    for o in OPENINGS:
+        fl = ("FL1",) if o["floor"] == "FL1" else ("FL2", "MEZZ")
+        if o["code"] == "OPEN": continue   # passage through a double wall: keep full thickness
+        x0, y0, x1, y1 = o["rect"]; vert = (y1 - y0) > (x1 - x0)
+        A0, A1 = (x0, x1) if vert else (y0, y1); L0, L1 = (y0, y1) if vert else (x0, x1)
+        best = None
+        for w in WALLS:
+            if w["floor"] not in fl: continue
+            r = w["rect"]; a0, a1 = (r[0], r[2]) if vert else (r[1], r[3]); l0, l1 = (r[1], r[3]) if vert else (r[0], r[2])
+            if (l1 - l0) < (a1 - a0): continue                     # wall must run along the opening
+            gap = max(L0 - l1, l0 - L1)                              # distance between ends along the axis
+            if gap > 400 or gap < -50: continue
+            dc = abs((a0 + a1) / 2 - (A0 + A1) / 2)
+            if dc > 90 or min(a1, A1) - max(a0, A0) <= 0: continue
+            if best is None or dc < best[0]: best = (dc, a0, a1)
+        if best and (abs(best[1] - A0) >= 3 or abs(best[2] - A1) >= 3):
+            n = [best[1], L0, best[2], L1] if vert else [L0, best[1], L1, best[2]]
+            SNAP_LOG.append((o["id"], "thickness", [A0, A1], [best[1], best[2]]))
+            o["rect"] = n
+        # a column standing into the end of an opening (<= 120 mm): stop the opening at the column face
+        x0, y0, x1, y1 = o["rect"]
+        for c in COLS:
+            if c["floor"] != ("FL1" if o["floor"] == "FL1" else "FL2"): continue
+            cx0, cy0 = c["center"][0] - c["size"][0] / 2, c["center"][1] - c["size"][1] / 2
+            cx1, cy1 = cx0 + c["size"][0], cy0 + c["size"][1]
+            if vert and min(x1, cx1) - max(x0, cx0) > 0:
+                if cy0 < y1 <= cy1 and 0 < y1 - cy0 <= 120: SNAP_LOG.append((o["id"], "end@column", y1, cy0)); y1 = cy0
+                if cy0 <= y0 < cy1 and 0 < cy1 - y0 <= 120: SNAP_LOG.append((o["id"], "start@column", y0, cy1)); y0 = cy1
+            if not vert and min(y1, cy1) - max(y0, cy0) > 0:
+                if cx0 < x1 <= cx1 and 0 < x1 - cx0 <= 120: SNAP_LOG.append((o["id"], "end@column", x1, cx0)); x1 = cx0
+                if cx0 <= x0 < cx1 and 0 < cx1 - x0 <= 120: SNAP_LOG.append((o["id"], "start@column", x0, cx1)); x0 = cx1
+        o["rect"] = [round(x0), round(y0), round(x1), round(y1)]
+
 def main():
     finalize()
+    snap_openings()
+    snap_rooms()
     data = {
         "meta": {
             "project": "บ้าน 2 ชั้น แบบ B8 The Olive Nature Park",
@@ -618,6 +717,8 @@ def main():
         "materials": MATERIALS, "render_cameras": CAMERAS,
     }
     json.dump(data, open(J("data", "house-data.json"), "w"), ensure_ascii=False, indent=1)
+    json.dump(SNAP_LOG, open(J("tools", "extracted", "room-snap-log.json"), "w"), ensure_ascii=False, indent=0)
+    print("snapped edges", len(SNAP_LOG))
     print("rooms", len(ROOMS), "walls", len(WALLS), "cols", len(COLS), "openings", len(OPENINGS), "builtins", len(BUILTINS), "furniture", len(FURNITURE))
 
 if __name__ == "__main__":

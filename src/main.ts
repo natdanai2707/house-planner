@@ -592,4 +592,45 @@ frame();
 
 // test hooks (Playwright)
 (window as any).__cam = activeCam;
-(window as any).__app = { S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };
+(window as any).THREE = THREE;
+(window as any).__data = H;
+/** Test/export hook: render the scene with an orthographic camera to a PNG data URL of w x h pixels. */
+function renderOrtho(o: { pos: number[]; target: number[]; up?: number[]; halfW: number; halfH: number; w: number; h: number }) {
+  const cam = new THREE.OrthographicCamera(-o.halfW, o.halfW, o.halfH, -o.halfH, 0.1, 300);
+  cam.position.fromArray(o.pos); if (o.up) cam.up.fromArray(o.up); cam.lookAt(new THREE.Vector3().fromArray(o.target));
+  cam.updateProjectionMatrix();
+  renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false);
+  renderer.render(scene, cam);
+  const url = canvas.toDataURL('image/png');
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize();
+  return url;
+}
+/** Render from an eye point (plan mm) with horizontal FOV, like a render camera. */
+function renderEye(o: { pos: number[]; look: number[]; eye: number; fovH: number; w: number; h: number }) {
+  const a = o.w / o.h;
+  const fovV = (2 * Math.atan(Math.tan((o.fovH * Math.PI) / 360) / a) * 180) / Math.PI;
+  const cam = new THREE.PerspectiveCamera(fovV, a, 0.05, 200);
+  cam.position.set(o.pos[0] * M, o.eye * M, o.pos[1] * M); cam.lookAt(o.look[0] * M, o.eye * M, o.look[1] * M);
+  renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false);
+  renderer.render(scene, cam);
+  const url = canvas.toDataURL('image/jpeg', 0.88);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize();
+  return url;
+}
+/** Fitting hook: luminance (0..1) of a w x h render from an eye point, rendered off-screen without shadows. */
+const fitRT = new THREE.WebGLRenderTarget(1, 1);
+function renderGray(o: { pos: number[]; look: number[]; eye: number; fovH: number; w: number; h: number }) {
+  const a = o.w / o.h;
+  const fovV = (2 * Math.atan(Math.tan((o.fovH * Math.PI) / 360) / a) * 180) / Math.PI;
+  const cam = new THREE.PerspectiveCamera(fovV, a, 0.05, 200);
+  cam.position.set(o.pos[0] * M, o.eye * M, o.pos[1] * M); cam.lookAt(o.look[0] * M, o.eye * M, o.look[1] * M);
+  fitRT.setSize(o.w, o.h);
+  const sh = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false;
+  renderer.setRenderTarget(fitRT); renderer.render(scene, cam); renderer.setRenderTarget(null);
+  renderer.shadowMap.enabled = sh;
+  const px = new Uint8Array(o.w * o.h * 4); renderer.readRenderTargetPixels(fitRT, 0, 0, o.w, o.h, px);
+  const g = new Array(o.w * o.h);
+  for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const i = ((o.h - 1 - y) * o.w + x) * 4; g[y * o.w + x] = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255; }
+  return g;
+}
+(window as any).__app = { renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };

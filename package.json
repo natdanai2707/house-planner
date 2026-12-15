@@ -10,7 +10,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "data": "python3 tools/build_house_data.py"
+    "data": "python3 tools/build_house_data.py",
+    "serve:check": "vite preview --port 4173 --strictPort",
+    "check:dims": "node tools/check/dimensions.cjs",
+    "check:capture": "node tools/check/capture.cjs",
+    "check:compare": "node tools/check/compare.cjs",
+    "check:fitcams": "node tools/check/fitcams.cjs all --local",
+    "test:e2e": "node tools/check/e2e.cjs"
   },
   "repository": {
     "type": "git",

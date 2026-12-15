@@ -27,6 +27,18 @@ npm run build    # dist/ สำหรับ GitHub Pages
 - ข้อสงสัยและสิ่งที่ประมาณ: `docs/issues.md`
 - ขั้นที่ 1 (สกัดข้อมูล): `docs/step1/`
 
+## ตรวจก่อนส่ง (ขั้นที่ 3)
+ต้องรัน preview ก่อน (Chromium ของ Playwright):
+
+```bash
+npm run build && npm run serve:check   # http://localhost:4173 (เปิดค้างไว้อีกหน้าต่าง)
+npm run check:dims      # docs/check-dimensions.md วัดโมเดลด้วย ray เทียบข้อมูล ±10 มม.
+npm run check:capture   # docs/overlay-fl1.png, overlay-fl2.png, docs/elevations/A-17..A-20.png
+npm run check:fitcams   # ฟิตกล้องเรนเดอร์ -> tools/extracted/camera-fit.json (แล้ว npm run data)
+npm run check:compare   # docs/compare.html เรนเดอร์ | โมเดล
+npm run test:e2e        # docs/tests/e2e-results.md
+```
+
 ## โครงสร้างโค้ด
 - `src/build/house.ts` สร้างพื้น ผนังเจาะช่องเปิด เสา คาน บันได ราว กระบะต้นไม้ กันสาด หลังคา ระแนง รั้ว ประตูหน้าต่าง บิลท์อิน สุขภัณฑ์ ม่าน
 - `src/furniture/catalog.ts` เฟอร์นิเจอร์แบบพาราเมตริก
