@@ -79,7 +79,7 @@
 | fl2_d18 | D18 | FL2 | 800,13000 → 4700,13100 | 3.90 | 3.9 | 2.4 | +4.00 | +6.40 | slide+fixed | อลูมิเนียม ORG/PREMIER Semi  | scaled | เลื่อน 2.10 + ตาย 1.65 + ช่องแสงบน 0.65 vary |
 | fl2_d19 | D19 | FL2 | 700,11600 → 1600,11700 | 0.90 | 0.9 | 2.25 | +3.97 | +6.22 | swing | ไม้ | scaled |  |
 | fl2_d20 | D20 | FL2 | 4000,2300 → 7000,2500 | 3.00 | 3.0 | 2.25 | +4.00 | +6.25 | slide | อลูมิเนียม ORG/PREMIER Semi  | scaled | ตารางระบุ 'ห้องนอน 4' แต่อยู่ที่ห้องนอน 3 |
-| fl2_d21 | D21 | FL2 | 3650,2550 → 3750,5450 | 2.90 | 2.9 | 2.8 | +4.00 | +6.80 | slide_partition | อลูมิเนียม ORG/PREMIER Semi  | estimate | บนแปลนเห็นเฉพาะบานที่เก็บซ้อนที่ y 5400..6450 ตำแหน่งตอนปิดเป็นการตีความ ดู issues |
+| fl2_d21 | D21 | FL2 | 3650,2550 → 3750,5450 | 2.90 | 2.9 | 2.8 | +4.00 | +6.80 | slide_partition | อลูมิเนียม ORG/PREMIER Semi  | estimate | ผนังกระจกบานเลื่อน กั้นโซนดูทีวี (ตะวันตก) กับโซนเตียง (ตะวันออก) ยืนยันโดยเจ้าของบ้าน ตอนเปิดเก็บซ้อนที่ y 5400..6450 |
 | fl2_w6_bath3 | W6 | FL2 | -100,10400 → 100,10900 | 0.50 | 0.5 | 0.5 | +5.77 | +6.27 | awning | อลูมิเนียม ORG/PREMIER Semi  | scaled |  |
 | fl2_w7 | W7 | FL2 | -100,5300 → 100,5900 | 0.60 | 0.6 | 2.0 | +4.25 | +6.25 | awning+fixed | อลูมิเนียม ORG/PREMIER Semi  | scaled |  |
 | fl2_w8 | W8 | FL2 | 7800,1050 → 8000,2350 | 1.30 | 1.3 | 2.0 | +4.22 | +6.22 | awning+fixed | อลูมิเนียม ORG/PREMIER Semi  | scaled | ตารางระบุ 'ห้องน้ำ 5' แต่อยู่ห้องน้ำ 4 โซนอ่าง |
@@ -110,12 +110,13 @@
 | bi_altar | fl1_hall | ผนังหิ้งพระไม้ โค้งเว้า ไฟซ่อน | 4000,6700 → 5600,7000 | 1.60 x 0.30 | 0.00..2.60 | ไม้ | #C6B092 | render 09 | estimate |
 | bi_closet_hall | fl1_closet_hall | ชั้นในตู้เก็บของ | 3400,7900 → 3880,8500 | 0.48 x 0.60 | 0.00..2.90 | ลามิเนตขาว | #BCAF9B | A-12 | scaled |
 | bi_mezz_bookcase | mz_study | ตู้หนังสือกระจก + ตู้บนขาว + ตู้สูงขาว | 4900,9800 → 5300,12200 | 0.40 x 2.40 | 0.00..2.60 | ลามิเนตขาว + กระจก | #BCAF9B | render 10 | estimate |
-| bi_br3_tv_wall | fl2_bedroom3 | ผนังทีวีขาว มุมโค้ง + ชั้นทีวีไม้ลอย | 7400,2600 → 7700,5400 | 0.30 x 2.80 | 0.00..2.80 | ลามิเนตขาว | #BEB099 | render 11 | estimate |
-| bi_br3_bed | fl2_bedroom3 | เตียง built-in ไม้ลอย ไฟใต้ฐาน | 100,3200 → 2300,5100 | 2.20 x 1.90 | 0.00..0.45 | ลามิเนตไม้ | #D3BC9F | render 12 | estimate |
-| bi_br3_headboard | fl2_bedroom3 | ผนังหัวเตียงขาว | 100,2900 → 200,5300 | 0.10 x 2.40 | 0.00..1.20 | ลามิเนตขาว | #BCAF9B | render 12 | estimate |
-| bi_br3_desk_cab | fl2_bedroom3 | โต๊ะทำงานเข้ามุม + ตู้สูงไม้ | 100,2550 → 1300,3100 | 1.20 x 0.55 | 0.00..2.40 | ลามิเนตไม้ | #D3BC9F | render 12 | estimate |
-| bi_br3_vanity | fl2_bedroom3 | โต๊ะแป้ง + กระจก | 2000,7450 → 3500,8000 | 1.50 x 0.55 | 0.00..2.00 | ลามิเนตไม้/ขาว | #D3BC9F | render 13 | estimate |
-| bi_br3_wardrobe | fl2_bedroom3 | ตู้เสื้อผ้าบานกระจกลอน | -600,8050 → 1700,8650 | 2.30 x 0.60 | 0.00..2.40 | กระจกลอนสีชา | #C2A47B | render 13 | estimate |
+| bi_br3_tv_wall | fl2_bedroom3 | ผนังทีวีขาว มุมโค้ง + ตู้บน | 100,2700 → 400,5200 | 0.30 x 2.50 | 0.00..2.80 | ลามิเนตขาว | #BEB099 | render 11, A-16 | estimate |
+| bi_br3_bed | fl2_bedroom3 | เตียงไม้ลอย ไฟใต้ฐาน | 5680,2950 → 7550,5150 | 1.87 x 2.20 | 0.00..0.45 | ลามิเนตไม้ | #D3BC9F | A-16, render 12 | scaled |
+| bi_br3_headboard | fl2_bedroom3 | ผนังหัวเตียงขาว + แผงบุหัวเตียง + โต๊ะข้างเตียงลอย | 7550,2700 → 7700,5400 | 0.15 x 2.70 | 0.00..2.80 | ลามิเนตขาว | #BCAF9B | render 12 | estimate |
+| bi_br3_dresser | fl2_bedroom3 | โต๊ะแป้ง + กระจก ปลายโค้ง | 3750,5500 → 4200,6500 | 0.45 x 1.00 | 0.00..2.00 | ลามิเนตไม้/ขาว | #D3BC9F | render 13 | estimate |
+| bi_br3_wardrobe | fl2_bedroom3 | ตู้โชว์กระจก + ตู้เสื้อผ้าสูงไม้ | 5250,6000 → 6150,6600 | 0.90 x 0.60 | 0.00..2.60 | ลามิเนตไม้ + กระจก | #D3BC9F | render 13 | estimate |
+| bi_br3_desk | fl2_bedroom3 | โต๊ะทำงาน + ตู้บนขาว + ชั้นไฟ LED | 6150,6050 → 7700,6600 | 1.55 x 0.55 | 0.00..2.60 | ลามิเนตไม้/ขาว | #D3BC9F | render 12, 13 | estimate |
+| bi_br3_nook_closet | fl2_bedroom3 | ตู้เสื้อผ้าเปิด ราวแขวน (มุม nook) | -600,8050 → 1700,8650 | 2.30 x 0.60 | 0.00..2.40 | ลามิเนตไม้ | #D3BC9F | render 11 (มองผ่านช่องเปิด) | estimate |
 | bi_walkin_open_e | fl2_walkin | ตู้เปิดไม้ ราวแขวน ตะแกรงกางเกง | 10200,4350 → 10800,6500 | 0.60 x 2.15 | 0.00..2.40 | ลามิเนตไม้ | #D3BC9F | A-16, render 14, 15 | estimate |
 | bi_walkin_fluted_w | fl2_walkin | ตู้บานกระจกลอน | 8000,5500 → 8600,6500 | 0.60 x 1.00 | 0.00..2.40 | กระจกลอนสีชา กรอบดำ | #C2A47B | render 16 | estimate |
 | bi_walkin_mirror | fl2_walkin | กระจกเงาเต็มตัว | 8000,4350 → 8030,4900 | 0.03 x 0.55 | 0.10..2.10 | กระจกเงา | - | render 15 | estimate |
@@ -145,9 +146,9 @@
 
 | id | ห้อง | ชนิด | กล่อง | สูง | เปิดใช้ | หมายเหตุ |
 |---|---|---|---|---|---|---|
-| ff_dining_table | fl1_dining | dining_table | [700, 3600, 2700, 4400] | 750 | ใช่ | เรนเดอร์เป็นโต๊ะ 8 ที่นั่ง ดู issues |
-| ff_dining_chairs | fl1_dining | chair_row | [700, 4500, 2700, 5000] | 800 | ใช่ |  |
-| ff_dining_bench | fl1_dining | bench | [700, 3100, 2700, 3500] | 450 | ใช่ |  |
+| ff_dining_table | fl1_dining | dining_table | [700, 3650, 3100, 4600] | 750 | ใช่ | โต๊ะ 8 ที่นั่ง 2.40 x 0.95 ตามเรนเดอร์ (เจ้าของบ้านเลือก) A-15 เป็นโต๊ะ 2.00 x 0.80 |
+| ff_dining_chairs_n | fl1_dining | chair_row | [750, 3150, 3050, 3650] | 800 | ใช่ |  |
+| ff_dining_chairs_s | fl1_dining | chair_row | [750, 4600, 3050, 5100] | 800 | ใช่ |  |
 | ff_sofa_l | fl1_living | sofa_l | [4300, 2900, 5000, 5200] | 800 | ใช่ |  |
 | ff_armchair_a | fl1_living | armchair | [5100, 2900, 6200, 3600] | 800 | ใช่ |  |
 | ff_armchair_b | fl1_living | armchair | [5600, 3700, 6200, 5000] | 800 | ใช่ |  |
@@ -159,11 +160,11 @@
 | ff_car_1 | fl1_carport | car | [4300, 10200, 6100, 14400] | 1500 | ใช่ |  |
 | ff_car_2 | fl1_carport | car | [6600, 10200, 8500, 14400] | 1600 | ใช่ |  |
 | ff_car_3 | fl1_carport | car | [10000, 10200, 11800, 14400] | 1600 | ใช่ |  |
-| ff_br3_bed_a16 | fl2_bedroom3 | bed | [6000, 3000, 7700, 5000] | 450 | ไม่ | ตำแหน่งตาม A-16 ปิดไว้เป็นค่าเริ่มต้นเพราะชนผนังทีวี (render 11) ใช้เตียง built-in แทน |
-| ff_br3_sofa | fl2_bedroom3 | sofa | [2500, 2900, 3200, 4800] | 800 | ใช่ |  |
-| ff_br3_lounge | fl2_bedroom3 | lounge_chair | [1100, 2600, 2000, 3500] | 800 | ใช่ |  |
-| ff_br3_coffee | fl2_bedroom3 | coffee_table | [1400, 3400, 2100, 4800] | 400 | ใช่ |  |
-| ff_br3_console | fl2_bedroom3 | console | [100, 2900, 500, 4800] | 750 | ไม่ | ชนเตียง built-in ตามเรนเดอร์ |
+| ff_br3_bench | fl2_bedroom3 | bench | [4730, 3080, 5320, 5090] | 450 | ใช่ | ม้านั่งปลายเตียง |
+| ff_br3_sofa | fl2_bedroom3 | sofa | [2420, 3290, 3220, 5110] | 800 | ใช่ |  |
+| ff_br3_lounge | fl2_bedroom3 | lounge_chair | [1060, 2530, 1990, 3500] | 800 | ใช่ |  |
+| ff_br3_coffee | fl2_bedroom3 | coffee_table | [1380, 3710, 2080, 4920] | 400 | ใช่ |  |
+| ff_br3_console | fl2_bedroom3 | console | [85, 2970, 490, 4900] | 750 | ไม่ | แทนด้วย built-in bi_br3_tv_wall ตำแหน่งเดียวกัน |
 | ff_br3_nook_chair | fl2_bedroom3 | armchair | [300, 6900, 1100, 7700] | 800 | ใช่ |  |
 | ff_br2_armchair | fl2_bedroom2 | armchair_round | [3000, 9400, 3600, 10200] | 750 | ใช่ |  |
 | ff_mezz_desk | mz_study | desk_long | [5800, 11300, 8800, 11900] | 750 | ใช่ |  |
@@ -263,7 +264,7 @@
 - walls: 139
 - columns: 39
 - openings: 40
-- builtins: 32
+- builtins: 33
 - fixtures: 12
 - furniture: 23
 - walls conf estimate (snap ไม่ได้ทั้งสองข้าง): 35

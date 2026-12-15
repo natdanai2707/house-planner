@@ -12,6 +12,7 @@
 | sample_colors.py | sample สีจากเรนเดอร์ → data/render-color-samples.json, docs/img/color-samples.png |
 | build_house_data.py | ประกอบ data/house-data.json |
 | render_plan_svg.py | วาดแปลน SVG จาก house-data.json + ภาพซ้อนทับต้นฉบับ → docs/step1/ |
+| renders_index.py | docs/renders-index.md จาก render_cameras |
 | step1_tables.py | ตารางสรุป docs/step1/summary.md และหน้าเทียบ docs/step1/index.html |
 
-ลำดับ regenerate: `python3 tools/sample_colors.py && python3 tools/build_house_data.py && python3 tools/render_plan_svg.py && python3 tools/step1_tables.py`
+ลำดับ regenerate: `python3 tools/sample_colors.py && python3 tools/build_house_data.py && python3 tools/render_plan_svg.py && python3 tools/step1_tables.py && python3 tools/renders_index.py`

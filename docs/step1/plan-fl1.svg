@@ -93,9 +93,9 @@
 <circle cx="1100" cy="8280" r="160" fill="#fff" stroke="#3a6a8a" stroke-width="10"/>
 <circle cx="600" cy="9950" r="220" fill="#fff" stroke="#3a6a8a" stroke-width="10"/>
 <circle cx="1700" cy="9850" r="160" fill="#fff" stroke="#3a6a8a" stroke-width="10"/>
-<rect x="700" y="3600" width="2000" height="800" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
-<rect x="700" y="4500" width="2000" height="500" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
-<rect x="700" y="3100" width="2000" height="400" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="700" y="3650" width="2400" height="950" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="750" y="3150" width="2300" height="500" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="750" y="4600" width="2300" height="500" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
 <rect x="4300" y="2900" width="700" height="2300" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
 <rect x="5100" y="2900" width="1100" height="700" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
 <rect x="5600" y="3700" width="600" height="1300" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
