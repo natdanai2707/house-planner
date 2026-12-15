@@ -219,6 +219,7 @@ buildPlanLabels();
 // ---------------- views & floors ----------------
 function setView(v: View) {
   if (S.view === 'walk' && v !== 'walk' && document.pointerLockElement) document.exitPointerLock();
+  if (v !== 'walk' && ptm?.active) stopPT();
   S.view = v;
   isoCtl.enabled = v === 'iso'; planCtl.enabled = v === 'plan'; walk.active = v === 'walk';
   document.body.classList.toggle('walk', v === 'walk');
@@ -606,6 +607,7 @@ function setHour(h: number) {
   const el = Math.round(lights.sunEl);
   $('#sunInfo').textContent = el > 0 ? `ดวงอาทิตย์สูง ${el}° · ${lights.on ? 'ไฟเปิด' : 'ไฟปิด'}` : `ดวงอาทิตย์ตกแล้ว · ${lights.on ? 'ไฟเปิด' : 'ไฟปิด'}`;
   void s; lightsDirty = true;
+  if (ptm?.active) { lights.update(walk.cam.position); ptm.refreshLights(); }
 }
 lbToggle.addEventListener('click', () => { lbBody.hidden = !lbBody.hidden; lbToggle.setAttribute('aria-expanded', String(!lbBody.hidden)); });
 $('#tod').addEventListener('input', (e) => setHour(Number((e.target as HTMLInputElement).value)));
@@ -632,6 +634,25 @@ addEventListener('keydown', (e) => {
 }
 setHour(Number(new URLSearchParams(location.search).get("t") ?? 10));
 
+// ---------------- photoreal mode (path tracing, phase E) ----------------
+let ptm: import('./app/pathtrace').PathTrace | null = null;
+let ptT = 0;
+function stopPT() {
+  ptm?.stop(); $('#btnPT').textContent = 'เริ่ม'; $('#btnPTpng').hidden = true; $('#ptStatus').hidden = true;
+}
+async function startPT() {
+  const st = $('#ptStatus'); st.hidden = false; st.textContent = 'กำลังโหลด path tracer…';
+  if (S.view !== 'walk') setView('walk');
+  if (!ptm) { const { PathTrace } = await import('./app/pathtrace'); ptm = new PathTrace(renderer, scene); }
+  ptm.onProgress = (p) => { st.textContent = `กำลังเตรียมฉาก ${Math.round(p * 100)}%`; };
+  lights.update(walk.cam.position);
+  await ptm.start(walk.cam, { top: hemi.color.clone(), bottom: hemi.groundColor.clone(), day: 1 - lights.night });
+  $('#btnPT').textContent = 'หยุด'; $('#btnPTpng').hidden = false;
+  st.textContent = 'นิ่งกล้องไว้ ภาพจะคมขึ้นเรื่อยๆ';
+}
+$('#btnPT').addEventListener('click', () => { if (ptm?.active) stopPT(); else startPT(); });
+$('#btnPTpng').addEventListener('click', () => download(`b8-photoreal-${ptm?.samples ?? 0}spp.png`, canvas.toDataURL('image/png')));
+
 const timer = new THREE.Timer();
 function frame(t?: number) {
   timer.update(t);
@@ -653,7 +674,8 @@ function frame(t?: number) {
     lightsT = 0; lightsDirty = false;
     lights.update(S.view === 'walk' ? walk.cam.position : (S.view === 'iso' ? isoCtl : planCtl).target);
   }
-  post.render(cam, dt);
+  if (!(ptm?.active && ptm.render(cam, dt))) post.render(cam, dt);
+  if (ptm?.active && (ptT += dt) > 0.5) { ptT = 0; $('#ptStatus').textContent = `path tracing ${Math.floor(ptm.samples)} sample · นิ่งกล้องไว้ ภาพจะคมขึ้น`; }
   labelR.render(scene, cam);
   requestAnimationFrame(frame);
 }
@@ -706,4 +728,4 @@ function renderGray(o: { pos: number[]; look: number[]; eye: number; fovH: numbe
   for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const i = ((o.h - 1 - y) * o.w + x) * 4; g[y * o.w + x] = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255; }
   return g;
 }
-(window as any).__app = { lights, post, setHour, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };
+(window as any).__app = { lights, post, setHour, startPT, stopPT, pt: () => ptm, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };

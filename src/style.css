@@ -216,3 +216,6 @@ dialog::backdrop { background: rgba(35, 34, 30, .35); backdrop-filter: blur(2px)
 .lb-sum td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
 .lb-sum td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 700px) { .lightbox { right: 8px; bottom: calc(var(--bot) + 8px); } .lb-pill { height: 34px; padding: 0 10px 0 8px; font-size: 12px; } }
+.lb-pt { display: inline-flex; gap: 6px; }
+.tb.sm { height: 28px; padding: 0 12px; font-size: 12px; }
+#ptStatus { font-size: 11.5px; color: var(--mute); margin-top: -4px; }
