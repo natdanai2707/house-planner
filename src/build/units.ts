@@ -120,6 +120,13 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
       case 'carcass': case 'panel': case 'top': case 'shelf': case 'toe_kick': case 'bed_platform': case 'headboard': {
         let pieces: B3[] = [b];
         if (e.type === 'carcass') for (const n of [...niches, ...inset]) pieces = pieces.flatMap((p) => sub(p, n));
+        // a frame panel is opened by smaller fronts inside it, or by a recessed panel directly behind it (e.g. the TV niche)
+        if (e.type === 'panel') for (const o of E) {
+          if (o === e || !['door', 'drawer', 'glass_door', 'appliance', 'panel', 'mirror'].includes(o.type)) continue;
+          const inside = o.u[0] >= e.u[0] && o.u[1] <= e.u[1] && o.z[0] >= e.z[0] && o.z[1] <= e.z[1] && (o.u[1] - o.u[0]) * (o.z[1] - o.z[0]) < (e.u[1] - e.u[0]) * (e.z[1] - e.z[0]);
+          const touch = (o.d[0] < e.d[1] && o.d[1] > e.d[0]) || o.d[1] === e.d[0];
+          if (inside && touch) pieces = pieces.flatMap((p) => sub(p, [o.u[0], o.u[1], o.z[0], o.z[1], e.d[0] - 1, e.d[1] + 1]));
+        }
         if (e.type === 'top') for (const s of sinks) pieces = pieces.flatMap((p) => sub(p, [s[0], s[1], -1e5, 1e5, s[4], s[5]]));
         if (e.radius && pieces.length === 1 && e.round?.startsWith('plan:')) roundedUD(m, b, e.radius, e.round.slice(5));
         else if (e.radius && pieces.length === 1) roundedUZ(m, b, e.radius, e.round ?? 'all');
