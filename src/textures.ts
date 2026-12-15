@@ -93,3 +93,56 @@ export function flutedTexture(hex: string) {
 
 /** Wall paint with slight trowel texture (renders show textured paint). */
 export function paintTexture(hex: string, seed = 6) { return noiseTexture(hex, 0.035, seed, 1.5); }
+
+/** Straight-grain laminate (photo 01/02: dark walnut-grey). Grain runs along texture v (vertical on walls). */
+export function laminateTexture(hex: string, seed = 21) {
+  const [c, g] = canvas(512); const r = rng(seed);
+  g.fillStyle = hex; g.fillRect(0, 0, 512, 512);
+  for (let x = 0; x < 512; x += 1 + r() * 3) {
+    const dark = r() < 0.5;
+    g.fillStyle = dark ? `rgba(20,12,8,${0.04 + r() * 0.1})` : `rgba(255,235,215,${0.02 + r() * 0.05})`;
+    g.fillRect(x, 0, 0.6 + r() * 2.2, 512);
+  }
+  for (let k = 0; k < 30; k++) { // faint long figure
+    g.fillStyle = `rgba(30,18,10,${0.03 + r() * 0.04})`; g.fillRect(r() * 512, 0, 4 + r() * 14, 512);
+  }
+  return { map: tex(c), size: 0.9 };
+}
+
+/** Light grey stone panel with wavy vertical veins (photo 01, beside the altar). */
+export function veinStoneTexture(hex: string, seed = 22) {
+  const [c, g] = canvas(512); const r = rng(seed);
+  g.fillStyle = hex; g.fillRect(0, 0, 512, 512);
+  for (let k = 0; k < 140; k++) {
+    const light = r() < 0.55;
+    g.strokeStyle = light ? `rgba(245,243,238,${0.15 + r() * 0.35})` : `rgba(80,72,64,${0.06 + r() * 0.12})`;
+    g.lineWidth = 0.6 + r() * 2.4;
+    let x = r() * 512; g.beginPath(); g.moveTo(x, 0);
+    for (let y = 0; y <= 512; y += 16) { x += (r() - 0.5) * 7; g.lineTo(x, y); }
+    g.stroke();
+  }
+  return { map: tex(c), size: 1.2 };
+}
+
+/** White marble floor tile with soft grey veins (FL1 site photos). */
+export function marbleTileTexture(hex: string, tileMm: [number, number], seed = 23) {
+  const [c, g] = canvas(1024); const r = rng(seed);
+  const size = 1.6;
+  const nx = Math.round((size * 1000) / tileMm[0]), ny = Math.round((size * 1000) / tileMm[1]);
+  const tw = 1024 / nx, th = 1024 / ny;
+  g.fillStyle = '#c9c7c2'; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+    const x0 = i * tw + 1, y0 = j * th + 1, w = tw - 2, h = th - 2;
+    g.save(); g.beginPath(); g.rect(x0, y0, w, h); g.clip();
+    g.fillStyle = shade(hex, 0.97 + r() * 0.05); g.fillRect(x0, y0, w, h);
+    const ang = r() * Math.PI;
+    for (let k = 0; k < 9; k++) {
+      g.strokeStyle = `rgba(110,110,112,${0.05 + r() * 0.12})`; g.lineWidth = 0.5 + r() * 2;
+      let x = x0 + r() * w, y = y0 + r() * h; g.beginPath(); g.moveTo(x, y);
+      for (let s = 0; s < 14; s++) { x += Math.cos(ang) * 18 + (r() - 0.5) * 14; y += Math.sin(ang) * 18 + (r() - 0.5) * 14; g.lineTo(x, y); }
+      g.stroke();
+    }
+    g.restore();
+  }
+  return { map: tex(c), size };
+}

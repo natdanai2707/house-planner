@@ -31,6 +31,18 @@ export interface Builtin {
   /** Explicit front direction (unit XY) when the back is not against the room boundary, e.g. a headboard on a glass partition. */
   front?: XY;
 }
+/** One element of a built-in unit, in wall-local mm: u along the wall from the left end (as seen from the room),
+ *  z up from the room floor, d out from the wall face into the room. See docs/builtins/SCHEMA.md. */
+export interface UnitElement {
+  id: string; name: string; type: string; u: [number, number]; z: [number, number]; d: [number, number];
+  finish?: string; handle?: string; handle_side?: 'left' | 'right'; radius?: number; round?: string; src?: string; note?: string; est?: boolean;
+}
+export interface BuiltinUnit {
+  id: string; room: string; file: string; title: string;
+  /** origin = plan point of u=0,d=0 (wall face, left end); right = unit vector of +u in plan. */
+  anchor: { origin: XY; right: XY };
+  z0?: number; elements: UnitElement[]; conf?: string;
+}
 export interface Fixture { id: string; room: string; type: string; at?: XY; box?: Rect; z?: number; zone?: Rect; }
 export interface FurnitureSrc { id: string; room: string; type: string; box: Rect; height: number; enabled?: boolean; count?: number; facing?: string; rot?: number; headboard?: string; note?: string; }
 export interface Fence { id: string; type: string; path: XY[]; height: number; wall_h?: number; colour_key?: string; }
@@ -42,7 +54,7 @@ export interface HouseData {
   floors: any[]; levels: Record<string, number>;
   rooms: Room[]; walls: Wall[]; columns: Column[]; beams: Beam[]; openings: Opening[]; stair: Stair;
   voids: { id: string; floor: string; polygon: XY[] }[]; railings: Railing[]; planters: Planter[]; canopies: Canopy[];
-  roof: Roof; facade: Facade[]; builtins: Builtin[]; fixtures: Fixture[]; furniture: FurnitureSrc[];
+  roof: Roof; facade: Facade[]; builtins: Builtin[]; builtin_units?: BuiltinUnit[]; fixtures: Fixture[]; furniture: FurnitureSrc[];
   materials: { palette: Record<string, PaletteEntry>; render_samples: Record<string, { hex: string }>; per_room: Record<string, Record<string, string>> };
   render_cameras: Camera[];
   site: { boundary: XY[]; ground_level: number; road_level: number; fences: Fence[]; paving: { id: string; polygon: XY[]; level: number }[] };

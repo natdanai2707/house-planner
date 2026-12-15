@@ -474,7 +474,12 @@ MATERIALS = {
     "palette": {
         "wall_interior": {"hex": "#E6DED2", "raw": HEX["wall_paint_beige_grey"], "src": "render 08 (ปรับความสว่าง)", "conf": "estimate"},
         "wall_bath_tile": {"hex": "#A9A398", "raw": HEX["bath_wall_tile_grey"], "src": "render 03", "conf": "estimate"},
-        "floor_tile_fl1": {"hex": HEX["floor_tile_fl1"], "src": "render 04"},
+        "floor_tile_fl1": {"hex": "#E6E5E1", "raw": "#bbc0c1", "src": "ภาพหน้างาน 01 (หินอ่อนขาวลายเทา ปรับแสง)", "conf": "estimate"},
+        "laminate_dark": {"hex": "#4A3D36", "raw": "#3b322b / #594a4b", "src": "ภาพหน้างาน 01, 02 (ลามิเนตวอลนัทเทาเข้ม ลายตรง)"},
+        "door_white": {"hex": "#ECEBE6", "raw": "#bcc1ba", "src": "ภาพหน้างาน 02 (ขาวด้าน ปรับแสง)", "conf": "estimate"},
+        "backsplash_cream": {"hex": "#DCCFB2", "raw": "#ad9c79", "src": "ภาพหน้างาน 02 (แผงครีมหลังเคาน์เตอร์ ใต้ไฟ LED)", "conf": "estimate"},
+        "stone_panel": {"hex": "#B4B1AA", "raw": "#80766d / #9a9d98", "src": "ภาพหน้างาน 01 (แผ่นหินเทาอ่อนลายแนวตั้ง)", "conf": "estimate"},
+        "light_wood": {"hex": "#D9C4A3", "src": "ภาพหน้างาน 01 (ตู้ไม้อ่อนด้านหลัง)", "conf": "estimate"},
         "floor_wood_fl2": {"hex": HEX["floor_wood_vinyl_fl2"], "src": "render 11"},
         "floor_wood_mezz": {"hex": HEX["mezz_wood_floor"], "src": "render 10"},
         "floor_bath": {"hex": HEX["bath_floor_tile_dark"], "src": "render 03"},

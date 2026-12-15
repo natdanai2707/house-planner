@@ -1,6 +1,7 @@
 // Builds every static part of the house from data/house-data.json.
 import * as THREE from 'three';
 import { H, roomAt, roomById, pointInPoly, colourOf, polyBBox } from '../data';
+import { buildUnit, type UnitPart } from './units';
 import { Builder, M, v3, prismFromShape, shapeFromPoly, roundedRectShape } from '../geom';
 import { mat, matForKey, wallMatForRoom } from '../materials';
 import type { Rect, XY, Opening, Builtin, Room } from '../types';
@@ -10,6 +11,7 @@ export interface Collider { kind: 'wall' | 'column' | 'builtin' | 'rail' | 'fixt
 
 export interface HouseBuild {
   layers: Map<string, THREE.Group>;
+  unitParts: UnitPart[];
   walkables: THREE.Object3D[];
   colliders: Collider[];
   planSymbols: THREE.Group; // door swings etc. (plan view only)
@@ -357,6 +359,8 @@ export function buildHouse(): HouseBuild {
     buildBuiltin(B, b, room);
     colliders.push({ kind: 'builtin', id: b.id, floor: floorGroup(room.floor), rect: b.box, z0: room.level + b.z[0], z1: room.level + b.z[1] });
   }
+  const unitParts: UnitPart[] = [];
+  for (const u of H.builtin_units ?? []) buildUnit(B, u, roomById(u.room)!, unitParts, colliders as any, floorGroup);
   for (const f of H.fixtures) {
     const room = roomById(f.room)!;
     const r = buildFixture(B, f, room);
@@ -369,7 +373,7 @@ export function buildHouse(): HouseBuild {
   const layers = B.build();
   const walkables: THREE.Object3D[] = [];
   for (const k of walkLayers) { const g = layers.get(k); if (g) walkables.push(g); }
-  return { layers, walkables, colliders, planSymbols, doorSwings };
+  return { layers, walkables, colliders, planSymbols, doorSwings, unitParts };
 }
 
 function railBase(path: XY[], floor: string) {

@@ -41,7 +41,7 @@ export function mat(name: string, o: Opts = {}): THREE.Material {
       else if (code === '5') { const t = T.tileTexture(P.floor_bath.hex, [600, 600], '#2a2723', 7); m = std({ map: t.map, roughness: 0.5 }, t.size, o); }
       else if (code === '4') { const t = T.tileTexture('#C9C0B4', [300, 600], '#b8b0a4', 8); m = std({ map: t.map, roughness: 0.8 }, t.size, o); }
       else if (code === '1') { const t = T.tileTexture('#D9D3CB', [600, 600], '#c9c2b8', 10); m = std({ map: t.map, roughness: 0.85 }, t.size, o); }
-      else { const t = T.tileTexture(P.floor_tile_fl1.hex, [800, 800], '#efe9e1', 11); m = std({ map: t.map, roughness: 0.35 }, t.size, o); }
+      else { const t = T.marbleTileTexture(P.floor_tile_fl1.hex, [800, 800], 11); m = std({ map: t.map, roughness: 0.3 }, t.size, o); }
       break;
     }
     case 'bathtile': { const t = T.tileTexture(P.wall_bath_tile.hex, [300, 600], '#8f897e', 12); m = std({ map: t.map, roughness: 0.5 }, t.size, o); break; }
@@ -62,6 +62,8 @@ export function mat(name: string, o: Opts = {}): THREE.Material {
       m = std({ map: t.map, bumpMap: t.bump, bumpScale: 2, transparent: true, opacity: P.fluted_glass.opacity ?? 0.55, roughness: 0.25, depthWrite: false }, t.size, o); break;
     }
     case 'led': { const mm = new THREE.MeshBasicMaterial({ color: '#ffd9a0' }); mm.clippingPlanes = CLIP.global; mm.userData.uvSize = 1; m = mm; break; }
+    case 'laminate': { const t = T.laminateTexture(arg || P.laminate_dark.hex); m = std({ map: t.map, roughness: 0.6 }, t.size, o); break; }
+    case 'veinstone': { const t = T.veinStoneTexture(arg || P.stone_panel.hex); m = std({ map: t.map, roughness: 0.4 }, t.size, o); break; }
     case 'black': m = std({ color: '#1d1d1d', roughness: 0.35 }, 1, o); break;
     case 'fabric': { const t = T.noiseTexture(arg, 0.07, 15, 0.3); m = std({ map: t.map, roughness: 1 }, t.size, o); break; }
     case 'curtain': m = std({ color: arg, transparent: true, opacity: 0.55, roughness: 1, side: THREE.DoubleSide, depthWrite: false }, 1, o); break;

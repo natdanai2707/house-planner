@@ -1,0 +1,169 @@
+// Built-in units transcribed from the dimensioned drawings (input/builtin-drawings, docs/builtins/*.md).
+// Each element is a box in wall-local coordinates (u along wall, z up, d into room); see BuiltinUnit in types.ts.
+import * as THREE from 'three';
+import type { BuiltinUnit, UnitElement, Rect, Room } from '../types';
+import { Builder, M } from '../geom';
+import { mat } from '../materials';
+import { H } from '../data';
+
+export interface UnitPart { id: string; unit: string; name: string; type: string; floor: string; rect: Rect; z0: number; z1: number }
+
+const GAP = 1.5; // half of the 3 mm door/drawer gap
+const GROOVE = 18; // handle groove height
+type B3 = [number, number, number, number, number, number]; // u0,u1,z0,z1,d0,d1
+
+export function finishMat(f: string | undefined): THREE.Material {
+  const P = H.materials.palette;
+  switch (f) {
+    case 'dark_wood': return mat('laminate:' + P.laminate_dark.hex);
+    case 'light_wood': return mat('wood:' + P.light_wood.hex);
+    case 'white': return mat('satin:' + P.door_white.hex);
+    case 'cream': return mat('satin:' + P.backsplash_cream.hex);
+    case 'stone_grey': return mat('veinstone:' + P.stone_panel.hex);
+    case 'stone_white': return mat('stone:#e9e6e0');
+    case 'black': return mat('black');
+    case 'glass_clear': return mat('clearglass');
+    case 'glass_fluted': return mat('fluted');
+    case 'mirror': return mat('mirror');
+    case 'metal': return mat('metal:#b9bbbd');
+    case 'fabric': return mat('fabric:#cfc6b8');
+    case 'led': return mat('led');
+    default: return mat('laminate:' + P.laminate_dark.hex);
+  }
+}
+
+/** Subtract box c from box a (all in local coords); returns up to 6 boxes covering a \ c. */
+function sub(a: B3, c: B3): B3[] {
+  const [u0, u1, z0, z1, d0, d1] = a;
+  const cu0 = Math.max(u0, c[0]), cu1 = Math.min(u1, c[1]), cz0 = Math.max(z0, c[2]), cz1 = Math.min(z1, c[3]), cd0 = Math.max(d0, c[4]), cd1 = Math.min(d1, c[5]);
+  if (cu1 - cu0 < 0.5 || cz1 - cz0 < 0.5 || cd1 - cd0 < 0.5) return [a];
+  const out: B3[] = [];
+  if (cu0 > u0) out.push([u0, cu0, z0, z1, d0, d1]);
+  if (cu1 < u1) out.push([cu1, u1, z0, z1, d0, d1]);
+  if (cz0 > z0) out.push([cu0, cu1, z0, cz0, d0, d1]);
+  if (cz1 < z1) out.push([cu0, cu1, cz1, z1, d0, d1]);
+  if (cd0 > d0) out.push([cu0, cu1, cz0, cz1, d0, cd0]);
+  if (cd1 < d1) out.push([cu0, cu1, cz0, cz1, cd1, d1]);
+  return out;
+}
+
+export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPart[], colliders: { kind: string; id: string; floor: string; rect: Rect; z0: number; z1: number }[], floorGroup: (f: string) => string) {
+  const lay = `${room.floor}|builtins`;
+  const [ox, oy] = u.anchor.origin, [rx, ry] = u.anchor.right, nx = -ry, ny = rx;
+  const lv = room.level + (u.z0 ?? 0);
+  // local (u, z, d) in mm -> three.js world (m)
+  const mx = new THREE.Matrix4().set(
+    rx * M, 0, nx * M, ox * M,
+    0, M, 0, lv * M,
+    ry * M, 0, ny * M, oy * M,
+    0, 0, 0, 1);
+  const plan = (uu: number, dd: number): [number, number] => [ox + uu * rx + dd * nx, oy + uu * ry + dd * ny];
+  const rectOf = (b: B3): Rect => { const p = plan(b[0], b[4]), q = plan(b[1], b[5]); return [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])]; };
+  const box = (m: THREE.Material, b: B3) => {
+    const [u0, u1, z0, z1, d0, d1] = b; if (u1 - u0 < 0.5 || z1 - z0 < 0.5 || d1 - d0 < 0.5) return;
+    const g = new THREE.BoxGeometry(u1 - u0, z1 - z0, d1 - d0).toNonIndexed();
+    g.translate((u0 + u1) / 2, (z0 + z1) / 2, (d0 + d1) / 2); g.applyMatrix4(mx); g.deleteAttribute('uv');
+    B.add(lay, m, g);
+  };
+  /** Prism with its outline rounded in the u-z plane (elevation), extruded along d. */
+  const roundedUZ = (m: THREE.Material, b: B3, r: number, corners: string) => {
+    const [u0, u1, z0, z1, d0, d1] = b; r = Math.min(r, (u1 - u0) / 2, (z1 - z0) / 2);
+    const has = (k: string) => corners === 'all' || corners.split(',').includes(k);
+    const s = new THREE.Shape();
+    const tl = has('tl') ? r : 0, tr = has('tr') ? r : 0, br = has('br') ? r : 0, bl = has('bl') ? r : 0;
+    s.moveTo(u0 + bl, z0); s.lineTo(u1 - br, z0); if (br) s.quadraticCurveTo(u1, z0, u1, z0 + br);
+    s.lineTo(u1, z1 - tr); if (tr) s.quadraticCurveTo(u1, z1, u1 - tr, z1);
+    s.lineTo(u0 + tl, z1); if (tl) s.quadraticCurveTo(u0, z1, u0, z1 - tl);
+    s.lineTo(u0, z0 + bl); if (bl) s.quadraticCurveTo(u0, z0, u0 + bl, z0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: d1 - d0, bevelEnabled: false, curveSegments: 10 }).toNonIndexed();
+    g.translate(0, 0, d0); g.applyMatrix4(mx); g.deleteAttribute('uv');
+    B.add(lay, m, g);
+  };
+  /** Rounded in plan (u-d): for posts whose front corners are rounded. */
+  const roundedUD = (m: THREE.Material, b: B3, r: number, corners: string) => {
+    const [u0, u1, z0, z1, d0, d1] = b; r = Math.min(r, (u1 - u0) / 2, (d1 - d0));
+    const has = (k: string) => corners === 'all' || corners.split(',').includes(k);
+    const fl = has('fl') ? r : 0, fr = has('fr') ? r : 0;
+    const s = new THREE.Shape(); // shape x = u, y = -d so extrusion (+z) can map to +z (height)
+    s.moveTo(u0, -d0); s.lineTo(u1, -d0); s.lineTo(u1, -(d1 - fr)); if (fr) s.quadraticCurveTo(u1, -d1, u1 - fr, -d1);
+    s.lineTo(u0 + fl, -d1); if (fl) s.quadraticCurveTo(u0, -d1, u0, -(d1 - fl)); s.lineTo(u0, -d0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 10 }).toNonIndexed();
+    // shape (u, -d, h) -> local (u, z0 + h, d): rotate -90 deg about X maps y->-z? use explicit matrix
+    const toLocal = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, z0, 0, -1, 0, 0, 0, 0, 0, 1);
+    g.applyMatrix4(toLocal); g.applyMatrix4(mx); g.deleteAttribute('uv');
+    B.add(lay, m, g);
+  };
+  const el3 = (e: UnitElement): B3 => [e.u[0], e.u[1], e.z[0], e.z[1], e.d[0], e.d[1]];
+  const E = u.elements;
+  const niches = E.filter((e) => e.type === 'open_niche').map(el3);
+  const sinks = E.filter((e) => e.type === 'sink').map(el3);
+  const black = mat('black');
+
+  for (const e of E) {
+    const b = el3(e); const m = finishMat(e.finish);
+    const z0w = lv + e.z[0], z1w = lv + e.z[1];
+    parts.push({ id: e.id, unit: u.id, name: e.name, type: e.type, floor: room.floor, rect: rectOf(b), z0: z0w, z1: z1w });
+    switch (e.type) {
+      case 'carcass': case 'panel': case 'top': case 'shelf': case 'toe_kick': case 'bed_platform': case 'headboard': {
+        let pieces: B3[] = [b];
+        if (e.type === 'carcass') for (const n of niches) pieces = pieces.flatMap((p) => sub(p, n));
+        if (e.type === 'top') for (const s of sinks) pieces = pieces.flatMap((p) => sub(p, [s[0], s[1], -1e5, 1e5, s[4], s[5]]));
+        if (e.radius && pieces.length === 1 && e.round?.startsWith('plan:')) roundedUD(m, b, e.radius, e.round.slice(5));
+        else if (e.radius && pieces.length === 1) roundedUZ(m, b, e.radius, e.round ?? 'all');
+        else for (const p of pieces) box(m, p);
+        if (['carcass', 'bed_platform'].includes(e.type) && e.z[0] < 1500)
+          colliders.push({ kind: 'builtin', id: `${u.id}:${e.id}`, floor: floorGroup(room.floor), rect: rectOf(b), z0: z0w, z1: z1w });
+        break;
+      }
+      case 'curved': {
+        if (e.round?.startsWith('plan:')) roundedUD(m, b, e.radius ?? 100, e.round.slice(5));
+        else roundedUZ(m, b, e.radius ?? 100, e.round ?? 'all');
+        if (e.z[0] < 1500) colliders.push({ kind: 'builtin', id: `${u.id}:${e.id}`, floor: floorGroup(room.floor), rect: rectOf(b), z0: z0w, z1: z1w });
+        break;
+      }
+      case 'open_niche': {
+        // back panel of the niche in the niche finish (e.g. white back in the altar), carcass is already carved
+        if (e.finish && e.finish !== 'dark_wood') box(m, [b[0], b[1], b[2], b[3], b[4], b[4] + 2]);
+        break;
+      }
+      case 'door': case 'drawer': case 'glass_door': {
+        const [u0, u1, z0, z1, d0, d1] = b;
+        const dm = e.type === 'glass_door' ? finishMat(e.finish ?? 'glass_fluted') : m;
+        const g: B3 = [u0 + GAP, u1 - GAP, z0 + GAP, z1 - GAP, d0, d1];
+        const h = e.handle ?? 'none';
+        if (h === 'groove_top' || h === 'j_pull') {
+          box(dm, [g[0], g[1], g[2], g[3] - GROOVE, d0, d1]);
+          box(black, [g[0], g[1], g[3] - GROOVE, g[3], d0, d1 - 12]);
+        } else if (h === 'groove_bottom') {
+          box(dm, [g[0], g[1], g[2] + GROOVE, g[3], d0, d1]);
+          box(black, [g[0], g[1], g[2], g[2] + GROOVE, d0, d1 - 12]);
+        } else if (h === 'groove_side') {
+          const right = (e.handle_side ?? 'right') === 'right';
+          const gu0 = right ? g[1] - GROOVE : g[0], gu1 = right ? g[1] : g[0] + GROOVE;
+          box(dm, right ? [g[0], g[1] - GROOVE, g[2], g[3], d0, d1] : [g[0] + GROOVE, g[1], g[2], g[3], d0, d1]);
+          box(black, [gu0, gu1, g[2], g[3], d0, d1 - 12]);
+        } else {
+          box(dm, g);
+          const metal = mat('metal:#8d8e8f');
+          const cu = e.handle_side === 'left' ? g[0] + 40 : g[1] - 40;
+          if (h === 'bar_vertical') { const zc = Math.min(g[3] - 150, g[2] + (g[3] - g[2]) / 2 + 150); box(metal, [cu - 6, cu + 6, zc - 150, zc + 150, d1, d1 + 25]); }
+          if (h === 'bar_horizontal') { const uc = (g[0] + g[1]) / 2, zc = g[3] - 50; box(metal, [uc - 100, uc + 100, zc - 6, zc + 6, d1, d1 + 25]); }
+        }
+        break;
+      }
+      case 'led': box(mat('led'), b); break;
+      case 'rod': { const zc = (b[2] + b[3]) / 2, dc = (b[4] + b[5]) / 2; box(mat('metal:#b9bbbd'), [b[0], b[1], zc - 12, zc + 12, dc - 12, dc + 12]); break; }
+      case 'pants_rack': { const metal = mat('metal:#b9bbbd'); for (let k = 0; k < 6; k++) { const dd = b[4] + ((b[5] - b[4]) * (k + 0.5)) / 6; box(metal, [b[0], b[1], b[3] - 12, b[3], dd - 5, dd + 5]); } break; }
+      case 'mirror': box(mat('mirror'), b); break;
+      case 'appliance': box(e.finish ? m : mat('metal:#9a9c9e'), b); break;
+      case 'sink': {
+        const metal = mat('metal:#c4c6c8'); const [u0, u1, z0, z1, d0, d1] = b; const t = 2;
+        box(metal, [u0, u1, z0, z0 + t, d0, d1]); box(metal, [u0, u0 + t, z0, z1, d0, d1]); box(metal, [u1 - t, u1, z0, z1, d0, d1]);
+        box(metal, [u0, u1, z0, z1, d0, d0 + t]); box(metal, [u0, u1, z0, z1, d1 - t, d1]);
+        break;
+      }
+      case 'socket': box(mat('plain:#f2f2f0'), b); break;
+      default: box(m, b);
+    }
+  }
+}
