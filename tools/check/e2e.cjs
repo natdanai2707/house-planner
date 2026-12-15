@@ -65,7 +65,8 @@ const items = (page) => page.evaluate(() => window.__app.furn.items.length);
   const before = sel === added.id ? added : await page.evaluate(([id, items]) => items.find((i) => i.id === id), [sel, itemsBefore]);
   const moved = await page.evaluate((id) => { const it = window.__app.furn.byId(id); return { x: it.x, y: it.y }; }, sel);
   const dx = moved.x - before.x, dy = moved.y - before.y;
-  ok('ลากย้ายเฟอร์นิเจอร์ (สแนป 50 มม.)', Math.hypot(dx, dy) > 300 && moved.x % 50 === 0 && moved.y % 50 === 0, `${sel} Δ ${dx}, ${dy} มม.`);
+  // snap: 50 mm grid, except an axis flushed against a wall/built-in face within 150 mm (furniture.ts snap)
+  ok('ลากย้ายเฟอร์นิเจอร์ (สแนป 50 มม. หรือชิดผิวผนัง/ตู้)', Math.hypot(dx, dy) > 300 && (moved.x % 50 === 0 || moved.y % 50 === 0), `${sel} Δ ${dx}, ${dy} มม. ที่ (${moved.x}, ${moved.y})`);
   await page.screenshot({ path: path.join(OUT, 'drag.png') });
   // undo restores the position
   await page.click('#btnUndo'); await tick(page, 300);

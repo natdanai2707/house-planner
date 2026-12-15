@@ -1,0 +1,160 @@
+"""Built-in units from the dimensioned drawings (docs/builtins/<file>.md JSON blocks).
+
+PLACE says where each drawing sits in the plan:
+  room    room id
+  origin  plan point (mm) of u=0, d=0: the wall face at the unit's left end, as seen from the room
+  right   unit vector of +u in plan (viewer's right when facing the wall)
+  avail   [left, right] u of the free wall span (between the bounding walls/openings) for the ±20 mm fit check
+  wall    which As-Built elements bound it (text, for the report)
+  replaces  ids of older estimated BUILTINS this unit supersedes
+  finish  {element id: finish} overrides (site photo beats drawing for colour)
+"""
+import json, os, re, glob
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DOCS = os.path.join(ROOT, "docs", "builtins")
+
+PLACE = {
+    "17-fl1-kitchen-sink-wall": dict(
+        room="fl1_kitchen", origin=[7999, 5397], right=[0, -1], avail=[0, 2899],
+        wall="ผนังครัวตะวันตก fl1_w09 (หน้า x 7999) จากผนังสั้น fl1_w11 (y 5397) ถึงผนังเหนือ (y 2498)",
+        replaces=["bi_kitchen_sink_run", "bi_kitchen_sink_uppers", "bi_kitchen_laundry"],
+        finish={"backsplash": "cream"}),
+    "18-fl1-dining-pantry-wall": dict(
+        room="fl1_dining", origin=[2600, 6298], right=[-1, 0], avail=[-40, 2500],
+        wall="ผนังใต้ห้องทานข้าว fl1_w14-16 (หน้า y 6298) จากขอบประตู D9 (x 2560) ถึงผนังตะวันตก (x 100); ยึดปลายขวาชนผนังตะวันตก",
+        replaces=["bi_pantry"]),
+    "19-fl1-dining-coffee-counter": dict(
+        room="fl1_living", origin=[5690, 6270], right=[-1, 0], avail=[0, 1890],
+        wall="ผนังเบา fl1_w13 (หน้า y 6270) x 5690 (ขอบกระจก D6) ถึง x 3800",
+        replaces=[]),
+    "20-fl1-living-tv-wall": dict(
+        room="fl1_living", origin=[7680, 2760], right=[0, 1], avail=[-260, 2750],
+        wall="ผนังเบา fl1_w03 (หน้า x 7680) y 2500 (กระจก D7) ถึง 5510 (ช่องเปิดไปโถง); ยึดปลายขวาที่ปลายผนัง y 5510, ซ้ายเหลือ 260 (แผงไม้แคบในแบบไม่มีตัวเลข)",
+        replaces=["bi_tv_wall_living", "bi_fluted_cab_living_n", "bi_fluted_cab_living_s"]),
+    "13-mezzanine-study-wall": dict(
+        room="mz_study", origin=[4901, 12250], right=[0, -1], avail=[0, 2560],
+        wall="ผนังตะวันตกชั้นลอย fl2_w55 (หน้า x 4901) จากเสา c12 (y 12250) ถึงปลายห้อง y 9690; ตู้ขาว 900 ด้านขวาเกินไปถึง y 9050 ทับเสา c10",
+        replaces=["bi_mezz_bookcase"]),
+    "12-fl2-bedroom2-bed-wall": dict(
+        room="fl2_bedroom2", origin=[4701, 9397], right=[0, 1], avail=[0, 3603],
+        wall="ผนังตะวันออกห้องนอน 2 (หน้า x 4701) y 9397 ถึง 13000 (กระจก D18)",
+        replaces=["bi_br2_bed"]),
+    "16-fl1-kitchen-cooking-wall": dict(
+        room="fl1_kitchen", origin=[10800, 2498], right=[0, 1], avail=[0, 4099],
+        wall="ผนังครัวตะวันออก fl1_w10 (หน้า x 10800) จากผนังเหนือ (y 2498) ถึงผนังใต้ fl1_w19 (y 6597)",
+        replaces=["bi_kitchen_hob_run", "bi_kitchen_hob_uppers", "bi_kitchen_tall"]),
+    "14-fl1-bedroom-wardrobe-dressing": dict(
+        room="fl1_bedroom1", origin=[3802, 10499], right=[0, 1], avail=[0, 3181],
+        wall="ผนังตะวันออกห้องนอน 1 (หน้า x 3802) จากผนังเหนือ (y 10499) ถึงผนังยื่น fl1_w67 (y 13680); ตู้ยาวกว่าช่องผนัง 319",
+        replaces=["bi_br1_wardrobe", "bi_br1_dresser"]),
+    "15-fl1-bedroom-bed-wall": dict(
+        room="fl1_bedroom1", origin=[2910, 13798], right=[-1, 0], avail=[0, 2810],
+        wall="ผนังใต้ห้องนอน 1 (หน้า y 13798) จากผนังยื่น fl1_w68 (x 2910) ถึงผนังตะวันตก (x 100)",
+        replaces=["bi_br1_headboard"]),
+    "21-fl1-foyer-altar": dict(
+        room="fl1_hall", origin=[3860, 6698], right=[1, 0], avail=[150, 1750],
+        wall="ผนังอิฐ fl1_w18 ด้านโถง (หน้า y 6698) x 4010 ถึง 5610 ยาว 1600; หิ้งพระรวมแผงหิน 1900 วางกึ่งกลาง แผงหินยื่นเลยปลายผนังข้างละ 150",
+        replaces=["bi_altar"]),
+    "01-fl2-walkin-01-mirror-door": dict(
+        room="fl2_walkin", origin=[8620, 4298], right=[1, 0], avail=[0, 1125],
+        wall="ผนังเหนือห้องแต่งตัว (หน้า y 4298) ช่องประตู D11 ไปห้องน้ำ 4 (x 8700-9700) รวมวงกบ x 8620-9745",
+        replaces=["bi_walkin_mirror"]),
+    "02-fl2-walkin-02-glass-wardrobe": dict(
+        room="fl2_walkin", origin=[10800, 4295], right=[0, 1], avail=[-95, 2195],
+        wall="ผนังตะวันออกห้องแต่งตัว (หน้า x 10800) y 4200 (ผนัง fl2_w19) ถึง 6490; วางกึ่งกลางช่อง",
+        replaces=["bi_walkin_open_e"]),
+    "03-fl2-walkin-03-tall-cabinet": dict(
+        room="fl2_walkin", origin=[8000, 5397], right=[0, -1], avail=[0, 1099],
+        wall="ผนังตะวันตกห้องแต่งตัว (หน้า x 8000) จากผนังสั้น fl2_w22 (y 5397) ถึงผนังเหนือ (y 4298)",
+        replaces=["bi_walkin_fluted_w"]),
+    "04-fl2-sitting-tv-wall": dict(
+        room="fl2_bedroom3", origin=[7701, 2710], right=[0, 1], avail=[-210, 2750],
+        wall="ผนังเบา fl2_w11 (หน้า x 7701) y 2500 (กระจก D20) ถึง 5460 (ช่องเข้าห้องแต่งตัว); ยึดปลายขวาที่ปลายผนัง เหลือซ้าย 210 (แผงไม้อ่อนในแบบ)",
+        replaces=["bi_br3_tv_wall"]),
+    "05-fl2-master-dressing-table": dict(
+        room="fl2_bedroom3", origin=[3590, 5347], right=[0, 1], avail=[33, 2050],
+        wall="ผนัง fl2_w20 (หน้า x 3590) เริ่ม y 5380 ปลายขวาชนตู้เสื้อผ้าแบบ 07 ที่ y 7397 (ผนังใต้ y 7997 ลบลึกตู้ 600)",
+        replaces=["bi_br3_dresser"]),
+    "06-fl2-master-corner-desk": dict(
+        room="fl2_bedroom3", walls={"back": {"origin": [1002, 8650], "right": [-1, 0]}, "right": {"origin": [-598, 8650], "right": [0, -1]}},
+        avail=[0, 1600], fit_u=[0, 1600],
+        wall="มุม nook ตะวันตกเฉียงใต้: ผนังหลัง = ผนังใต้ (หน้า y 8650) x 1002 ถึงผนังตะวันตก (x -598); ผนังขวา = ผนังตะวันตก fl2_w29 (หน้า x -598) จากมุม",
+        shift={"right": {"ids": ["r_upper", "r_band", "r_d1", "r_d2", "r_d3"], "du": 350}},
+        replaces=["bi_br3_nook_closet", "bi_br3_desk"]),
+    "07-fl2-master-wardrobe-curved-desk": dict(
+        room="fl2_bedroom3", origin=[3590, 7997], right=[-1, 0], avail=[0, 1890], fit_u=[0, 2000],
+        wall="ผนังใต้ห้องนอนใหญ่ (หน้า y 7997) x 3590 ถึงขอบซอก x 1700; เสาโค้ง 400 ยื่นเลยขอบซอก 110. ส่วนซอกโต๊ะ (u 2000-3900) ซ้ำกับแบบ 06 จึงใช้แบบ 06",
+        drop=["dk", "dk_top", "dk_dr1", "dk_dr2", "dk_dr3", "dk_fill", "dk_d1", "dk_d2", "dk_curve", "dk_sock",
+              "up", "up_niche", "up_d1", "up_d2", "up_d3", "up_fill", "up_top"],
+        replaces=["bi_br3_wardrobe"]),
+    "08-fl2-master-bed-wall": dict(
+        room="fl2_bedroom3", origin=[100, 6800], right=[0, -1], avail=[203, 4300],
+        wall="ผนังตะวันตก fl2_w10 (หน้า x 100) y 6597 ถึง 2500 (กระจก D13); จัดช่องกระจก 600 ตรงหน้าต่าง W7 (y 5300-5900); แผง 900 ซ้ายเกินมุมห้อง 203",
+        finish={"g600_glass": "glass_clear"},
+        replaces=["bi_br3_bed", "bi_br3_headboard"]),
+    "09-fl2-bedroom2-glass-wardrobe": dict(
+        room="fl2_bedroom2", origin=[100, 12750], right=[0, -1], avail=[0, 1050],
+        wall="ผนังตะวันตกส่วนล่างห้องนอน 2 (หน้า x 100) y 12750 ถึงผนัง fl2_w58 (y 11700, ประตู D19 ห้องน้ำ 3)",
+        replaces=["bi_br2_wardrobe"]),
+    "10-fl2-bedroom2-curved-cabinet": dict(
+        room="fl2_bedroom2", origin=[1802, 9299], right=[0, -1], avail=[0, 1200],
+        wall="ผนังตะวันตก fl2_w35 (หน้า x 1802) จาก y 9299 ถึงผนังเหนือ (y 8099)",
+        replaces=["bi_br2_tall_white"]),
+    "11-fl2-bedroom2-desk": dict(
+        room="fl2_bedroom2", origin=[3451, 9397], right=[1, 0], avail=[49, 1250],
+        wall="ผนังเหนือห้องนอน 2 fl2_w49 (หน้า y 9397) x 3500 ถึงมุมผนังตะวันออก x 4701; โต๊ะต่อขนานผนังตะวันออก (render 17, 19)",
+        replaces=["bi_br2_desk"]),
+}
+
+HANDLE_ALIAS = {"recessed": "groove_side"}
+
+
+def load_json(path):
+    txt = open(path, encoding="utf-8").read()
+    m = re.findall(r"```json\s*(\{.*?\})\s*```", txt, re.S)
+    return json.loads(m[-1]) if m else None
+
+
+def build():
+    units, fit, replaced = [], [], set()
+    for path in sorted(glob.glob(os.path.join(DOCS, "[0-9][0-9]-*.md"))):
+        key = os.path.basename(path)[:-3]
+        js = load_json(path)
+        if not js:
+            fit.append({"file": key, "status": "no-json"}); continue
+        pl = PLACE.get(key)
+        if not pl:
+            fit.append({"file": key, "status": "not-placed", "w": js.get("overall", {}).get("w")}); continue
+        groups = {}
+        for e in js["elements"]:
+            groups.setdefault(e.get("wall") or "_", []).append(e)
+        multi = "walls" in pl
+        for wk, gels in groups.items():
+            anchor = pl["walls"][wk] if multi else {"origin": pl["origin"], "right": pl["right"]}
+            unit = place_one(key, js, pl, gels, anchor, ("_" + wk) if multi else "", wk if multi else None)
+            units.append(unit)
+        u0, u1 = pl.get("fit_u") or (min(e["u"][0] for e in js["elements"]), max(e["u"][1] for e in js["elements"]))
+        a0, a1 = pl["avail"]
+        fit.append({"file": key, "status": "placed", "room": pl["room"], "unit_u": [u0, u1], "avail": [a0, a1],
+                    "w": u1 - u0, "avail_w": a1 - a0, "diff": round((a1 - a0) - (u1 - u0)), "ok": abs((a1 - a0) - (u1 - u0)) <= 20,
+                    "wall": pl["wall"]})
+        replaced.update(pl.get("replaces", []))
+    return units, fit, replaced
+
+
+def place_one(key, js, pl, src_els, anchor, suffix, wk):
+    if True:
+        els = []
+        shift = pl.get("shift", {}).get(wk or "_", {})
+        for e in src_els:
+            if e["id"] in pl.get("drop", []): continue
+            e = dict(e)
+            e.setdefault("name", e["id"])
+            if e.get("handle") in HANDLE_ALIAS: e["handle"] = HANDLE_ALIAS[e["handle"]]
+            if e["id"] in pl.get("finish", {}): e["finish"] = pl["finish"][e["id"]]
+            for k in ("u", "z", "d"): e[k] = [float(e[k][0]), float(e[k][1])]
+            if e["id"] in shift.get("ids", []): e["u"] = [e["u"][0] + shift["du"], e["u"][1] + shift["du"]]; e["note"] = (e.get("note") or "") + f" (เลื่อน {shift['du']} พ้นมุมตู้ผนังหลัง)"
+            els.append(e)
+        return {"id": "bu_" + key[:2] + suffix, "key": key + suffix, "room": pl["room"], "file": js["file"], "title": js["title"] + (f" ({wk})" if wk else ""),
+                "anchor": anchor, "elements": els, "overall": js.get("overall"), "issues": js.get("issues", [])}

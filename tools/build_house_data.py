@@ -272,7 +272,7 @@ STAIR = {
         {"id": "f2", "from_level": 760, "to_level": 2560, "risers": 10, "dir": "+x", "rect": [7240, 8400, 9580, 9500], "width": 1100, "conf": "scaled"},
         {"id": "f3", "from_level": 2560, "to_level": 3280, "risers": 4, "dir": "+y", "rect": [9600, 9600, 10700, 10300], "conf": "scaled",
          "note": "ชานพักขึ้นชั้นลอย ลูกนอน 0.26"},
-        {"id": "f4", "from_level": 3280, "to_level": 4000, "risers": 4, "dir": "-y", "rect": [5400, 8650, 6500, 9650], "width": 1100, "conf": "estimate",
+        {"id": "f4", "from_level": 3280, "to_level": 4000, "risers": 4, "dir": "-y", "rect": [5500, 8650, 6550, 9650], "width": 1050, "conf": "estimate",
          "note": "ชั้นลอยขึ้นชั้น 2 ลูกนอน 0.30 (ตำแหน่งจาก A-13)"},
     ],
     "landings": [
@@ -289,8 +289,10 @@ VOIDS = [
 ]
 RAILINGS = [
     {"id": "rail_void_w", "floor": "FL2", "path": [[6550, 6700], [6550, 8650]], "height": 900, "type": "steel_flat_bar", "src": "A-13, A-40", "conf": "estimate"},
-    {"id": "rail_mezz_stair", "floor": "MEZZ", "path": [[4900, 9650], [9580, 9650]], "height": 900, "type": "timber_slat",
-     "src": "A-13, render 10", "conf": "estimate", "note": "render 10 ราวระแนงไม้"},
+    {"id": "rail_mezz_stair", "floor": "MEZZ", "path": [[6550, 9650], [9580, 9650]], "height": 900, "type": "timber_slat",
+     "src": "A-13, render 10", "conf": "estimate", "note": "render 10 ราวระแนงไม้; เว้นช่องบันได f4 (x 5500-6550) ที่ขึ้นชั้น 2 และตู้ขาวแบบ 13 (x 4901-5501)"},
+    {"id": "rail_f4_e", "floor": "MEZZ", "path": [[6550, 9650], [6550, 8650]], "height": 900, "type": "timber_slat",
+     "src": "render 10", "conf": "estimate", "note": "ราวข้างบันไดชั้นลอยขึ้นชั้น 2 ด้านช่องโล่ง"},
     {"id": "rail_balcony_n", "floor": "FL2", "path": [[50, 1500], [7250, 1500]], "height": 900, "type": "steel_flat_bar",
      "spec": "เหล็กแบน 75x6 / 50x6 @0.12/0.07", "src": "A-42"},
     {"id": "rail_balcony_sw", "floor": "FL2", "path": [[0, 13800], [4750, 13800]], "height": 900, "type": "acrylic_panel",
@@ -426,25 +428,15 @@ FURNITURE = [
       top="ไม้โอ๊คอ่อน", base="ขาเดี่ยวลอน 2 ขา", note="โต๊ะ 8 ที่นั่ง 2.40 x 0.95 ตามเรนเดอร์ (เจ้าของบ้านเลือก) A-15 เป็นโต๊ะ 2.00 x 0.80"),
     F("ff_dining_chairs_n", "fl1_dining", "chair_row", [750, 3150, 3050, 3650], 800, "render 01, 02", conf="estimate", count=4, facing="south"),
     F("ff_dining_chairs_s", "fl1_dining", "chair_row", [750, 4600, 3050, 5100], 800, "render 01, 02", conf="estimate", count=4, facing="north"),
-    F("ff_sofa_l", "fl1_living", "sofa_l", [4300, 2900, 5000, 5200], 800, "A-15", facing="east"),
-    F("ff_armchair_a", "fl1_living", "armchair", [5100, 2900, 6200, 3600], 800, "A-15"),
-    F("ff_armchair_b", "fl1_living", "armchair", [5600, 3700, 6200, 5000], 800, "A-15", facing="west"),
-    F("ff_br1_bed", "fl1_bedroom1", "bed", [650, 11730, 2350, 13730], 450, "A-15", headboard="south", facing="north"),
-    F("ff_br1_side_a", "fl1_bedroom1", "side_table_round", [600, 11800, 1000, 12200], 500, "A-15"),
-    F("ff_br1_side_b", "fl1_bedroom1", "side_table_round", [2350, 11800, 2750, 12200], 500, "A-15"),
-    F("ff_br1_armchair", "fl1_bedroom1", "armchair_round", [3000, 12300, 3800, 13100], 750, "A-15", facing="west"),
-    F("ff_br1_desk", "fl1_bedroom1", "desk", [700, 10700, 1200, 11200], 750, "A-15"),
-    F("ff_car_1", "fl1_carport", "car", [4300, 10200, 6100, 14400], 1500, "A-15"),
-    F("ff_car_2", "fl1_carport", "car", [6600, 10200, 8500, 14400], 1600, "A-15"),
-    F("ff_car_3", "fl1_carport", "car", [10000, 10200, 11800, 14400], 1600, "A-15"),
-    F("ff_br3_bench", "fl2_bedroom3", "bench", [2200, 3080, 2750, 5090], 450, "A-16 (ย้ายตามเตียง)", note="ม้านั่งปลายเตียง"),
-    F("ff_br3_sofa", "fl2_bedroom3", "sofa", [4580, 3290, 5380, 5110], 800, "A-16 (สลับโซน)", facing="east"),
-    F("ff_br3_lounge", "fl2_bedroom3", "lounge_chair", [5810, 2530, 6740, 3500], 800, "A-16 (สลับโซน)", rot=-30),
-    F("ff_br3_coffee", "fl2_bedroom3", "coffee_table", [5720, 3710, 6420, 4920], 400, "A-16 (สลับโซน)"),
-    F("ff_br3_console", "fl2_bedroom3", "console", [7310, 2970, 7715, 4900], 750, "A-16", enabled=False, note="แทนด้วย built-in bi_br3_tv_wall ตำแหน่งเดียวกัน"),
-    F("ff_br3_nook_chair", "fl2_bedroom3", "armchair", [300, 6900, 1100, 7700], 800, "A-16"),
-    F("ff_br2_armchair", "fl2_bedroom2", "armchair_round", [3000, 9400, 3600, 10200], 750, "A-16"),
-    F("ff_mezz_desk_chair", "mz_study", "chair", [5900, 11350, 6400, 11850], 800, "render 10", facing="west"),
+    F("ff_sofa_l", "fl1_living", "sofa_l", [4300, 2900, 5000, 5200], 800, "render 02 (โซฟาหันหาทีวี)", facing="east"),
+    F("ff_br1_bed", "fl1_bedroom1", "bed_5", [710, 11630, 2310, 13778], 450, "render 07, 08 (กลางแผงหัวเตียงแบบ 15)", headboard="south", facing="north"),
+    F("ff_br1_side", "fl1_bedroom1", "side_table_round", [230, 13300, 630, 13700], 500, "render 08 (ข้างเตียงฝั่งประตูกระจก)"),
+    F("ff_br1_bench", "fl1_bedroom1", "bench", [810, 11180, 2210, 11580], 450, "render 07, 08 (ม้านั่งปลายเตียง)"),
+    F("ff_br1_stool", "fl1_bedroom1", "stool", [3050, 12800, 3450, 13200], 450, "render 07, 08 (สตูลโต๊ะเครื่องแป้ง)"),
+    F("ff_br3_sofa", "fl2_bedroom3", "sofa", [4580, 3290, 5380, 5110], 800, "render 11", facing="east"),
+    F("ff_br3_desk_chair", "fl2_bedroom3", "chair", [100, 7550, 600, 8070], 800, "render 12, 13 (โต๊ะในซอก แบบ 06)", facing="south"),
+    F("ff_br3_stool", "fl2_bedroom3", "stool", [2950, 6170, 3350, 6570], 450, "render 13 (สตูลโต๊ะเครื่องแป้ง แบบ 05)"),
+    F("ff_br2_desk_chair", "fl2_bedroom2", "chair", [3750, 9800, 4250, 10320], 800, "render 17, 19 (โต๊ะแบบ 11)", facing="north"),
     F("ff_mezz_armchair", "mz_study", "armchair", [7000, 10500, 7800, 11300], 800, "render 10", facing="west"),
 ]
 
@@ -710,6 +702,10 @@ def snap_openings():
 
 def main():
     finalize()
+    import builtin_units
+    units, unit_fit, replaced = builtin_units.build()
+    BUILTINS[:] = [b for b in BUILTINS if b["id"] not in replaced]
+    json.dump(unit_fit, open(J("tools", "extracted", "builtin-fit.json"), "w"), ensure_ascii=False, indent=1)
     snap_openings()
     snap_rooms()
     data = {
@@ -725,7 +721,7 @@ def main():
         "grid": GRID, "floors": FLOORS, "levels": LEVELS, "rooms": ROOMS, "walls": WALLS, "columns": COLS,
         "openings": OPENINGS, "stair": STAIR, "voids": VOIDS, "balconies": BALCONIES, "railings": RAILINGS,
         "planters": PLANTERS, "canopies": CANOPIES, "roof": ROOF, "facade": FACADE, "site": SITE, "dressings": DRESSINGS, "beams": BEAMS,
-        "builtins": BUILTINS, "fixtures": FIXTURES, "mounting_heights": MOUNTING, "furniture": FURNITURE,
+        "builtins": BUILTINS, "builtin_units": units, "fixtures": FIXTURES, "mounting_heights": MOUNTING, "furniture": FURNITURE,
         "materials": MATERIALS, "render_cameras": CAMERAS,
     }
     json.dump(data, open(J("data", "house-data.json"), "w"), ensure_ascii=False, indent=1)

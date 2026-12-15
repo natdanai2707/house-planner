@@ -100,7 +100,7 @@ export function laminateTexture(hex: string, seed = 21) {
   g.fillStyle = hex; g.fillRect(0, 0, 512, 512);
   for (let x = 0; x < 512; x += 1 + r() * 3) {
     const dark = r() < 0.5;
-    g.fillStyle = dark ? `rgba(20,12,8,${0.04 + r() * 0.1})` : `rgba(255,235,215,${0.02 + r() * 0.05})`;
+    g.fillStyle = dark ? `rgba(20,12,8,${0.02 + r() * 0.05})` : `rgba(255,235,215,${0.015 + r() * 0.03})`;
     g.fillRect(x, 0, 0.6 + r() * 2.2, 512);
   }
   for (let k = 0; k < 30; k++) { // faint long figure

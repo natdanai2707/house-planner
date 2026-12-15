@@ -6,11 +6,15 @@ import { Builder, M } from '../geom';
 import { mat } from '../materials';
 import { H } from '../data';
 
-export interface UnitPart { id: string; unit: string; name: string; type: string; floor: string; rect: Rect; z0: number; z1: number }
+export interface UnitPart {
+  id: string; unit: string; name: string; type: string; floor: string; rect: Rect; z0: number; z1: number;
+  /** extent of the geometry actually emitted for this element, in wall-local mm (u, z, d) — used by the drawing check */
+  geo?: B3;
+}
 
 const GAP = 1.5; // half of the 3 mm door/drawer gap
 const GROOVE = 18; // handle groove height
-type B3 = [number, number, number, number, number, number]; // u0,u1,z0,z1,d0,d1
+export type B3 = [number, number, number, number, number, number]; // u0,u1,z0,z1,d0,d1
 
 export function finishMat(f: string | undefined): THREE.Material {
   const P = H.materials.palette;
@@ -59,15 +63,21 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
     0, 0, 0, 1);
   const plan = (uu: number, dd: number): [number, number] => [ox + uu * rx + dd * nx, oy + uu * ry + dd * ny];
   const rectOf = (b: B3): Rect => { const p = plan(b[0], b[4]), q = plan(b[1], b[5]); return [Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])]; };
-  const box = (m: THREE.Material, b: B3) => {
+  let cur: UnitPart | null = null;
+  const grow = (b: B3) => {
+    if (!cur) return; const g = cur.geo;
+    cur.geo = g ? [Math.min(g[0], b[0]), Math.max(g[1], b[1]), Math.min(g[2], b[2]), Math.max(g[3], b[3]), Math.min(g[4], b[4]), Math.max(g[5], b[5])] : [...b];
+  };
+  const box = (m: THREE.Material, b: B3, measure = true) => {
     const [u0, u1, z0, z1, d0, d1] = b; if (u1 - u0 < 0.5 || z1 - z0 < 0.5 || d1 - d0 < 0.5) return;
+    if (measure) grow(b);
     const g = new THREE.BoxGeometry(u1 - u0, z1 - z0, d1 - d0).toNonIndexed();
     g.translate((u0 + u1) / 2, (z0 + z1) / 2, (d0 + d1) / 2); g.applyMatrix4(mx); g.deleteAttribute('uv');
     B.add(lay, m, g);
   };
   /** Prism with its outline rounded in the u-z plane (elevation), extruded along d. */
   const roundedUZ = (m: THREE.Material, b: B3, r: number, corners: string) => {
-    const [u0, u1, z0, z1, d0, d1] = b; r = Math.min(r, (u1 - u0) / 2, (z1 - z0) / 2);
+    const [u0, u1, z0, z1, d0, d1] = b; r = Math.min(r, (u1 - u0) / 2, (z1 - z0) / 2); grow(b);
     const has = (k: string) => corners === 'all' || corners.split(',').includes(k);
     const s = new THREE.Shape();
     const tl = has('tl') ? r : 0, tr = has('tr') ? r : 0, br = has('br') ? r : 0, bl = has('bl') ? r : 0;
@@ -81,7 +91,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
   };
   /** Rounded in plan (u-d): for posts whose front corners are rounded. */
   const roundedUD = (m: THREE.Material, b: B3, r: number, corners: string) => {
-    const [u0, u1, z0, z1, d0, d1] = b; r = Math.min(r, (u1 - u0) / 2, (d1 - d0));
+    const [u0, u1, z0, z1, d0, d1] = b; r = Math.min(r, (u1 - u0) / 2, (d1 - d0)); grow(b);
     const has = (k: string) => corners === 'all' || corners.split(',').includes(k);
     const fl = has('fl') ? r : 0, fr = has('fr') ? r : 0;
     const s = new THREE.Shape(); // shape x = u, y = -d so extrusion (+z) can map to +z (height)
@@ -97,16 +107,19 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
   const E = u.elements;
   const niches = E.filter((e) => e.type === 'open_niche').map(el3);
   const sinks = E.filter((e) => e.type === 'sink').map(el3);
+  // fronts and panels set into a carcass: carve them out so their faces do not z-fight with the carcass front
+  const inset = E.filter((e) => ['door', 'drawer', 'glass_door', 'appliance', 'panel', 'mirror'].includes(e.type)).map(el3);
   const black = mat('black');
 
   for (const e of E) {
     const b = el3(e); const m = finishMat(e.finish);
     const z0w = lv + e.z[0], z1w = lv + e.z[1];
-    parts.push({ id: e.id, unit: u.id, name: e.name, type: e.type, floor: room.floor, rect: rectOf(b), z0: z0w, z1: z1w });
+    cur = { id: e.id, unit: u.id, name: e.name, type: e.type, floor: room.floor, rect: rectOf(b), z0: z0w, z1: z1w };
+    parts.push(cur);
     switch (e.type) {
       case 'carcass': case 'panel': case 'top': case 'shelf': case 'toe_kick': case 'bed_platform': case 'headboard': {
         let pieces: B3[] = [b];
-        if (e.type === 'carcass') for (const n of niches) pieces = pieces.flatMap((p) => sub(p, n));
+        if (e.type === 'carcass') for (const n of [...niches, ...inset]) pieces = pieces.flatMap((p) => sub(p, n));
         if (e.type === 'top') for (const s of sinks) pieces = pieces.flatMap((p) => sub(p, [s[0], s[1], -1e5, 1e5, s[4], s[5]]));
         if (e.radius && pieces.length === 1 && e.round?.startsWith('plan:')) roundedUD(m, b, e.radius, e.round.slice(5));
         else if (e.radius && pieces.length === 1) roundedUZ(m, b, e.radius, e.round ?? 'all');
@@ -123,6 +136,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
       }
       case 'open_niche': {
         // back panel of the niche in the niche finish (e.g. white back in the altar), carcass is already carved
+        grow(b);
         if (e.finish && e.finish !== 'dark_wood') box(m, [b[0], b[1], b[2], b[3], b[4], b[4] + 2]);
         break;
       }
@@ -130,6 +144,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
         const [u0, u1, z0, z1, d0, d1] = b;
         const dm = e.type === 'glass_door' ? finishMat(e.finish ?? 'glass_fluted') : m;
         const g: B3 = [u0 + GAP, u1 - GAP, z0 + GAP, z1 - GAP, d0, d1];
+        box(black, [u0, u1, z0, z1, d0 - 2, d0], false); // dark reveal seen through the 3 mm gaps
         const h = e.handle ?? 'none';
         if (h === 'groove_top' || h === 'j_pull') {
           box(dm, [g[0], g[1], g[2], g[3] - GROOVE, d0, d1]);
@@ -153,7 +168,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
       }
       case 'led': box(mat('led'), b); break;
       case 'rod': { const zc = (b[2] + b[3]) / 2, dc = (b[4] + b[5]) / 2; box(mat('metal:#b9bbbd'), [b[0], b[1], zc - 12, zc + 12, dc - 12, dc + 12]); break; }
-      case 'pants_rack': { const metal = mat('metal:#b9bbbd'); for (let k = 0; k < 6; k++) { const dd = b[4] + ((b[5] - b[4]) * (k + 0.5)) / 6; box(metal, [b[0], b[1], b[3] - 12, b[3], dd - 5, dd + 5]); } break; }
+      case 'pants_rack': { const metal = mat('metal:#b9bbbd'); for (let k = 0; k < 6; k++) { const dd = b[4] + ((b[5] - b[4]) * (k + 0.5)) / 6; box(metal, [b[0], b[1], b[3] - Math.max(12, b[3] - b[2]), b[3], dd - 5, dd + 5]); } break; }
       case 'mirror': box(mat('mirror'), b); break;
       case 'appliance': box(e.finish ? m : mat('metal:#9a9c9e'), b); break;
       case 'sink': {

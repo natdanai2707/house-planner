@@ -1,0 +1,380 @@
+[
+ {
+  "file": "01-fl2-walkin-01-mirror-door",
+  "status": "placed",
+  "room": "fl2_walkin",
+  "unit_u": [
+   0,
+   1125
+  ],
+  "avail": [
+   0,
+   1125
+  ],
+  "w": 1125,
+  "avail_w": 1125,
+  "diff": 0,
+  "ok": true,
+  "wall": "ผนังเหนือห้องแต่งตัว (หน้า y 4298) ช่องประตู D11 ไปห้องน้ำ 4 (x 8700-9700) รวมวงกบ x 8620-9745"
+ },
+ {
+  "file": "02-fl2-walkin-02-glass-wardrobe",
+  "status": "placed",
+  "room": "fl2_walkin",
+  "unit_u": [
+   0,
+   2100
+  ],
+  "avail": [
+   -95,
+   2195
+  ],
+  "w": 2100,
+  "avail_w": 2290,
+  "diff": 190,
+  "ok": false,
+  "wall": "ผนังตะวันออกห้องแต่งตัว (หน้า x 10800) y 4200 (ผนัง fl2_w19) ถึง 6490; วางกึ่งกลางช่อง"
+ },
+ {
+  "file": "03-fl2-walkin-03-tall-cabinet",
+  "status": "placed",
+  "room": "fl2_walkin",
+  "unit_u": [
+   0,
+   1099
+  ],
+  "avail": [
+   0,
+   1099
+  ],
+  "w": 1099,
+  "avail_w": 1099,
+  "diff": 0,
+  "ok": true,
+  "wall": "ผนังตะวันตกห้องแต่งตัว (หน้า x 8000) จากผนังสั้น fl2_w22 (y 5397) ถึงผนังเหนือ (y 4298)"
+ },
+ {
+  "file": "04-fl2-sitting-tv-wall",
+  "status": "placed",
+  "room": "fl2_bedroom3",
+  "unit_u": [
+   0,
+   2750
+  ],
+  "avail": [
+   -210,
+   2750
+  ],
+  "w": 2750,
+  "avail_w": 2960,
+  "diff": 210,
+  "ok": false,
+  "wall": "ผนังเบา fl2_w11 (หน้า x 7701) y 2500 (กระจก D20) ถึง 5460 (ช่องเข้าห้องแต่งตัว); ยึดปลายขวาที่ปลายผนัง เหลือซ้าย 210 (แผงไม้อ่อนในแบบ)"
+ },
+ {
+  "file": "05-fl2-master-dressing-table",
+  "status": "placed",
+  "room": "fl2_bedroom3",
+  "unit_u": [
+   0,
+   2050
+  ],
+  "avail": [
+   33,
+   2050
+  ],
+  "w": 2050,
+  "avail_w": 2017,
+  "diff": -33,
+  "ok": false,
+  "wall": "ผนัง fl2_w20 (หน้า x 3590) เริ่ม y 5380 ปลายขวาชนตู้เสื้อผ้าแบบ 07 ที่ y 7397 (ผนังใต้ y 7997 ลบลึกตู้ 600)"
+ },
+ {
+  "file": "06-fl2-master-corner-desk",
+  "status": "placed",
+  "room": "fl2_bedroom3",
+  "unit_u": [
+   0,
+   1600
+  ],
+  "avail": [
+   0,
+   1600
+  ],
+  "w": 1600,
+  "avail_w": 1600,
+  "diff": 0,
+  "ok": true,
+  "wall": "มุม nook ตะวันตกเฉียงใต้: ผนังหลัง = ผนังใต้ (หน้า y 8650) x 1002 ถึงผนังตะวันตก (x -598); ผนังขวา = ผนังตะวันตก fl2_w29 (หน้า x -598) จากมุม"
+ },
+ {
+  "file": "07-fl2-master-wardrobe-curved-desk",
+  "status": "placed",
+  "room": "fl2_bedroom3",
+  "unit_u": [
+   0,
+   2000
+  ],
+  "avail": [
+   0,
+   1890
+  ],
+  "w": 2000,
+  "avail_w": 1890,
+  "diff": -110,
+  "ok": false,
+  "wall": "ผนังใต้ห้องนอนใหญ่ (หน้า y 7997) x 3590 ถึงขอบซอก x 1700; เสาโค้ง 400 ยื่นเลยขอบซอก 110. ส่วนซอกโต๊ะ (u 2000-3900) ซ้ำกับแบบ 06 จึงใช้แบบ 06"
+ },
+ {
+  "file": "08-fl2-master-bed-wall",
+  "status": "placed",
+  "room": "fl2_bedroom3",
+  "unit_u": [
+   0,
+   4000
+  ],
+  "avail": [
+   203,
+   4300
+  ],
+  "w": 4000,
+  "avail_w": 4097,
+  "diff": 97,
+  "ok": false,
+  "wall": "ผนังตะวันตก fl2_w10 (หน้า x 100) y 6597 ถึง 2500 (กระจก D13); จัดช่องกระจก 600 ตรงหน้าต่าง W7 (y 5300-5900); แผง 900 ซ้ายเกินมุมห้อง 203"
+ },
+ {
+  "file": "09-fl2-bedroom2-glass-wardrobe",
+  "status": "placed",
+  "room": "fl2_bedroom2",
+  "unit_u": [
+   0,
+   1050
+  ],
+  "avail": [
+   0,
+   1050
+  ],
+  "w": 1050,
+  "avail_w": 1050,
+  "diff": 0,
+  "ok": true,
+  "wall": "ผนังตะวันตกส่วนล่างห้องนอน 2 (หน้า x 100) y 12750 ถึงผนัง fl2_w58 (y 11700, ประตู D19 ห้องน้ำ 3)"
+ },
+ {
+  "file": "10-fl2-bedroom2-curved-cabinet",
+  "status": "placed",
+  "room": "fl2_bedroom2",
+  "unit_u": [
+   0,
+   1200
+  ],
+  "avail": [
+   0,
+   1200
+  ],
+  "w": 1200,
+  "avail_w": 1200,
+  "diff": 0,
+  "ok": true,
+  "wall": "ผนังตะวันตก fl2_w35 (หน้า x 1802) จาก y 9299 ถึงผนังเหนือ (y 8099)"
+ },
+ {
+  "file": "11-fl2-bedroom2-desk",
+  "status": "placed",
+  "room": "fl2_bedroom2",
+  "unit_u": [
+   0,
+   1250
+  ],
+  "avail": [
+   49,
+   1250
+  ],
+  "w": 1250,
+  "avail_w": 1201,
+  "diff": -49,
+  "ok": false,
+  "wall": "ผนังเหนือห้องนอน 2 fl2_w49 (หน้า y 9397) x 3500 ถึงมุมผนังตะวันออก x 4701; โต๊ะต่อขนานผนังตะวันออก (render 17, 19)"
+ },
+ {
+  "file": "12-fl2-bedroom2-bed-wall",
+  "status": "placed",
+  "room": "fl2_bedroom2",
+  "unit_u": [
+   50,
+   3600
+  ],
+  "avail": [
+   0,
+   3603
+  ],
+  "w": 3550,
+  "avail_w": 3603,
+  "diff": 53,
+  "ok": false,
+  "wall": "ผนังตะวันออกห้องนอน 2 (หน้า x 4701) y 9397 ถึง 13000 (กระจก D18)"
+ },
+ {
+  "file": "13-mezzanine-study-wall",
+  "status": "placed",
+  "room": "mz_study",
+  "unit_u": [
+   0,
+   3200
+  ],
+  "avail": [
+   0,
+   2560
+  ],
+  "w": 3200,
+  "avail_w": 2560,
+  "diff": -640,
+  "ok": false,
+  "wall": "ผนังตะวันตกชั้นลอย fl2_w55 (หน้า x 4901) จากเสา c12 (y 12250) ถึงปลายห้อง y 9690; ตู้ขาว 900 ด้านขวาเกินไปถึง y 9050 ทับเสา c10"
+ },
+ {
+  "file": "14-fl1-bedroom-wardrobe-dressing",
+  "status": "placed",
+  "room": "fl1_bedroom1",
+  "unit_u": [
+   0,
+   3500
+  ],
+  "avail": [
+   0,
+   3181
+  ],
+  "w": 3500,
+  "avail_w": 3181,
+  "diff": -319,
+  "ok": false,
+  "wall": "ผนังตะวันออกห้องนอน 1 (หน้า x 3802) จากผนังเหนือ (y 10499) ถึงผนังยื่น fl1_w67 (y 13680); ตู้ยาวกว่าช่องผนัง 319"
+ },
+ {
+  "file": "15-fl1-bedroom-bed-wall",
+  "status": "placed",
+  "room": "fl1_bedroom1",
+  "unit_u": [
+   0,
+   2800
+  ],
+  "avail": [
+   0,
+   2810
+  ],
+  "w": 2800,
+  "avail_w": 2810,
+  "diff": 10,
+  "ok": true,
+  "wall": "ผนังใต้ห้องนอน 1 (หน้า y 13798) จากผนังยื่น fl1_w68 (x 2910) ถึงผนังตะวันตก (x 100)"
+ },
+ {
+  "file": "16-fl1-kitchen-cooking-wall",
+  "status": "placed",
+  "room": "fl1_kitchen",
+  "unit_u": [
+   0,
+   4000
+  ],
+  "avail": [
+   0,
+   4099
+  ],
+  "w": 4000,
+  "avail_w": 4099,
+  "diff": 99,
+  "ok": false,
+  "wall": "ผนังครัวตะวันออก fl1_w10 (หน้า x 10800) จากผนังเหนือ (y 2498) ถึงผนังใต้ fl1_w19 (y 6597)"
+ },
+ {
+  "file": "17-fl1-kitchen-sink-wall",
+  "status": "placed",
+  "room": "fl1_kitchen",
+  "unit_u": [
+   0,
+   2750
+  ],
+  "avail": [
+   0,
+   2899
+  ],
+  "w": 2750,
+  "avail_w": 2899,
+  "diff": 149,
+  "ok": false,
+  "wall": "ผนังครัวตะวันตก fl1_w09 (หน้า x 7999) จากผนังสั้น fl1_w11 (y 5397) ถึงผนังเหนือ (y 2498)"
+ },
+ {
+  "file": "18-fl1-dining-pantry-wall",
+  "status": "placed",
+  "room": "fl1_dining",
+  "unit_u": [
+   0,
+   2500
+  ],
+  "avail": [
+   -40,
+   2500
+  ],
+  "w": 2500,
+  "avail_w": 2540,
+  "diff": 40,
+  "ok": false,
+  "wall": "ผนังใต้ห้องทานข้าว fl1_w14-16 (หน้า y 6298) จากขอบประตู D9 (x 2560) ถึงผนังตะวันตก (x 100); ยึดปลายขวาชนผนังตะวันตก"
+ },
+ {
+  "file": "19-fl1-dining-coffee-counter",
+  "status": "placed",
+  "room": "fl1_living",
+  "unit_u": [
+   0,
+   1900
+  ],
+  "avail": [
+   0,
+   1890
+  ],
+  "w": 1900,
+  "avail_w": 1890,
+  "diff": -10,
+  "ok": true,
+  "wall": "ผนังเบา fl1_w13 (หน้า y 6270) x 5690 (ขอบกระจก D6) ถึง x 3800"
+ },
+ {
+  "file": "20-fl1-living-tv-wall",
+  "status": "placed",
+  "room": "fl1_living",
+  "unit_u": [
+   0,
+   2750
+  ],
+  "avail": [
+   -260,
+   2750
+  ],
+  "w": 2750,
+  "avail_w": 3010,
+  "diff": 260,
+  "ok": false,
+  "wall": "ผนังเบา fl1_w03 (หน้า x 7680) y 2500 (กระจก D7) ถึง 5510 (ช่องเปิดไปโถง); ยึดปลายขวาที่ปลายผนัง y 5510, ซ้ายเหลือ 260 (แผงไม้แคบในแบบไม่มีตัวเลข)"
+ },
+ {
+  "file": "21-fl1-foyer-altar",
+  "status": "placed",
+  "room": "fl1_hall",
+  "unit_u": [
+   0,
+   1900
+  ],
+  "avail": [
+   150,
+   1750
+  ],
+  "w": 1900,
+  "avail_w": 1600,
+  "diff": -300,
+  "ok": false,
+  "wall": "ผนังอิฐ fl1_w18 ด้านโถง (หน้า y 6698) x 4010 ถึง 5610 ยาว 1600; หิ้งพระรวมแผงหิน 1900 วางกึ่งกลาง แผงหินยื่นเลยปลายผนังข้างละ 150"
+ }
+]
