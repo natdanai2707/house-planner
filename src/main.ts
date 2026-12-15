@@ -10,6 +10,7 @@ import { buildHouse } from './build/house';
 import { CATALOG, CATEGORIES, byType } from './furniture/catalog';
 import { Furniture, defaultItems, floorGroup, type FItem } from './app/furniture';
 import { Walk } from './app/walk';
+import { Lighting, fmtHour, type LightMode } from './app/lighting';
 import type { XY, Room } from './types';
 
 type View = 'iso' | 'plan' | 'walk';
@@ -35,7 +36,8 @@ scene.background = new THREE.Color('#e8edf0');
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.35;
-scene.add(new THREE.HemisphereLight('#fdfbf6', '#b8a98f', 1.6));
+const hemi = new THREE.HemisphereLight('#fdfbf6', '#b8a98f', 1.6);
+scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff4e2', 2.4);
 sun.position.set(-8, 22, 20); sun.target.position.set(5, 0, 8);
 sun.castShadow = true;
@@ -54,6 +56,10 @@ hb.planSymbols.visible = false; scene.add(hb.planSymbols);
 // section poché (dark fill where walls are cut)
 const pocheMat = new THREE.MeshBasicMaterial({ color: '#3b3833', side: THREE.DoubleSide });
 const poche = new THREE.Mesh(new THREE.BufferGeometry(), pocheMat); poche.renderOrder = 2; scene.add(poche);
+
+// lighting: sun by time of day + luminaires from E-11 / E-15
+const lights = new Lighting(scene, sun, hemi, renderer, isTouch ? 6 : 14);
+const LS = { markers: false };
 
 // furniture
 const furn = new Furniture(hb);
@@ -129,6 +135,9 @@ function applyVisibility() {
   planLabels.visible = S.view === 'plan';
   for (const c of planLabels.children) c.visible = S.view === 'plan' && (c.userData.floor === '*' || (S.floor === 'FL1' ? c.userData.floor === 'FL1' : c.userData.floor !== 'FL1'));
   updatePoche(); updateFurnOutline();
+  lights.setFloorFilter((f) => S.view === 'walk' || S.floor === 'ALL' || (f.floor === 'MEZZ' ? 'FL2' : f.floor) === S.floor);
+  lights.refreshVisibility(S.view === 'walk' ? 1e5 : S.cut, S.view === 'walk', LS.markers, S.view);
+  lightsDirty = true;
   const out = $('#cutVal') as HTMLOutputElement;
   out.textContent = S.cut >= 9500 ? 'ทั้งหลัง' : `+${(S.cut / 1000).toFixed(2)} ม.`;
 }
@@ -582,6 +591,40 @@ setFloor('ALL');
 setView('iso');
 renderRoomPanel();
 
+// ---------------- light & time of day ----------------
+let lightsDirty = true, lightsT = 0;
+const lbBody = $('.lb-body'), lbToggle = $('#lbToggle');
+function setHour(h: number) {
+  lights.setTime(h);
+  ($('#tod') as HTMLInputElement).value = String(h);
+  $('#todVal').textContent = fmtHour(h);
+  $('#lightBox').classList.toggle('night', lights.night > 0.5);
+  const s = (window as any).__sun = { h, on: lights.on, night: lights.night };
+  const el = Math.round(lights.sunEl);
+  $('#sunInfo').textContent = el > 0 ? `ดวงอาทิตย์สูง ${el}° · ${lights.on ? 'ไฟเปิด' : 'ไฟปิด'}` : `ดวงอาทิตย์ตกแล้ว · ${lights.on ? 'ไฟเปิด' : 'ไฟปิด'}`;
+  void s; lightsDirty = true;
+}
+lbToggle.addEventListener('click', () => { lbBody.hidden = !lbBody.hidden; lbToggle.setAttribute('aria-expanded', String(!lbBody.hidden)); });
+$('#tod').addEventListener('input', (e) => setHour(Number((e.target as HTMLInputElement).value)));
+document.querySelectorAll<HTMLElement>('#lightBox .ticks i').forEach((t) => t.addEventListener('click', () => setHour(Number(t.dataset.h))));
+document.querySelectorAll<HTMLButtonElement>('#lightMode button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('#lightMode button').forEach((x) => x.classList.toggle('on', x === b));
+  lights.setMode(b.dataset.m as LightMode); setHour(lights.hour);
+}));
+$('#tLightMk').addEventListener('change', (e) => { LS.markers = (e.target as HTMLInputElement).checked; applyVisibility(); });
+addEventListener('keydown', (e) => {
+  if ((e.target as HTMLElement).closest('input, select, textarea')) return;
+  if (e.key === 'l' || e.key === 'L') lbToggle.click();
+});
+{
+  const fo = (id: string) => { const r = roomById(id); return r ? (r.floor === 'FL1' ? 1 : 2) : 3; };
+  const rows = [...lights.summary()].sort((a, b) => fo(a[0]) - fo(b[0]) || a[0].localeCompare(b[0]));
+  const nm = (id: string) => { const r = roomById(id); return r ? `${r.floor === 'FL1' ? 'ชั้น 1' : 'ชั้น 2'} · ${r.name}` : id; };
+  $('#lightSum').innerHTML = '<tr><td><b>ห้อง</b></td><td class="n"><b>ดวง</b></td><td class="n"><b>ลูเมน</b></td></tr>' +
+    rows.map(([k, v]) => `<tr title="${[...v.types].join(', ')}"><td>${nm(k)}</td><td class="n">${v.n}</td><td class="n">${v.lm.toLocaleString()}</td></tr>`).join('');
+}
+setHour(Number(new URLSearchParams(location.search).get("t") ?? 10));
+
 const timer = new THREE.Timer();
 function frame(t?: number) {
   timer.update(t);
@@ -598,6 +641,11 @@ function frame(t?: number) {
   if (S.view === 'walk') walk.update(dt);
   else (S.view === 'iso' ? isoCtl : planCtl).update();
   const cam = activeCam();
+  lightsT += dt;
+  if (lights.on && (lightsDirty || lightsT > 0.25)) {
+    lightsT = 0; lightsDirty = false;
+    lights.update(S.view === 'walk' ? walk.cam.position : (S.view === 'iso' ? isoCtl : planCtl).target);
+  }
   renderer.render(scene, cam);
   labelR.render(scene, cam);
   requestAnimationFrame(frame);
@@ -647,4 +695,4 @@ function renderGray(o: { pos: number[]; look: number[]; eye: number; fovH: numbe
   for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const i = ((o.h - 1 - y) * o.w + x) * 4; g[y * o.w + x] = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255; }
   return g;
 }
-(window as any).__app = { renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };
+(window as any).__app = { lights, setHour, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };

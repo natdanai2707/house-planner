@@ -1,0 +1,551 @@
+[
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+951,
+3171
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+2928,
+3171
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+4857,
+3176
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+6881,
+3176
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+951,
+5500
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+2928,
+5500
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+4828,
+5524
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+6881,
+5524
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+1075,
+7181
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+2666,
+7524
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+4890,
+7596
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+1080,
+8501
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+547,
+9891
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+1623,
+9953
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+675,
+10768
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+2728,
+10768
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "downlight",
+"at": [
+2728,
+12820
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "twin_spot",
+"at": [
+9400,
+3300
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "twin_spot",
+"at": [
+9400,
+5205
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "outdoor_downlight",
+"at": [
+8528,
+1395
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "outdoor_downlight",
+"at": [
+10014,
+1395
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "outdoor_downlight",
+"at": [
+1951,
+2024
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "outdoor_downlight",
+"at": [
+5500,
+2024
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "outdoor_downlight",
+"at": [
+4871,
+9067
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "ceiling_light",
+"at": [
+5385,
+10344
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "ceiling_light",
+"at": [
+8986,
+10344
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "ceiling_light",
+"at": [
+5385,
+13549
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "ceiling_light",
+"at": [
+8986,
+13549
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "chandelier",
+"at": [
+1956,
+4100
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "wall_light",
+"at": [
+-244,
+2595
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "wall_light",
+"at": [
+12258,
+15382
+]
+},
+{
+"sheet": "E-11",
+"floor": "FL1",
+"type": "wall_light",
+"at": [
+3771,
+16635
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+10161,
+1610
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+2684,
+3206
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+4493,
+3206
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+6789,
+3206
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+8380,
+3382
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+10285,
+3401
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+9389,
+4701
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+988,
+5406
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+2684,
+5377
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+4493,
+5406
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+6789,
+5406
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+9361,
+5906
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+1636,
+6716
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+1088,
+7597
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+-241,
+7630
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+4389,
+7730
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+5875,
+7754
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+883,
+9102
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+2579,
+9349
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+355,
+11154
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+1188,
+12302
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "downlight",
+"at": [
+3893,
+12273
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "outdoor_downlight",
+"at": [
+10189,
+13912
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "chandelier",
+"at": [
+8094,
+8925
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "chandelier",
+"at": [
+8932,
+8925
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "wall_light",
+"at": [
+2784,
+2172
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "wall_light",
+"at": [
+3684,
+2172
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "wall_light",
+"at": [
+10351,
+12831
+]
+},
+{
+"sheet": "E-15",
+"floor": "FL2",
+"type": "wall_light",
+"at": [
+336,
+13293
+]
+}
+]

@@ -708,6 +708,8 @@ def main():
     json.dump(unit_fit, open(J("tools", "extracted", "builtin-fit.json"), "w"), ensure_ascii=False, indent=1)
     snap_openings()
     snap_rooms()
+    import lights
+    LIGHTS = lights.build(ROOMS)
     data = {
         "meta": {
             "project": "บ้าน 2 ชั้น แบบ B8 The Olive Nature Park",
@@ -722,7 +724,7 @@ def main():
         "openings": OPENINGS, "stair": STAIR, "voids": VOIDS, "balconies": BALCONIES, "railings": RAILINGS,
         "planters": PLANTERS, "canopies": CANOPIES, "roof": ROOF, "facade": FACADE, "site": SITE, "dressings": DRESSINGS, "beams": BEAMS,
         "builtins": BUILTINS, "builtin_units": units, "fixtures": FIXTURES, "mounting_heights": MOUNTING, "furniture": FURNITURE,
-        "materials": MATERIALS, "render_cameras": CAMERAS,
+        "materials": MATERIALS, "render_cameras": CAMERAS, "lights": LIGHTS,
     }
     json.dump(data, open(J("data", "house-data.json"), "w"), ensure_ascii=False, indent=1)
     json.dump(SNAP_LOG, open(J("tools", "extracted", "room-snap-log.json"), "w"), ensure_ascii=False, indent=0)

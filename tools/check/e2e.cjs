@@ -112,6 +112,16 @@ const items = (page) => page.evaluate(() => window.__app.furn.items.length);
   await page.keyboard.down('w'); await page.waitForTimeout(2500); await page.keyboard.up('w'); await tick(page, 300);
   const p1 = await page.evaluate(() => window.__cam().position.toArray());
   ok('เดินด้วยปุ่ม W', Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) > 0.3, `${(Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) * 1000).toFixed(0)} มม.`);
+  // 5) time of day + interior lights
+  await page.keyboard.press('Escape'); await page.click('#views button[data-view="iso"]'); await tick(page, 800);
+  await page.click('#lbToggle');
+  const day = await canvasSig(page);
+  await page.click('#lightBox .ticks i:nth-child(4)'); await tick(page, 800);
+  const night = await page.evaluate(() => ({ on: window.__app.lights.on, n: window.__app.lights.fixtures.length, t: document.querySelector('#todVal').textContent }));
+  ok('สไลเดอร์เวลา: กลางคืนเปิดไฟอัตโนมัติ', night.on && night.n >= 50 && night.t.includes('กลางคืน') && diff(day, await canvasSig(page)) > 2, JSON.stringify(night));
+  await page.click('#lightMode button[data-m="off"]'); await tick(page, 300);
+  ok('ปิดไฟภายในได้', await page.evaluate(() => !window.__app.lights.on));
+  await page.click('#lightBox .ticks i:nth-child(2)'); await tick(page, 300);
   ok('ไม่มี error ใน console (desktop)', errors.length === 0, errors.join(' | '));
   await browser.close();
 

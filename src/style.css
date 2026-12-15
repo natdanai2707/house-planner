@@ -193,4 +193,26 @@ dialog::backdrop { background: rgba(35, 34, 30, .35); backdrop-filter: blur(2px)
   #bottom { gap: 8px; padding: 0 8px; }
   .ticks i { font-size: 9.5px; padding: 0 2px; }
 }
-@media (max-width: 600px) { .ticks i:nth-child(2) { display: none; } }
+@media (max-width: 600px) { .cut .ticks i:nth-child(2) { display: none; } }
+
+/* light & time of day */
+.lightbox { position: absolute; right: 14px; bottom: calc(var(--bot) + 14px); z-index: 5; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: calc(100% - 28px); }
+.lb-pill { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(10px); box-shadow: 0 4px 16px rgba(0,0,0,.12); cursor: pointer; font: inherit; font-size: 13px; color: inherit; }
+.lb-pill .i { width: 18px; height: 18px; stroke: #e0a020; }
+.lb-pill output { font-variant-numeric: tabular-nums; font-weight: 600; }
+.lightbox.night .lb-pill .i { stroke: #6b78c8; }
+.lb-body { order: -1; max-height: calc(100vh - var(--bot) - 140px); overflow: auto; width: 320px; max-width: 100%; background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 30px rgba(0,0,0,.16); font-size: 13px; display: flex; flex-direction: column; gap: 10px; }
+.lb-body[hidden] { display: none; }
+.lb-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lb-row .mute { color: var(--mute); font-size: 11.5px; }
+.lb-body .track { position: relative; padding-bottom: 16px; }
+.lb-body input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; margin: 7px 0; height: 8px; cursor: pointer; background: linear-gradient(90deg, #f0b48e 0%, #fbe8c8 8%, #dfe9f0 25%, #dfe9f0 62%, #f0b48e 70%, #363a63 80%, #0a0f1e 100%); border-radius: 999px; border: 1px solid var(--line); }
+.lb-body input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 50%; background: #fff; border: 2px solid #e0a020; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+.lb-body input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 2px solid #e0a020; }
+.lb-body .ticks i { white-space: nowrap; }
+.seg.sm button { height: 28px; padding: 0 10px; font-size: 12px; }
+.lb-sum summary { cursor: pointer; color: var(--mute); }
+.lb-sum table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+.lb-sum td { padding: 3px 4px; border-bottom: 1px solid var(--line); }
+.lb-sum td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 700px) { .lightbox { right: 8px; bottom: calc(var(--bot) + 8px); } .lb-pill { height: 34px; padding: 0 10px 0 8px; font-size: 12px; } }

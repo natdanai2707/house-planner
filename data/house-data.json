@@ -19840,5 +19840,1105 @@
    "eye_note": "ฟิตจากภาพเรนเดอร์ (correlation ขอบภาพ) ด้วย tools/check/fitcams.cjs",
    "fit_score": 0.433
   }
+ ],
+ "lights": [
+  {
+   "id": "lt_00",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "type": "downlight",
+   "at": [
+    951,
+    3171
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_01",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "type": "downlight",
+   "at": [
+    2928,
+    3171
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_02",
+   "floor": "FL1",
+   "room": "fl1_living",
+   "type": "downlight",
+   "at": [
+    4857,
+    3176
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_03",
+   "floor": "FL1",
+   "room": "fl1_living",
+   "type": "downlight",
+   "at": [
+    6881,
+    3176
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_04",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "type": "downlight",
+   "at": [
+    951,
+    5500
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_05",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "type": "downlight",
+   "at": [
+    2928,
+    5500
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_06",
+   "floor": "FL1",
+   "room": "fl1_living",
+   "type": "downlight",
+   "at": [
+    4828,
+    5524
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_07",
+   "floor": "FL1",
+   "room": "fl1_living",
+   "type": "downlight",
+   "at": [
+    6881,
+    5524
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_08",
+   "floor": "FL1",
+   "room": "fl1_bath2",
+   "type": "downlight",
+   "at": [
+    1075,
+    7181
+   ],
+   "z": 2970,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_09",
+   "floor": "FL1",
+   "room": "fl1_corridor",
+   "type": "downlight",
+   "at": [
+    2666,
+    7524
+   ],
+   "z": 3000,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_10",
+   "floor": "FL1",
+   "room": "fl1_hall",
+   "type": "downlight",
+   "at": [
+    4890,
+    7596
+   ],
+   "z": 2630,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_11",
+   "floor": "FL1",
+   "room": "fl1_basin",
+   "type": "downlight",
+   "at": [
+    1080,
+    8501
+   ],
+   "z": 3000,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_12",
+   "floor": "FL1",
+   "room": "fl1_bath1",
+   "type": "downlight",
+   "at": [
+    547,
+    9891
+   ],
+   "z": 2970,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_13",
+   "floor": "FL1",
+   "room": "fl1_bath1",
+   "type": "downlight",
+   "at": [
+    1623,
+    9953
+   ],
+   "z": 2970,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_14",
+   "floor": "FL1",
+   "room": "fl1_bedroom1",
+   "type": "downlight",
+   "at": [
+    675,
+    10768
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_15",
+   "floor": "FL1",
+   "room": "fl1_bedroom1",
+   "type": "downlight",
+   "at": [
+    2728,
+    10768
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_16",
+   "floor": "FL1",
+   "room": "fl1_bedroom1",
+   "type": "downlight",
+   "at": [
+    2728,
+    12820
+   ],
+   "z": 3300,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_17",
+   "floor": "FL1",
+   "room": "fl1_kitchen",
+   "type": "twin_spot",
+   "at": [
+    9400,
+    3300
+   ],
+   "z": 3280,
+   "drop": 0,
+   "model": "Lamptitude Y-BOY-2-WW",
+   "lm": 900,
+   "k": 3000,
+   "beam": 40,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_18",
+   "floor": "FL1",
+   "room": "fl1_kitchen",
+   "type": "twin_spot",
+   "at": [
+    9400,
+    5205
+   ],
+   "z": 3280,
+   "drop": 0,
+   "model": "Lamptitude Y-BOY-2-WW",
+   "lm": 900,
+   "k": 3000,
+   "beam": 40,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_19",
+   "floor": "FL1",
+   "room": "fl1_wash",
+   "type": "outdoor_downlight",
+   "at": [
+    8528,
+    1395
+   ],
+   "z": 3200,
+   "drop": 0,
+   "model": "Lamptitude XAL4-GU10-IP65-WW",
+   "lm": 400,
+   "k": 3000,
+   "beam": 50,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_20",
+   "floor": "FL1",
+   "room": "fl1_wash",
+   "type": "outdoor_downlight",
+   "at": [
+    10014,
+    1395
+   ],
+   "z": 3200,
+   "drop": 0,
+   "model": "Lamptitude XAL4-GU10-IP65-WW",
+   "lm": 400,
+   "k": 3000,
+   "beam": 50,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_21",
+   "floor": "FL1",
+   "room": null,
+   "type": "outdoor_downlight",
+   "at": [
+    1951,
+    2024
+   ],
+   "z": 3000,
+   "drop": 0,
+   "model": "Lamptitude XAL4-GU10-IP65-WW",
+   "lm": 400,
+   "k": 3000,
+   "beam": 50,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_22",
+   "floor": "FL1",
+   "room": null,
+   "type": "outdoor_downlight",
+   "at": [
+    5500,
+    2024
+   ],
+   "z": 3000,
+   "drop": 0,
+   "model": "Lamptitude XAL4-GU10-IP65-WW",
+   "lm": 400,
+   "k": 3000,
+   "beam": 50,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_23",
+   "floor": "FL1",
+   "room": "fl1_porch",
+   "type": "outdoor_downlight",
+   "at": [
+    4871,
+    9067
+   ],
+   "z": 3260,
+   "drop": 0,
+   "model": "Lamptitude XAL4-GU10-IP65-WW",
+   "lm": 400,
+   "k": 3000,
+   "beam": 50,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_24",
+   "floor": "FL1",
+   "room": "fl1_carport",
+   "type": "ceiling_light",
+   "at": [
+    5385,
+    10344
+   ],
+   "z": 3080,
+   "drop": 0,
+   "model": "Lamptitude GR-CEIL",
+   "lm": 900,
+   "k": 3000,
+   "beam": 120,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_25",
+   "floor": "FL1",
+   "room": "fl1_carport",
+   "type": "ceiling_light",
+   "at": [
+    8986,
+    10344
+   ],
+   "z": 3080,
+   "drop": 0,
+   "model": "Lamptitude GR-CEIL",
+   "lm": 900,
+   "k": 3000,
+   "beam": 120,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_26",
+   "floor": "FL1",
+   "room": "fl1_carport",
+   "type": "ceiling_light",
+   "at": [
+    5385,
+    13549
+   ],
+   "z": 3080,
+   "drop": 0,
+   "model": "Lamptitude GR-CEIL",
+   "lm": 900,
+   "k": 3000,
+   "beam": 120,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_27",
+   "floor": "FL1",
+   "room": "fl1_carport",
+   "type": "ceiling_light",
+   "at": [
+    8986,
+    13549
+   ],
+   "z": 3080,
+   "drop": 0,
+   "model": "Lamptitude GR-CEIL",
+   "lm": 900,
+   "k": 3000,
+   "beam": 120,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_28",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "type": "chandelier",
+   "at": [
+    1956,
+    4100
+   ],
+   "z": 3300,
+   "drop": 900,
+   "model": "โคมระย้า (ระบุภายหลัง)",
+   "lm": 1500,
+   "k": 2700,
+   "beam": 160,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_29",
+   "floor": "FL1",
+   "room": null,
+   "type": "wall_light",
+   "at": [
+    -244,
+    2595
+   ],
+   "z": 2150,
+   "drop": 0,
+   "model": "Lamptitude LWALL-G-BK H=2.00",
+   "lm": 300,
+   "k": 3000,
+   "beam": 90,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_30",
+   "floor": "FL1",
+   "room": null,
+   "type": "wall_light",
+   "at": [
+    12258,
+    15382
+   ],
+   "z": 2150,
+   "drop": 0,
+   "model": "Lamptitude LWALL-G-BK H=2.00",
+   "lm": 300,
+   "k": 3000,
+   "beam": 90,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_31",
+   "floor": "FL1",
+   "room": null,
+   "type": "wall_light",
+   "at": [
+    3771,
+    16635
+   ],
+   "z": 2150,
+   "drop": 0,
+   "model": "Lamptitude LWALL-G-BK H=2.00",
+   "lm": 300,
+   "k": 3000,
+   "beam": 90,
+   "src": "E-11",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_32",
+   "floor": "FL2",
+   "room": "fl2_bath4",
+   "type": "downlight",
+   "at": [
+    10161,
+    1610
+   ],
+   "z": 6670,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_33",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    2684,
+    3206
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_34",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    4493,
+    3206
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_35",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    6789,
+    3206
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_36",
+   "floor": "FL2",
+   "room": "fl2_bath4",
+   "type": "downlight",
+   "at": [
+    8380,
+    3382
+   ],
+   "z": 6670,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_37",
+   "floor": "FL2",
+   "room": "fl2_bath4",
+   "type": "downlight",
+   "at": [
+    10285,
+    3401
+   ],
+   "z": 6670,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_38",
+   "floor": "FL2",
+   "room": "fl2_walkin",
+   "type": "downlight",
+   "at": [
+    9389,
+    4701
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_39",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    988,
+    5406
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_40",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    2684,
+    5377
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_41",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    4493,
+    5406
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_42",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    6789,
+    5406
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_43",
+   "floor": "FL2",
+   "room": "fl2_walkin",
+   "type": "downlight",
+   "at": [
+    9361,
+    5906
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_44",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    1636,
+    6716
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_45",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    1088,
+    7597
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_46",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "type": "downlight",
+   "at": [
+    -241,
+    7630
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_47",
+   "floor": "FL2",
+   "room": "fl2_hall",
+   "type": "downlight",
+   "at": [
+    4389,
+    7730
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_48",
+   "floor": "FL2",
+   "room": "fl2_hall",
+   "type": "downlight",
+   "at": [
+    5875,
+    7754
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_49",
+   "floor": "FL2",
+   "room": "fl2_bath3",
+   "type": "downlight",
+   "at": [
+    883,
+    9102
+   ],
+   "z": 6670,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_50",
+   "floor": "FL2",
+   "room": "fl2_bedroom2",
+   "type": "downlight",
+   "at": [
+    2579,
+    9349
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_51",
+   "floor": "FL2",
+   "room": "fl2_bath3",
+   "type": "downlight",
+   "at": [
+    355,
+    11154
+   ],
+   "z": 6670,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_52",
+   "floor": "FL2",
+   "room": "fl2_bedroom2",
+   "type": "downlight",
+   "at": [
+    1188,
+    12302
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_53",
+   "floor": "FL2",
+   "room": "fl2_bedroom2",
+   "type": "downlight",
+   "at": [
+    3893,
+    12273
+   ],
+   "z": 6800,
+   "drop": 0,
+   "model": "Lamptitude XAL2",
+   "lm": 600,
+   "k": 3000,
+   "beam": 60,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_54",
+   "floor": "FL2",
+   "room": null,
+   "type": "outdoor_downlight",
+   "at": [
+    10189,
+    13912
+   ],
+   "z": 7000,
+   "drop": 0,
+   "model": "Lamptitude XAL4-GU10-IP65-WW",
+   "lm": 400,
+   "k": 3000,
+   "beam": 50,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_55",
+   "floor": "FL2",
+   "room": null,
+   "type": "chandelier",
+   "at": [
+    8094,
+    8925
+   ],
+   "z": 7100,
+   "drop": 900,
+   "model": "โคมระย้า (ระบุภายหลัง)",
+   "lm": 1500,
+   "k": 2700,
+   "beam": 160,
+   "src": "E-15",
+   "conf": "estimate"
+  },
+  {
+   "id": "lt_56",
+   "floor": "FL2",
+   "room": null,
+   "type": "chandelier",
+   "at": [
+    8932,
+    8925
+   ],
+   "z": 7100,
+   "drop": 900,
+   "model": "โคมระย้า (ระบุภายหลัง)",
+   "lm": 1500,
+   "k": 2700,
+   "beam": 160,
+   "src": "E-15",
+   "conf": "estimate"
+  },
+  {
+   "id": "lt_57",
+   "floor": "FL2",
+   "room": "fl2_balcony_n",
+   "type": "wall_light",
+   "at": [
+    2784,
+    2172
+   ],
+   "z": 5900,
+   "drop": 0,
+   "model": "Lamptitude LWALL-G-BK H=2.00",
+   "lm": 300,
+   "k": 3000,
+   "beam": 90,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_58",
+   "floor": "FL2",
+   "room": "fl2_balcony_n",
+   "type": "wall_light",
+   "at": [
+    3684,
+    2172
+   ],
+   "z": 5900,
+   "drop": 0,
+   "model": "Lamptitude LWALL-G-BK H=2.00",
+   "lm": 300,
+   "k": 3000,
+   "beam": 90,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_59",
+   "floor": "FL2",
+   "room": null,
+   "type": "wall_light",
+   "at": [
+    10351,
+    12831
+   ],
+   "z": 5900,
+   "drop": 0,
+   "model": "Lamptitude LWALL-G-BK H=2.00",
+   "lm": 300,
+   "k": 3000,
+   "beam": 90,
+   "src": "E-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "lt_60",
+   "floor": "FL2",
+   "room": "fl2_balcony_sw",
+   "type": "wall_light",
+   "at": [
+    336,
+    13293
+   ],
+   "z": 5900,
+   "drop": 0,
+   "model": "Lamptitude LWALL-G-BK H=2.00",
+   "lm": 300,
+   "k": 3000,
+   "beam": 90,
+   "src": "E-15",
+   "conf": "scaled"
+  }
  ]
 }
