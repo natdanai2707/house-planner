@@ -11,6 +11,7 @@ import { CATALOG, CATEGORIES, byType } from './furniture/catalog';
 import { Furniture, defaultItems, floorGroup, type FItem } from './app/furniture';
 import { Walk } from './app/walk';
 import { Lighting, fmtHour, type LightMode } from './app/lighting';
+import { Post, type Quality } from './app/post';
 import type { XY, Room } from './types';
 
 type View = 'iso' | 'plan' | 'walk';
@@ -26,7 +27,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDraw
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.localClippingEnabled = true;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 const labelR = new CSS2DRenderer({ element: $('#labels') });
@@ -58,7 +59,8 @@ const pocheMat = new THREE.MeshBasicMaterial({ color: '#3b3833', side: THREE.Dou
 const poche = new THREE.Mesh(new THREE.BufferGeometry(), pocheMat); poche.renderOrder = 2; scene.add(poche);
 
 // lighting: sun by time of day + luminaires from E-11 / E-15
-const lights = new Lighting(scene, sun, hemi, renderer, isTouch ? 6 : 14);
+const QUALITY: Quality = (localStorage.getItem('b8.quality') as Quality) || (isTouch ? 'low' : 'high');
+const lights = new Lighting(scene, sun, hemi, renderer, QUALITY === 'high' ? 14 : 6, QUALITY === 'high' ? 6 : 2);
 const LS = { markers: false };
 
 // furniture
@@ -87,10 +89,11 @@ const walkColliders = hb.colliders.filter((c) => !(c.kind === 'glass' && H.openi
 const walk = new Walk(canvas, walkColliders, () => hb.walkables.filter((w) => w.visible));
 walk.extraObstacles = () => furn.items.filter((i) => !furn.isRug(i) && furnVisible(i)).map((i) => ({ poly: furn.footprint(i), z0: furn.level(i), z1: furn.level(i) + i.h }));
 
+const post = new Post(renderer, scene, isoCam, QUALITY);
 const HALF = 11; // iso/plan half height in metres at zoom 1
 function resize() {
   const w = stage.clientWidth, h = stage.clientHeight;
-  renderer.setSize(w, h, false); labelR.setSize(w, h);
+  renderer.setSize(w, h, false); labelR.setSize(w, h); post?.setSize(w, h);
   const a = w / Math.max(1, h);
   for (const c of [isoCam, planCam]) { c.left = -HALF * a; c.right = HALF * a; c.top = HALF; c.bottom = -HALF; c.updateProjectionMatrix(); }
   walk.cam.aspect = a; walk.cam.updateProjectionMatrix();
@@ -567,7 +570,7 @@ $('#fileIn').addEventListener('change', async (e) => {
   } catch { hint('ไฟล์ไม่ถูกต้อง'); }
   (e.target as HTMLInputElement).value = '';
 });
-$('#btnPng').addEventListener('click', () => { renderer.render(scene, activeCam()); download(`b8-${S.view}.png`, canvas.toDataURL('image/png')); });
+$('#btnPng').addEventListener('click', () => { post.render(activeCam()); download(`b8-${S.view}.png`, canvas.toDataURL('image/png')); });
 $('#btnReset').addEventListener('click', () => { furn.load(defaultItems()); applyVisibility(); renderRoomPanel(); hint('คืนค่าตามแบบ A-15/A-16'); });
 furn.onChange = () => { updateFurnOutline(); try { localStorage.setItem(LS_CUR, JSON.stringify(furn.items)); } catch { /* quota */ } };
 
@@ -611,6 +614,10 @@ document.querySelectorAll<HTMLButtonElement>('#lightMode button').forEach((b) =>
   document.querySelectorAll('#lightMode button').forEach((x) => x.classList.toggle('on', x === b));
   lights.setMode(b.dataset.m as LightMode); setHour(lights.hour);
 }));
+document.querySelectorAll<HTMLButtonElement>('#quality button').forEach((b) => {
+  b.classList.toggle('on', b.dataset.q === QUALITY);
+  b.addEventListener('click', () => { localStorage.setItem('b8.quality', b.dataset.q!); location.reload(); });
+});
 $('#tLightMk').addEventListener('change', (e) => { LS.markers = (e.target as HTMLInputElement).checked; applyVisibility(); });
 addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input, select, textarea')) return;
@@ -642,11 +649,11 @@ function frame(t?: number) {
   else (S.view === 'iso' ? isoCtl : planCtl).update();
   const cam = activeCam();
   lightsT += dt;
-  if (lights.on && (lightsDirty || lightsT > 0.25)) {
+  if (lightsDirty || lightsT > 0.25) {
     lightsT = 0; lightsDirty = false;
     lights.update(S.view === 'walk' ? walk.cam.position : (S.view === 'iso' ? isoCtl : planCtl).target);
   }
-  renderer.render(scene, cam);
+  post.render(cam, dt);
   labelR.render(scene, cam);
   requestAnimationFrame(frame);
 }
@@ -661,8 +668,9 @@ function renderOrtho(o: { pos: number[]; target: number[]; up?: number[]; halfW:
   const cam = new THREE.OrthographicCamera(-o.halfW, o.halfW, o.halfH, -o.halfH, 0.1, 300);
   cam.position.fromArray(o.pos); if (o.up) cam.up.fromArray(o.up); cam.lookAt(new THREE.Vector3().fromArray(o.target));
   cam.updateProjectionMatrix();
-  renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false);
-  renderer.render(scene, cam);
+  renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false); post.setSize(o.w, o.h);
+  lights.update(cam.position);
+  post.render(cam);
   const url = canvas.toDataURL('image/png');
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize();
   return url;
@@ -673,8 +681,9 @@ function renderEye(o: { pos: number[]; look: number[]; eye: number; fovH: number
   const fovV = (2 * Math.atan(Math.tan((o.fovH * Math.PI) / 360) / a) * 180) / Math.PI;
   const cam = new THREE.PerspectiveCamera(fovV, a, 0.05, 200);
   cam.position.set(o.pos[0] * M, o.eye * M, o.pos[1] * M); cam.lookAt(o.look[0] * M, o.eye * M, o.look[1] * M);
-  renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false);
-  renderer.render(scene, cam);
+  renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false); post.setSize(o.w, o.h);
+  lights.update(cam.position);
+  post.render(cam);
   const url = canvas.toDataURL('image/jpeg', 0.88);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize();
   return url;
@@ -688,11 +697,13 @@ function renderGray(o: { pos: number[]; look: number[]; eye: number; fovH: numbe
   cam.position.set(o.pos[0] * M, o.eye * M, o.pos[1] * M); cam.lookAt(o.look[0] * M, o.eye * M, o.look[1] * M);
   fitRT.setSize(o.w, o.h);
   const sh = renderer.shadowMap.enabled; renderer.shadowMap.enabled = false;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.setRenderTarget(fitRT); renderer.render(scene, cam); renderer.setRenderTarget(null);
+  renderer.toneMapping = THREE.NoToneMapping;
   renderer.shadowMap.enabled = sh;
   const px = new Uint8Array(o.w * o.h * 4); renderer.readRenderTargetPixels(fitRT, 0, 0, o.w, o.h, px);
   const g = new Array(o.w * o.h);
   for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const i = ((o.h - 1 - y) * o.w + x) * 4; g[y * o.w + x] = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255; }
   return g;
 }
-(window as any).__app = { lights, setHour, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };
+(window as any).__app = { lights, post, setHour, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };

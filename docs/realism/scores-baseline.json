@@ -1,0 +1,302 @@
+{
+ "01-fl1-dining-living-01": {
+  "ssim": 0.519,
+  "dE_pix": 16.0,
+  "dE_zone": {
+   "ceiling": 8.8,
+   "floor": 10.7,
+   "left": 2.6,
+   "centre": 13.1,
+   "right": 6.7
+  },
+  "dE_zone_mean": 8.4,
+  "L_render": 66.3,
+  "L_model": 74.3,
+  "hist": 0.558
+ },
+ "02-fl1-dining-living-02": {
+  "ssim": 0.476,
+  "dE_pix": 18.7,
+  "dE_zone": {
+   "ceiling": 10.9,
+   "floor": 13.2,
+   "left": 12.5,
+   "centre": 9.9,
+   "right": 4.7
+  },
+  "dE_zone_mean": 10.2,
+  "L_render": 64.6,
+  "L_model": 73.0,
+  "hist": 0.487
+ },
+ "03-fl1-bathroom-01": {
+  "ssim": 0.545,
+  "dE_pix": 24.6,
+  "dE_zone": {
+   "ceiling": 5.8,
+   "floor": 13.8,
+   "left": 17.9,
+   "centre": 13.3,
+   "right": 12.8
+  },
+  "dE_zone_mean": 12.7,
+  "L_render": 62.9,
+  "L_model": 53.5,
+  "hist": 0.444
+ },
+ "04-fl1-kitchen-01-cooking": {
+  "ssim": 0.396,
+  "dE_pix": 35.2,
+  "dE_zone": {
+   "ceiling": 12.7,
+   "floor": 23.9,
+   "left": 18.1,
+   "centre": 19.5,
+   "right": 35.1
+  },
+  "dE_zone_mean": 21.9,
+  "L_render": 60.4,
+  "L_model": 40.0,
+  "hist": 0.651
+ },
+ "05-fl1-kitchen-02-laundry-sink": {
+  "ssim": 0.575,
+  "dE_pix": 31.3,
+  "dE_zone": {
+   "ceiling": 35.9,
+   "floor": 21.3,
+   "left": 43.5,
+   "centre": 20.1,
+   "right": 26.1
+  },
+  "dE_zone_mean": 29.4,
+  "L_render": 60.2,
+  "L_model": 87.8,
+  "hist": 0.98
+ },
+ "06-fl1-kitchen-03-galley": {
+  "ssim": 0.49,
+  "dE_pix": 30.6,
+  "dE_zone": {
+   "ceiling": 8.3,
+   "floor": 15.2,
+   "left": 24.7,
+   "centre": 7.8,
+   "right": 11.4
+  },
+  "dE_zone_mean": 13.5,
+  "L_render": 63.0,
+  "L_model": 54.5,
+  "hist": 0.471
+ },
+ "07-fl1-bedroom-01": {
+  "ssim": 0.486,
+  "dE_pix": 24.2,
+  "dE_zone": {
+   "ceiling": 25.6,
+   "floor": 8.9,
+   "left": 40.5,
+   "centre": 7.3,
+   "right": 5.6
+  },
+  "dE_zone_mean": 17.6,
+  "L_render": 59.0,
+  "L_model": 74.8,
+  "hist": 0.555
+ },
+ "08-fl1-bedroom-02": {
+  "ssim": 0.505,
+  "dE_pix": 26.3,
+  "dE_zone": {
+   "ceiling": 29.2,
+   "floor": 16.7,
+   "left": 17.1,
+   "centre": 20.2,
+   "right": 9.2
+  },
+  "dE_zone_mean": 18.5,
+  "L_render": 55.2,
+  "L_model": 73.3,
+  "hist": 0.734
+ },
+ "09-fl1-foyer-altar": {
+  "ssim": 0.505,
+  "dE_pix": 32.6,
+  "dE_zone": {
+   "ceiling": 11.9,
+   "floor": 14.9,
+   "left": 26.9,
+   "centre": 19.7,
+   "right": 13.7
+  },
+  "dE_zone_mean": 17.4,
+  "L_render": 58.5,
+  "L_model": 60.3,
+  "hist": 0.582
+ },
+ "10-mezzanine-study": {
+  "ssim": 0.523,
+  "dE_pix": 22.9,
+  "dE_zone": {
+   "ceiling": 23.9,
+   "floor": 15.6,
+   "left": 11.3,
+   "centre": 9.4,
+   "right": 28.1
+  },
+  "dE_zone_mean": 17.7,
+  "L_render": 60.1,
+  "L_model": 76.5,
+  "hist": 0.573
+ },
+ "11-fl2-sitting-tv": {
+  "ssim": 0.516,
+  "dE_pix": 22.3,
+  "dE_zone": {
+   "ceiling": 22.6,
+   "floor": 11.1,
+   "left": 14.4,
+   "centre": 10.8,
+   "right": 13.3
+  },
+  "dE_zone_mean": 14.4,
+  "L_render": 61.1,
+  "L_model": 71.7,
+  "hist": 0.604
+ },
+ "12-fl2-master-bedroom-01": {
+  "ssim": 0.53,
+  "dE_pix": 24.7,
+  "dE_zone": {
+   "ceiling": 24.9,
+   "floor": 19.0,
+   "left": 15.5,
+   "centre": 11.9,
+   "right": 17.2
+  },
+  "dE_zone_mean": 17.7,
+  "L_render": 62.3,
+  "L_model": 75.8,
+  "hist": 0.679
+ },
+ "13-fl2-master-bedroom-02": {
+  "ssim": 0.611,
+  "dE_pix": 20.7,
+  "dE_zone": {
+   "ceiling": 19.2,
+   "floor": 4.7,
+   "left": 15.1,
+   "centre": 19.1,
+   "right": 7.1
+  },
+  "dE_zone_mean": 13.1,
+  "L_render": 66.5,
+  "L_model": 70.6,
+  "hist": 0.531
+ },
+ "14-fl2-walkin-closet-01": {
+  "ssim": 0.466,
+  "dE_pix": 26.4,
+  "dE_zone": {
+   "ceiling": 30.9,
+   "floor": 12.4,
+   "left": 12.3,
+   "centre": 22.0,
+   "right": 14.1
+  },
+  "dE_zone_mean": 18.3,
+  "L_render": 61.1,
+  "L_model": 71.0,
+  "hist": 0.501
+ },
+ "15-fl2-walkin-closet-02": {
+  "ssim": 0.524,
+  "dE_pix": 26.7,
+  "dE_zone": {
+   "ceiling": 24.9,
+   "floor": 17.9,
+   "left": 23.9,
+   "centre": 33.3,
+   "right": 7.1
+  },
+  "dE_zone_mean": 21.4,
+  "L_render": 56.6,
+  "L_model": 73.4,
+  "hist": 0.815
+ },
+ "16-fl2-walkin-closet-03": {
+  "ssim": 0.435,
+  "dE_pix": 34.7,
+  "dE_zone": {
+   "ceiling": 24.8,
+   "floor": 17.3,
+   "left": 30.3,
+   "centre": 26.5,
+   "right": 33.5
+  },
+  "dE_zone_mean": 26.5,
+  "L_render": 55.8,
+  "L_model": 68.1,
+  "hist": 0.462
+ },
+ "17-fl2-bedroom-01": {
+  "ssim": 0.506,
+  "dE_pix": 22.5,
+  "dE_zone": {
+   "ceiling": 20.2,
+   "floor": 17.3,
+   "left": 20.3,
+   "centre": 14.6,
+   "right": 11.0
+  },
+  "dE_zone_mean": 16.7,
+  "L_render": 61.8,
+  "L_model": 76.9,
+  "hist": 0.679
+ },
+ "18-fl2-bedroom-02": {
+  "ssim": 0.555,
+  "dE_pix": 23.3,
+  "dE_zone": {
+   "ceiling": 24.5,
+   "floor": 13.8,
+   "left": 30.4,
+   "centre": 13.4,
+   "right": 11.7
+  },
+  "dE_zone_mean": 18.7,
+  "L_render": 61.8,
+  "L_model": 77.6,
+  "hist": 0.699
+ },
+ "19-fl2-bedroom-03": {
+  "ssim": 0.67,
+  "dE_pix": 23.7,
+  "dE_zone": {
+   "ceiling": 31.0,
+   "floor": 15.2,
+   "left": 27.2,
+   "centre": 21.6,
+   "right": 13.5
+  },
+  "dE_zone_mean": 21.7,
+  "L_render": 60.5,
+  "L_model": 79.4,
+  "hist": 0.742
+ },
+ "20-fl2-bedroom-04-balcony": {
+  "ssim": 0.468,
+  "dE_pix": 25.1,
+  "dE_zone": {
+   "ceiling": 18.7,
+   "floor": 23.8,
+   "left": 13.3,
+   "centre": 28.0,
+   "right": 16.0
+  },
+  "dE_zone_mean": 20.0,
+  "L_render": 57.6,
+  "L_model": 74.9,
+  "hist": 0.666
+ }
+}

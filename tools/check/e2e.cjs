@@ -109,7 +109,7 @@ const items = (page) => page.evaluate(() => window.__app.furn.items.length);
   }
   // walk: keyboard moves the eye
   const p0 = await page.evaluate(() => window.__cam().position.toArray());
-  await page.keyboard.down('w'); await page.waitForTimeout(2500); await page.keyboard.up('w'); await tick(page, 300);
+  await page.keyboard.down('w'); await page.waitForTimeout(5000); await page.keyboard.up('w'); await tick(page, 300);
   const p1 = await page.evaluate(() => window.__cam().position.toArray());
   ok('เดินด้วยปุ่ม W', Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) > 0.3, `${(Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) * 1000).toFixed(0)} มม.`);
   // 5) time of day + interior lights

@@ -19776,34 +19776,34 @@
    "render": "17-fl2-bedroom-01.jpg",
    "room": "fl2_bedroom2",
    "pos": [
-    600,
+    850,
     12000
    ],
    "look": [
-    3542,
+    3792,
     11411
    ],
    "fov_h": 80,
-   "conf": "fitted",
+   "conf": "fitted+moved",
    "eye": 5075,
-   "eye_note": "ฟิตจากภาพเรนเดอร์ (correlation ขอบภาพ) ด้วย tools/check/fitcams.cjs",
+   "eye_note": "ฟิตจากภาพเรนเดอร์ (correlation ขอบภาพ) ด้วย tools/check/fitcams.cjs · ขยับกล้องออก 250 มม. เพราะอยู่ในตู้ 09-fl2-bedroom2-glass-wardrobe ตามแบบ",
    "fit_score": 0.355
   },
   {
    "render": "18-fl2-bedroom-02.jpg",
    "room": "fl2_bedroom2",
    "pos": [
-    750,
+    850,
     12500
    ],
    "look": [
-    3406,
+    3506,
     11105
    ],
    "fov_h": 88,
-   "conf": "fitted",
+   "conf": "fitted+moved",
    "eye": 5800,
-   "eye_note": "ฟิตจากภาพเรนเดอร์ (correlation ขอบภาพ) ด้วย tools/check/fitcams.cjs",
+   "eye_note": "ฟิตจากภาพเรนเดอร์ (correlation ขอบภาพ) ด้วย tools/check/fitcams.cjs · ขยับกล้องออก 100 มม. เพราะอยู่ในตู้ 09-fl2-bedroom2-glass-wardrobe ตามแบบ",
    "fit_score": 0.113
   },
   {

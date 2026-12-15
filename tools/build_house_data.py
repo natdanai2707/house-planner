@@ -710,6 +710,21 @@ def main():
     snap_rooms()
     import lights
     LIGHTS = lights.build(ROOMS)
+    # a fitted render camera must not stand inside a built-in placed from the drawings: step it out in front of the unit
+    for c in CAMERAS:
+        for u in units:
+            if u["room"] != c["room"]: continue
+            (ox, oy), (rx, ry) = u["anchor"]["origin"], u["anchor"]["right"]; nx, ny = -ry, rx
+            for e in u["elements"]:
+                if e["type"] not in ("carcass", "panel", "door", "glass_door", "bed_platform") or e["z"][0] > 1500: continue
+                pu = (c["pos"][0] - ox) * rx + (c["pos"][1] - oy) * ry; pd = (c["pos"][0] - ox) * nx + (c["pos"][1] - oy) * ny
+                if e["u"][0] < pu < e["u"][1] and e["d"][0] - 1 < pd < e["d"][1] + 100:
+                    k = e["d"][1] + 150 - pd
+                    c["pos"] = [round(c["pos"][0] + k * nx), round(c["pos"][1] + k * ny)]
+                    c["look"] = [round(c["look"][0] + k * nx), round(c["look"][1] + k * ny)]
+                    c["eye_note"] = c.get("eye_note", "") + f" · ขยับกล้องออก {round(k)} มม. เพราะอยู่ในตู้ {u['key']} ตามแบบ"
+                    c["conf"] = "fitted+moved"
+                    print("camera", c["render"], "moved out of", u["key"], round(k))
     data = {
         "meta": {
             "project": "บ้าน 2 ชั้น แบบ B8 The Olive Nature Park",

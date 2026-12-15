@@ -2,6 +2,33 @@ import * as THREE from 'three';
 import { H } from '../data';
 import { M } from '../geom';
 import { mat, CLIP } from '../materials';
+import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
+import { pointInPoly } from '../data';
+
+/** An exterior glazed opening seen from inside: centre on the inner wall face, normal into the room. */
+interface Win { id: string; floor: string; c: [number, number]; n: [number, number]; w: number; z0: number; z1: number }
+function windows(): Win[] {
+  const out: Win[] = [];
+  for (const o of H.openings as any[]) {
+    if (!o.glass && !/slide|fixed|awning|bifold/.test(o.operation ?? '')) continue;
+    if (o.operation === 'slide_partition') continue;
+    const [x0, y0, x1, y1] = o.rect; const vert = x1 - x0 < y1 - y0;
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, half = (vert ? x1 - x0 : y1 - y0) / 2;
+    const fl = o.floor === 'MEZZ' ? ['MEZZ', 'FL2'] : [o.floor];
+    const rooms = H.rooms.filter((r) => fl.includes(r.floor));
+    const inside = (x: number, y: number) => rooms.find((r) => pointInPoly(x, y, r.polygon));
+    for (const sgn of [1, -1]) {
+      const n: [number, number] = vert ? [sgn, 0] : [0, sgn];
+      const a = inside(cx + n[0] * (half + 300), cy + n[1] * (half + 300)), b = inside(cx - n[0] * (half + 300), cy - n[1] * (half + 300));
+      if (a && !b && !/balcony|carport|porch|ramp|wash/.test(a.id)) {
+        const ceil = a.level + ((a as any).ceiling_height ?? 2800);
+        out.push({ id: o.id, floor: a.floor, c: [cx + n[0] * (half + 25), cy + n[1] * (half + 25)], n, w: vert ? y1 - y0 : x1 - x0,
+          z0: Math.max(o.sill, a.level), z1: Math.min(o.head, ceil) });
+      }
+    }
+  }
+  return out;
+}
 
 /** One luminaire from the electrical drawings E-11 / E-15 (tools/lights.py). */
 export interface LightFx {
@@ -17,9 +44,9 @@ const KEYS: { e: number; sunI: number; sun: string; hemiI: number; sky: string; 
   { e: -14, sunI: 0, sun: '#ff9a50', hemiI: 0.1, sky: '#26304f', gnd: '#0c0d12', bg: '#0a0f1e' },
   { e: -5, sunI: 0, sun: '#ff9a50', hemiI: 0.16, sky: '#4a4f7c', gnd: '#2a2422', bg: '#363a63' },
   { e: 1, sunI: 0.5, sun: '#ffa35c', hemiI: 0.6, sky: '#f0b48e', gnd: '#6e5a48', bg: '#f0b48e' },
-  { e: 8, sunI: 1.4, sun: '#ffd2a0', hemiI: 1.05, sky: '#f6dcc4', gnd: '#a8957c', bg: '#e9d9cb' },
-  { e: 22, sunI: 2.2, sun: '#fff0dc', hemiI: 1.45, sky: '#fcfaf4', gnd: '#b8a98f', bg: '#e6ecf0' },
-  { e: 60, sunI: 2.5, sun: '#fff7ec', hemiI: 1.6, sky: '#fdfbf6', gnd: '#b8a98f', bg: '#e3ebf2' },
+  { e: 8, sunI: 1.4, sun: '#ffd2a0', hemiI: 0.6, sky: '#f6dcc4', gnd: '#a8957c', bg: '#e9d9cb' },
+  { e: 22, sunI: 2.2, sun: '#fff0dc', hemiI: 0.75, sky: '#fcfaf4', gnd: '#b8a98f', bg: '#e6ecf0' },
+  { e: 60, sunI: 2.5, sun: '#fff7ec', hemiI: 0.8, sky: '#fdfbf6', gnd: '#b8a98f', bg: '#e3ebf2' },
 ];
 const ca = new THREE.Color(), cb = new THREE.Color();
 function lerpKey(e: number) {
@@ -58,12 +85,15 @@ export class Lighting {
   readonly group = new THREE.Group();        // ceiling discs, pendants, wall lights (3D)
   readonly markers = new THREE.Group();      // plan/iso symbols for planning
   private pool: THREE.SpotLight[] = [];
+  private wins = windows();
+  private winPool: THREE.RectAreaLight[] = [];
+  private sunDir = new THREE.Vector3();
   private glow: THREE.MeshBasicMaterial;
   private glowOff = new THREE.Color('#d9d4cb');
-  private glowOn = new THREE.Color('#fff1d6').multiplyScalar(2.2);
+  private glowOn = new THREE.Color('#fff1d6').multiplyScalar(6);
   private led: THREE.MeshBasicMaterial;
   private ledOff = new THREE.Color('#d6d0c6');
-  private ledOn = new THREE.Color('#ffd9a0').multiplyScalar(1.6);
+  private ledOn = new THREE.Color('#ffd9a0').multiplyScalar(4);
   private markerMat: THREE.MeshBasicMaterial;
   private markerFix = new Map<THREE.Object3D, LightFx>();
   on = false;
@@ -71,7 +101,9 @@ export class Lighting {
   sunEl = 0;
 
   constructor(private scene: THREE.Scene, private sun: THREE.DirectionalLight, private hemi: THREE.HemisphereLight,
-    private renderer: THREE.WebGLRenderer, poolSize: number) {
+    private renderer: THREE.WebGLRenderer, poolSize: number, winPoolSize = 6) {
+    RectAreaLightUniformsLib.init();
+    for (let i = 0; i < winPoolSize; i++) { const a = new THREE.RectAreaLight('#e4ecff', 0, 1, 1); a.visible = false; this.winPool.push(a); scene.add(a); }
     const now = new Date();
     this.doy = Math.floor((+now - +new Date(now.getFullYear(), 0, 0)) / 864e5);
     this.glow = new THREE.MeshBasicMaterial({ color: this.glowOff.clone(), side: THREE.DoubleSide });
@@ -149,6 +181,7 @@ export class Lighting {
     this.sun.color.copy(k.sun);
     this.sun.visible = s.el > -1;
     this.sun.position.copy(this.sun.target.position).addScaledVector(s.dir, 30);
+    this.sunDir.copy(s.dir);
     this.on = this.mode === 'on' || (this.mode === 'auto' && this.night > 0.35);
     // indoor fill: hemisphere dims with the sky, warm bounce added when the lamps are on
     this.hemi.intensity = k.hemiI + (this.on ? 0.16 * this.night : 0);
@@ -156,15 +189,35 @@ export class Lighting {
     this.hemi.groundColor.copy(k.gnd);
     if (this.on) this.hemi.groundColor.lerp(new THREE.Color('#7a5a3a'), 0.5 * this.night);
     (this.scene.background as THREE.Color).copy(k.bg);
-    this.scene.environmentIntensity = 0.02 + 0.33 * (1 - this.night);
-    this.renderer.toneMappingExposure = 1.05 + 0.1 * this.night;
+    this.scene.environmentIntensity = 0.02 + 0.45 * (1 - this.night);
+    this.renderer.toneMappingExposure = 0.72 + 0.35 * this.night;
     this.glow.color.copy(this.on ? this.glowOn : this.glowOff);
     this.led.color.copy(this.on ? this.ledOn : this.ledOff);
     if (!this.on) for (const p of this.pool) { p.visible = false; p.intensity = 0; }
   }
 
+  /** Daylight through the nearest windows: a soft sky panel on the inner face, warmer and stronger where the sun falls. */
+  private updateWindows(focus: THREE.Vector3) {
+    const day = 1 - this.night;
+    const cand = day < 0.02 ? [] : this.wins.filter((w) => this.shown({ floor: w.floor } as LightFx))
+      .map((w) => ({ w, d: (w.c[0] * M - focus.x) ** 2 + (w.c[1] * M - focus.z) ** 2 + (((w.z0 + w.z1) / 2) * M - focus.y) ** 2 * 2 }))
+      .sort((a, b) => a.d - b.d);
+    this.winPool.forEach((a, i) => {
+      const c = cand[i]; if (!c) { a.visible = false; return; }
+      const w = c.w; a.visible = true;
+      a.width = w.w * M; a.height = (w.z1 - w.z0) * M;
+      a.position.set(w.c[0] * M, ((w.z0 + w.z1) / 2) * M, w.c[1] * M);
+      a.lookAt(a.position.x + w.n[0], a.position.y, a.position.z + w.n[1]);
+      // sun on this facade: outward normal is -n
+      const sunIn = Math.max(0, -(this.sunDir.x * w.n[0] + this.sunDir.z * w.n[1])) * Math.min(1, Math.max(0, this.sunEl / 20));
+      a.color.set('#e4ecff').lerp(new THREE.Color('#ffe9cc'), Math.min(1, sunIn * 1.5));
+      a.intensity = day * (0.7 + 1.6 * sunIn);
+    });
+  }
+
   /** Give the spotlight pool to the fixtures nearest `focus` (world metres) on shown floors. */
   update(focus: THREE.Vector3) {
+    this.updateWindows(focus);
     if (!this.on) return;
     const cand = this.fixtures.filter((f) => this.shown(f))
       .map((f) => ({ f, d: (f.at[0] * M - focus.x) ** 2 + (f.at[1] * M - focus.z) ** 2 + ((f.z * M - focus.y) * 1.5) ** 2 }))
