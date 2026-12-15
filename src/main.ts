@@ -370,8 +370,12 @@ roomSel.addEventListener('change', () => flyToRoom(roomSel.value));
 // ---------------- UI: library ----------------
 function renderLib() {
   $('#cats').innerHTML = CATEGORIES.map((c) => `<button data-cat="${c}" class="${c === S.cat ? 'on' : ''}">${c}</button>`).join('');
-  $('#lib').innerHTML = CATALOG.filter((c) => c.category === S.cat).map((c) => `<button data-type="${c.type}">${c.label}<small>${c.w}×${c.d}×${c.h}</small></button>`).join('');
+  const q = ($('#libSearch') as HTMLInputElement).value.trim().toLowerCase();
+  const items = CATALOG.filter((c) => (q ? (c.label + ' ' + c.category + ' ' + c.type).toLowerCase().includes(q) : c.category === S.cat));
+  $('#cats').classList.toggle('dim', !!q);
+  $('#lib').innerHTML = items.map((c) => `<button data-type="${c.type}" title="วางใน ${esc(roomById(S.room)?.name ?? '')}">${c.label}<small>${c.w}×${c.d}×${c.h} มม.</small></button>`).join('') || '<div class="empty">ไม่พบ ลองคำอื่น</div>';
 }
+$('#libSearch').addEventListener('input', renderLib);
 $('#cats').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b?.dataset.cat) { S.cat = b.dataset.cat; renderLib(); } });
 $('#lib').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button'); if (!b?.dataset.type) return;
@@ -391,7 +395,7 @@ function select(id: string | null) {
   if (it && it.room !== S.room) { S.room = it.room; roomSel.value = it.room; }
   renderRoomPanel();
 }
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+function esc(s: string) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!); }
 function renderEditor() {
   const it = furn.byId(furn.selected);
   const ed = $('#editor');
@@ -468,6 +472,12 @@ const bindToggle = (sel: string, key: 'builtins' | 'furniture' | 'curtains' | 'r
 bindToggle('#tBuiltins', 'builtins'); bindToggle('#tFurniture', 'furniture'); bindToggle('#tCurtains', 'curtains');
 bindToggle('#tRoof', 'roof'); bindToggle('#tLow', 'low'); bindToggle('#tSite', 'site');
 $('#cut').addEventListener('input', (e) => { S.cut = Number((e.target as HTMLInputElement).value); applyVisibility(); });
+// tick labels under the cut slider jump to a level
+document.querySelectorAll<HTMLElement>('.ticks i').forEach((t, i) => t.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (i === 0) setFloor('FL1'); else if (i === 2) setFloor('FL2'); else if (i === 3) setFloor('ALL');
+  else { S.cut = 4500; ($('#cut') as HTMLInputElement).value = '4500'; applyVisibility(); }
+}));
 document.querySelectorAll<HTMLButtonElement>('#views button').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view as View)));
 document.querySelectorAll<HTMLButtonElement>('#floors button').forEach((b) => b.addEventListener('click', () => setFloor(b.dataset.floor as FloorMode)));
 $('#btnMeasure').addEventListener('click', () => setMeasure(!S.measure));

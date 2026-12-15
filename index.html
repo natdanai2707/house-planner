@@ -4,14 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
   <title>บ้าน B8 · 3D Home Planner</title>
-  <meta name="theme-color" content="#f4f1ec" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
 </head>
 <body>
   <div id="app">
     <header id="top">
-      <div class="brand"><b>บ้าน B8</b><span>The Olive Nature Park</span></div>
+      <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M8 16.5 16 9l8 7.5V24H8z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M13.5 24v-5h5v5" fill="none" stroke="#fff" stroke-width="2"/></svg><div><b>บ้าน B8</b><span>The Olive Nature Park</span></div></div>
       <div class="seg" id="views" role="group" aria-label="มุมมอง">
-        <button data-view="iso" class="on" title="มุมมอง 3D">3D</button>
+        <button data-view="iso" class="on" title="มุมมอง 3D (1)">3D</button>
         <button data-view="plan" title="แปลน 2D">แปลน</button>
         <button data-view="walk" title="เดินในบ้าน">เดิน</button>
       </div>
@@ -22,10 +25,10 @@
       </div>
       <select id="roomSel" aria-label="เลือกห้อง"></select>
       <div class="tools">
-        <button id="btnMeasure" title="วัดระยะ (M)">📏 <span>วัด</span></button>
-        <button id="btnUndo" title="ย้อนกลับ (Ctrl+Z)">↶</button>
-        <button id="btnRedo" title="ทำซ้ำ (Ctrl+Y)">↷</button>
-        <button id="btnFile" title="บันทึก/เปิด/ส่งออก">💾 <span>ไฟล์</span></button>
+        <button id="btnMeasure" class="tb" title="วัดระยะ (M)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5 15.5 3 21 8.5 8.5 21z"/><path d="m7 12 2 2M10 9l2 2M13 6l2 2"/></svg><span>วัด</span></button>
+        <button id="btnUndo" class="tb icon" title="ย้อนกลับ (Ctrl+Z)" aria-label="ย้อนกลับ"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+        <button id="btnRedo" class="tb icon" title="ทำซ้ำ (Ctrl+Y)" aria-label="ทำซ้ำ"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+        <button id="btnFile" class="tb primary" title="บันทึก/เปิด/ส่งออก"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/></svg><span>บันทึก</span></button>
       </div>
     </header>
 
@@ -38,36 +41,41 @@
     </div>
 
     <aside id="left" class="panel">
-      <div class="phead"><b>คลังเฟอร์นิเจอร์</b><button class="close" data-close="left">✕</button></div>
+      <div class="phead"><b>คลังเฟอร์นิเจอร์</b><button class="close" data-close="left" aria-label="ปิด">✕</button></div>
+      <input id="libSearch" class="search" type="search" placeholder="ค้นหา เช่น โซฟา เตียง โต๊ะ" aria-label="ค้นหาเฟอร์นิเจอร์" />
       <div id="cats" class="chips"></div>
+      <p class="tip">แตะชิ้นงานเพื่อวางในห้องที่เลือก แล้วลากย้ายบนแปลนหรือ 3D</p>
       <div id="lib" class="lib"></div>
       <div class="sect">
-        <b>แสดงผล</b>
-        <label><input type="checkbox" id="tBuiltins" checked /> บิลท์อิน (ล็อก)</label>
-        <label><input type="checkbox" id="tFurniture" checked /> เฟอร์นิเจอร์ลอยตัว</label>
-        <label><input type="checkbox" id="tCurtains" checked /> ม่าน/มู่ลี่</label>
-        <label><input type="checkbox" id="tRoof" checked /> หลังคา (ซ่อนเองเมื่อตัด)</label>
-        <label><input type="checkbox" id="tLow" /> ผนังเตี้ย ~1.0 ม.</label>
-        <label><input type="checkbox" id="tSite" checked /> รั้ว/ภายนอก</label>
+        <b class="sh">แสดงผล</b>
+        <label class="sw"><span>บิลท์อิน (ล็อก)</span><input type="checkbox" role="switch" id="tBuiltins" checked /><i></i></label>
+        <label class="sw"><span>เฟอร์นิเจอร์ลอยตัว</span><input type="checkbox" role="switch" id="tFurniture" checked /><i></i></label>
+        <label class="sw"><span>ม่าน/มู่ลี่</span><input type="checkbox" role="switch" id="tCurtains" checked /><i></i></label>
+        <label class="sw"><span>หลังคา (ซ่อนเองเมื่อตัด)</span><input type="checkbox" role="switch" id="tRoof" checked /><i></i></label>
+        <label class="sw"><span>ผนังเตี้ย ~1.0 ม.</span><input type="checkbox" role="switch" id="tLow" /><i></i></label>
+        <label class="sw"><span>รั้ว/ภายนอก</span><input type="checkbox" role="switch" id="tSite" checked /><i></i></label>
       </div>
     </aside>
 
     <aside id="right" class="panel">
-      <div class="phead"><b id="roomTitle">ห้อง</b><button class="close" data-close="right">✕</button></div>
+      <div class="phead"><b id="roomTitle">ห้อง</b><button class="close" data-close="right" aria-label="ปิด">✕</button></div>
       <div id="editor"></div>
       <div id="roomList"></div>
     </aside>
 
     <footer id="bottom">
-      <button class="mob" id="openLeft">＋ เพิ่ม</button>
-      <label class="cut">ตัดที่ <input type="range" id="cut" min="0" max="9500" step="50" value="9500" /> <output id="cutVal">ทั้งหลัง</output></label>
-      <button class="mob" id="openRight">☰ ห้อง</button>
+      <button class="mob fab" id="openLeft"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>เพิ่ม</span></button>
+      <label class="cut"><span class="cl">ระนาบตัด</span>
+        <span class="track"><input type="range" id="cut" min="0" max="9500" step="50" value="9500" aria-label="ความสูงระนาบตัด" />
+          <span class="ticks" aria-hidden="true"><i style="left:16.8%">ชั้น 1</i><i style="left:42.1%">ชั้นลอย</i><i style="left:54.7%">ชั้น 2</i><i style="left:100%">หลังคา</i></span></span>
+        <output id="cutVal">ทั้งหลัง</output></label>
+      <button class="mob fab" id="openRight"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>ห้อง</span></button>
     </footer>
 
     <dialog id="fileDlg">
       <form method="dialog" class="dlg">
-        <h3>เลย์เอาต์</h3>
-        <div class="row"><input id="layoutName" placeholder="ชื่อเลย์เอาต์" /><button type="button" id="btnSave">บันทึก</button></div>
+        <h3>บันทึกและเปิดเลย์เอาต์</h3><p class="tip">เก็บในเบราว์เซอร์นี้ ส่งออก JSON เพื่อย้ายเครื่อง</p>
+        <div class="row"><input id="layoutName" placeholder="ชื่อเลย์เอาต์" /><button type="button" id="btnSave" class="primary">บันทึก</button></div>
         <ul id="layouts"></ul>
         <div class="row wrap">
           <button type="button" id="btnExport">ส่งออก JSON</button>
