@@ -36,7 +36,7 @@ section{padding:14px 20px;border-bottom:1px solid #e2ddd5}h2{font-size:16px;marg
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair figure{margin:0}.pair img{width:100%;display:block;border-radius:6px}
 figcaption{font-size:12px;color:#6d675e;margin-top:3px}@media(max-width:700px){.pair{grid-template-columns:1fr}}
 .flip{background:#fdf0e1;color:#a85b10;padding:1px 6px;border-radius:8px;font-size:12px}</style></head><body>
-<header><h1>เทียบเรนเดอร์ / โมเดล 3D</h1><p>กล้องโมเดลวางตาม render_cameras ใน data/house-data.json (ตำแหน่ง ทิศ ระดับสายตา มุมมองแนวนอน) สร้างโดย tools/check/compare.cjs · เรนเดอร์ 11-13 กลับซ้ายขวาให้ตรงแปลนแล้ว · ความต่างที่เหลือดู docs/issues.md หมวด F</p></header>
+<header><h1>เทียบเรนเดอร์ / โมเดล 3D</h1><p>กล้องโมเดลวางตาม render_cameras ใน data/house-data.json (ตำแหน่ง ทิศ ระดับสายตา มุมมองแนวนอน) สร้างโดย tools/check/compare.cjs · ความต่างที่เหลือดู docs/issues.md หมวด F</p></header>
 ${rows.map(({ c, base }) => `<section id="${base}"><h2>${base}</h2><div class="meta">${room(c.room)} · กล้อง (${c.pos.join(', ')}) มอง (${c.look.join(', ')}) ตา +${(c.eye / 1000).toFixed(2)} ม.  · FOV ${c.fov_h}° · ${c.conf === "fitted" ? `ฟิตอัตโนมัติ (r=${c.fit_score})` : "ตั้งด้วยมือ"} ${c.mirrored ? '<span class="flip">กลับซ้ายขวาแล้ว</span>' : ''}</div>
 <div class="pair"><figure><img loading="lazy" src="compare/${base}-render.jpg" alt="render"><figcaption>เรนเดอร์</figcaption></figure><figure><img loading="lazy" src="compare/${base}-model.jpg" alt="model"><figcaption>โมเดล</figcaption></figure></div></section>`).join('\n')}
 </body></html>`;

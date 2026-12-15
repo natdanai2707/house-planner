@@ -561,6 +561,10 @@ function hint(s: string) {
 // ---------------- boot ----------------
 let saved: FItem[] | null = null;
 try { saved = JSON.parse(localStorage.getItem(LS_CUR) || 'null'); } catch { saved = null; }
+{ // when the default layout in house-data.json changes, start from the new defaults (saved layouts stay in the file dialog)
+  const sig = JSON.stringify(defaultItems().map((i) => [i.id, i.type, i.x, i.y, i.rot]));
+  if (localStorage.getItem('b8.defaults') !== sig) { saved = null; localStorage.setItem('b8.defaults', sig); }
+}
 furn.load(Array.isArray(saved) && saved.length ? saved : defaultItems());
 resize();
 { const a = stage.clientWidth / Math.max(1, stage.clientHeight); isoCam.zoom = Math.min(1, a / 1.3); planCam.zoom = Math.min(1, a / 0.75); isoCam.updateProjectionMatrix(); planCam.updateProjectionMatrix(); }

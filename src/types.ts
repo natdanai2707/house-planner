@@ -28,6 +28,8 @@ export interface Builtin {
   radius?: number; parts?: Part[]; led?: string; top?: { thk: number; colour_key: string }; curve?: string;
   appliances?: { type: string; at?: XY; box?: Rect; z?: [number, number]; colour?: string }[];
   mirror?: { shape: string; d: number; z: number }; conf: string; src: string;
+  /** Explicit front direction (unit XY) when the back is not against the room boundary, e.g. a headboard on a glass partition. */
+  front?: XY;
 }
 export interface Fixture { id: string; room: string; type: string; at?: XY; box?: Rect; z?: number; zone?: Rect; }
 export interface FurnitureSrc { id: string; room: string; type: string; box: Rect; height: number; enabled?: boolean; count?: number; facing?: string; rot?: number; headboard?: string; note?: string; }

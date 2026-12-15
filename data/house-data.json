@@ -7054,7 +7054,7 @@
   {
    "id": "bi_mezz_bookcase",
    "room": "mz_study",
-   "name": "ตู้หนังสือกระจก + ตู้บนขาว + ตู้สูงขาว",
+   "name": "ตู้หนังสือกระจก + ตู้บนขาว + ตู้สูงขาว + โต๊ะในช่องตู้",
    "box": [
     4900,
     9800,
@@ -7068,16 +7068,47 @@
    "material": "ลามิเนตขาว + กระจก",
    "colour_key": "cabinet_white_cream",
    "src": "render 10",
-   "conf": "estimate"
+   "conf": "estimate",
+   "parts": [
+    {
+     "name": "ท็อปโต๊ะทำงานในช่องตู้",
+     "box": [
+      5300,
+      11000,
+      5850,
+      12150
+     ],
+     "z": [
+      720,
+      760
+     ],
+     "colour_key": "cabinet_white_cream"
+    },
+    {
+     "name": "ตู้ลิ้นชักใต้โต๊ะ",
+     "box": [
+      5300,
+      11650,
+      5800,
+      12150
+     ],
+     "z": [
+      0,
+      720
+     ],
+     "colour_key": "cabinet_white_cream"
+    }
+   ],
+   "note": "โต๊ะทำงานอยู่ในช่องตู้หนังสือผนังตะวันตก (render 10) ไม่มีโต๊ะยาวริมกระจก D17"
   },
   {
    "id": "bi_br3_tv_wall",
    "room": "fl2_bedroom3",
    "name": "ผนังทีวีขาว มุมโค้ง + ตู้บน",
    "box": [
-    100,
+    7400,
     2700,
-    400,
+    7700,
     5200
    ],
    "z": [
@@ -7086,16 +7117,20 @@
    ],
    "material": "ลามิเนตขาว",
    "colour_key": "tv_wall_white",
-   "src": "render 11, A-16",
+   "src": "render 11, เจ้าของบ้าน",
    "conf": "estimate",
    "radius": 150,
+   "front": [
+    -1,
+    0
+   ],
    "parts": [
     {
      "name": "ชั้นวางทีวีไม้ลอย",
      "box": [
-      100,
+      7250,
       3000,
-      550,
+      7700,
       4900
      ],
      "z": [
@@ -7105,16 +7140,16 @@
      "colour_key": "wood_oak_laminate"
     }
    ],
-   "note": "โซนดูทีวี ผนังตะวันตก ตำแหน่งคอนโซลตาม A-16"
+   "note": "โซนดูทีวี ผนังตะวันออก (เจ้าของบ้านยืนยัน สลับกับ A-16)"
   },
   {
    "id": "bi_br3_bed",
    "room": "fl2_bedroom3",
    "name": "เตียงไม้ลอย ไฟใต้ฐาน",
    "box": [
-    5680,
+    250,
     2950,
-    7550,
+    2120,
     5150
    ],
    "z": [
@@ -7123,19 +7158,23 @@
    ],
    "material": "ลามิเนตไม้",
    "colour_key": "wood_oak_laminate",
-   "src": "A-16, render 12",
-   "conf": "scaled",
+   "src": "render 12, 13, เจ้าของบ้าน",
+   "conf": "estimate",
+   "front": [
+    1,
+    0
+   ],
    "led": "ไฟซ่อนใต้ฐาน",
-   "note": "ตำแหน่งตาม A-16 ยืนยันโดยเจ้าของบ้าน หน้าตาตามเรนเดอร์"
+   "note": "โซนตะวันตก หัวเตียงชิดผนังตะวันตก หันไปทางตะวันออก (เจ้าของบ้านยืนยัน)"
   },
   {
    "id": "bi_br3_headboard",
    "room": "fl2_bedroom3",
    "name": "ผนังหัวเตียงขาว + แผงบุหัวเตียง + โต๊ะข้างเตียงลอย",
    "box": [
-    7550,
+    100,
     2700,
-    7700,
+    250,
     5400
    ],
    "z": [
@@ -7144,15 +7183,19 @@
    ],
    "material": "ลามิเนตขาว",
    "colour_key": "cabinet_white_cream",
-   "src": "render 12",
+   "src": "render 12, เจ้าของบ้าน",
    "conf": "estimate",
+   "front": [
+    1,
+    0
+   ],
    "parts": [
     {
      "name": "แผงบุหัวเตียง",
      "box": [
-      7500,
+      250,
       3300,
-      7550,
+      300,
       4800
      ],
      "z": [
@@ -7164,9 +7207,9 @@
     {
      "name": "โต๊ะข้างเตียงลอย (เหนือ)",
      "box": [
-      7150,
+      250,
       2750,
-      7550,
+      650,
       3250
      ],
      "z": [
@@ -7178,9 +7221,9 @@
     {
      "name": "โต๊ะข้างเตียงลอย (ใต้)",
      "box": [
-      7150,
+      250,
       4850,
-      7550,
+      650,
       5350
      ],
      "z": [
@@ -7196,10 +7239,10 @@
    "room": "fl2_bedroom3",
    "name": "โต๊ะแป้ง + กระจก ปลายโค้ง",
    "box": [
-    3750,
-    5500,
-    4200,
-    6500
+    3140,
+    5550,
+    3590,
+    6550
    ],
    "z": [
     0,
@@ -7207,19 +7250,23 @@
    ],
    "material": "ลามิเนตไม้/ขาว",
    "colour_key": "wood_oak_laminate",
-   "src": "render 13",
+   "src": "render 13 (ผนังซ้ายของภาพ ใต้แนว D21)",
    "conf": "estimate",
-   "radius": 200
+   "radius": 200,
+   "front": [
+    -1,
+    0
+   ]
   },
   {
    "id": "bi_br3_wardrobe",
    "room": "fl2_bedroom3",
    "name": "ตู้โชว์กระจก + ตู้เสื้อผ้าสูงไม้",
    "box": [
-    5250,
-    6000,
-    6150,
-    6600
+    2650,
+    7400,
+    3590,
+    7997
    ],
    "z": [
     0,
@@ -7227,18 +7274,22 @@
    ],
    "material": "ลามิเนตไม้ + กระจก",
    "colour_key": "wood_oak_laminate",
-   "src": "render 13",
-   "conf": "estimate"
+   "src": "render 12, 13 (ผนังหลังส่วน nook)",
+   "conf": "estimate",
+   "front": [
+    0,
+    -1
+   ]
   },
   {
    "id": "bi_br3_desk",
    "room": "fl2_bedroom3",
    "name": "โต๊ะทำงาน + ตู้บนขาว + ชั้นไฟ LED",
    "box": [
-    6150,
-    6050,
-    7700,
-    6600
+    1700,
+    7450,
+    2650,
+    7997
    ],
    "z": [
     0,
@@ -7248,8 +7299,11 @@
    "colour_key": "wood_oak_laminate",
    "src": "render 12, 13",
    "conf": "estimate",
-   "led": "ไฟซ่อนใต้ตู้บน",
-   "note": "ทับแนวหน้าต่าง W9a ในแปลน ดู issues"
+   "front": [
+    0,
+    -1
+   ],
+   "led": "ไฟซ่อนใต้ตู้บน"
   },
   {
    "id": "bi_br3_nook_closet",
@@ -7806,13 +7860,13 @@
    "room": "fl2_bedroom3",
    "type": "bench",
    "box": [
-    4730,
+    2200,
     3080,
-    5320,
+    2750,
     5090
    ],
    "height": 450,
-   "src": "A-16",
+   "src": "A-16 (ย้ายตามเตียง)",
    "conf": "scaled",
    "note": "ม้านั่งปลายเตียง"
   },
@@ -7821,43 +7875,43 @@
    "room": "fl2_bedroom3",
    "type": "sofa",
    "box": [
-    2420,
+    4580,
     3290,
-    3220,
+    5380,
     5110
    ],
    "height": 800,
-   "src": "A-16",
+   "src": "A-16 (สลับโซน)",
    "conf": "scaled",
-   "facing": "west"
+   "facing": "east"
   },
   {
    "id": "ff_br3_lounge",
    "room": "fl2_bedroom3",
    "type": "lounge_chair",
    "box": [
-    1060,
+    5810,
     2530,
-    1990,
+    6740,
     3500
    ],
    "height": 800,
-   "src": "A-16",
+   "src": "A-16 (สลับโซน)",
    "conf": "scaled",
-   "rot": 30
+   "rot": -30
   },
   {
    "id": "ff_br3_coffee",
    "room": "fl2_bedroom3",
    "type": "coffee_table",
    "box": [
-    1380,
+    5720,
     3710,
-    2080,
+    6420,
     4920
    ],
    "height": 400,
-   "src": "A-16",
+   "src": "A-16 (สลับโซน)",
    "conf": "scaled"
   },
   {
@@ -7865,9 +7919,9 @@
    "room": "fl2_bedroom3",
    "type": "console",
    "box": [
-    85,
+    7310,
     2970,
-    490,
+    7715,
     4900
    ],
    "height": 750,
@@ -7905,33 +7959,34 @@
    "conf": "scaled"
   },
   {
-   "id": "ff_mezz_desk",
+   "id": "ff_mezz_desk_chair",
    "room": "mz_study",
-   "type": "desk_long",
+   "type": "chair",
    "box": [
-    5800,
-    11300,
-    8800,
-    11900
-   ],
-   "height": 750,
-   "src": "A-16",
-   "conf": "scaled"
-  },
-  {
-   "id": "ff_mezz_chairs",
-   "room": "mz_study",
-   "type": "chair_row",
-   "box": [
-    6000,
-    10800,
-    8600,
-    11250
+    5900,
+    11350,
+    6400,
+    11850
    ],
    "height": 800,
-   "src": "A-16",
+   "src": "render 10",
    "conf": "scaled",
-   "count": 3
+   "facing": "west"
+  },
+  {
+   "id": "ff_mezz_armchair",
+   "room": "mz_study",
+   "type": "armchair",
+   "box": [
+    7000,
+    10500,
+    7800,
+    11300
+   ],
+   "height": 800,
+   "src": "render 10",
+   "conf": "scaled",
+   "facing": "west"
   }
  ],
  "materials": {
@@ -8571,43 +8626,24 @@
    "render": "10-mezzanine-study.jpg",
    "room": "mz_study",
    "pos": [
-    9850,
+    9500,
     11500
    ],
    "look": [
-    6869,
-    11833
+    4900,
+    11000
    ],
-   "fov_h": 55,
-   "conf": "fitted",
-   "eye": 4268,
-   "eye_note": "ฟิตจากภาพเรนเดอร์ (correlation ขอบภาพ) ด้วย tools/check/fitcams.cjs",
-   "fit_score": 0.465
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 4480,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
   },
   {
    "render": "11-fl2-sitting-tv.jpg",
    "room": "fl2_bedroom3",
    "pos": [
-    3350,
-    3950
-   ],
-   "look": [
-    354,
-    4100
-   ],
-   "fov_h": 82,
-   "conf": "fitted",
-   "mirrored": true,
-   "eye": 5425,
-   "eye_note": "ฟิตจากภาพเรนเดอร์ (correlation ขอบภาพ) ด้วย tools/check/fitcams.cjs",
-   "fit_score": 0.364
-  },
-  {
-   "render": "12-fl2-master-bedroom-01.jpg",
-   "room": "fl2_bedroom3",
-   "pos": [
-    3950,
-    4100
+    3900,
+    4050
    ],
    "look": [
     7700,
@@ -8615,7 +8651,22 @@
    ],
    "fov_h": 80,
    "conf": "estimate",
-   "mirrored": true,
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "12-fl2-master-bedroom-01.jpg",
+   "room": "fl2_bedroom3",
+   "pos": [
+    3500,
+    4100
+   ],
+   "look": [
+    100,
+    4050
+   ],
+   "fov_h": 80,
+   "conf": "estimate",
    "eye": 5200,
    "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
   },
@@ -8623,19 +8674,17 @@
    "render": "13-fl2-master-bedroom-02.jpg",
    "room": "fl2_bedroom3",
    "pos": [
-    5900,
-    2800
+    2900,
+    2650
    ],
    "look": [
-    5164,
-    5708
+    2300,
+    8000
    ],
    "fov_h": 85,
-   "conf": "fitted",
-   "mirrored": true,
-   "eye": 5475,
-   "eye_note": "ฟิตจากภาพเรนเดอร์ (correlation ขอบภาพ) ด้วย tools/check/fitcams.cjs",
-   "fit_score": 0.267
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
   },
   {
    "render": "14-fl2-walkin-closet-01.jpg",

@@ -522,7 +522,7 @@ function buildBuiltin(B: Builder, b: Builtin, room: Room) {
   const lv = room.level;
   const [x0, y0, x1, y1] = b.box;
   const z0 = lv + b.z[0], z1 = lv + b.z[1];
-  const front = frontDir(b.box, room);
+  const front: XY = b.front ?? frontDir(b.box, room);
   const body = matForKey(b.colour_key, '#e9e2d6');
   const id = b.id;
   const isBed = /_bed$/.test(id);

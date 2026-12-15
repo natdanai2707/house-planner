@@ -365,22 +365,28 @@ BUILTINS = [
       curve="concave", led="ไฟซ่อนขอบ"),
     B("bi_closet_hall", "fl1_closet_hall", "ชั้นในตู้เก็บของ", [3400, 7900, 3880, 8500], 0, 2900, "ลามิเนตขาว", WHITE, "A-12", conf="scaled"),
     # mezz (render 10)
-    B("bi_mezz_bookcase", "mz_study", "ตู้หนังสือกระจก + ตู้บนขาว + ตู้สูงขาว", [4900, 9800, 5300, 12200], 0, 2600, "ลามิเนตขาว + กระจก", WHITE, "render 10"),
+    B("bi_mezz_bookcase", "mz_study", "ตู้หนังสือกระจก + ตู้บนขาว + ตู้สูงขาว + โต๊ะในช่องตู้", [4900, 9800, 5300, 12200], 0, 2600, "ลามิเนตขาว + กระจก", WHITE, "render 10",
+      parts=[{"name": "ท็อปโต๊ะทำงานในช่องตู้", "box": [5300, 11000, 5850, 12150], "z": [720, 760], "colour_key": WHITE},
+             {"name": "ตู้ลิ้นชักใต้โต๊ะ", "box": [5300, 11650, 5800, 12150], "z": [0, 720], "colour_key": WHITE}],
+      note="โต๊ะทำงานอยู่ในช่องตู้หนังสือผนังตะวันตก (render 10) ไม่มีโต๊ะยาวริมกระจก D17"),
     # bedroom 3 (render 11-13)
     # bedroom 3: renders 11-13 are mirrored left-right against A-13/A-16 (see issues D1); positions below are mirrored back to the plan
-    B("bi_br3_tv_wall", "fl2_bedroom3", "ผนังทีวีขาว มุมโค้ง + ตู้บน", [100, 2700, 400, 5200], 0, 2800, "ลามิเนตขาว", "tv_wall_white", "render 11, A-16", radius=150,
-      parts=[{"name": "ชั้นวางทีวีไม้ลอย", "box": [100, 3000, 550, 4900], "z": [250, 550], "colour_key": WOOD}],
-      note="โซนดูทีวี ผนังตะวันตก ตำแหน่งคอนโซลตาม A-16"),
-    B("bi_br3_bed", "fl2_bedroom3", "เตียงไม้ลอย ไฟใต้ฐาน", [5680, 2950, 7550, 5150], 0, 450, "ลามิเนตไม้", WOOD, "A-16, render 12",
-      conf="scaled", led="ไฟซ่อนใต้ฐาน", note="ตำแหน่งตาม A-16 ยืนยันโดยเจ้าของบ้าน หน้าตาตามเรนเดอร์"),
-    B("bi_br3_headboard", "fl2_bedroom3", "ผนังหัวเตียงขาว + แผงบุหัวเตียง + โต๊ะข้างเตียงลอย", [7550, 2700, 7700, 5400], 0, 2800, "ลามิเนตขาว", WHITE, "render 12",
-      parts=[{"name": "แผงบุหัวเตียง", "box": [7500, 3300, 7550, 4800], "z": [450, 1300], "colour_key": WHITE},
-             {"name": "โต๊ะข้างเตียงลอย (เหนือ)", "box": [7150, 2750, 7550, 3250], "z": [350, 550], "colour_key": WHITE},
-             {"name": "โต๊ะข้างเตียงลอย (ใต้)", "box": [7150, 4850, 7550, 5350], "z": [350, 550], "colour_key": WHITE}]),
-    B("bi_br3_dresser", "fl2_bedroom3", "โต๊ะแป้ง + กระจก ปลายโค้ง", [3750, 5500, 4200, 6500], 0, 2000, "ลามิเนตไม้/ขาว", WOOD, "render 13", radius=200),
-    B("bi_br3_wardrobe", "fl2_bedroom3", "ตู้โชว์กระจก + ตู้เสื้อผ้าสูงไม้", [5250, 6000, 6150, 6600], 0, 2600, "ลามิเนตไม้ + กระจก", WOOD, "render 13"),
-    B("bi_br3_desk", "fl2_bedroom3", "โต๊ะทำงาน + ตู้บนขาว + ชั้นไฟ LED", [6150, 6050, 7700, 6600], 0, 2600, "ลามิเนตไม้/ขาว", WOOD, "render 12, 13",
-      led="ไฟซ่อนใต้ตู้บน", note="ทับแนวหน้าต่าง W9a ในแปลน ดู issues"),
+    # owner (step 3 review): renders 11-13 are NOT mirrored; bed zone and TV zone are swapped against A-16:
+    # bed in the west zone, headboard on the west wall, bed facing east towards the TV wall on the east wall
+    B("bi_br3_tv_wall", "fl2_bedroom3", "ผนังทีวีขาว มุมโค้ง + ตู้บน", [7400, 2700, 7700, 5200], 0, 2800, "ลามิเนตขาว", "tv_wall_white", "render 11, เจ้าของบ้าน", radius=150,
+      front=[-1, 0], parts=[{"name": "ชั้นวางทีวีไม้ลอย", "box": [7250, 3000, 7700, 4900], "z": [250, 550], "colour_key": WOOD}],
+      note="โซนดูทีวี ผนังตะวันออก (เจ้าของบ้านยืนยัน สลับกับ A-16)"),
+    B("bi_br3_bed", "fl2_bedroom3", "เตียงไม้ลอย ไฟใต้ฐาน", [250, 2950, 2120, 5150], 0, 450, "ลามิเนตไม้", WOOD, "render 12, 13, เจ้าของบ้าน",
+      conf="estimate", front=[1, 0], led="ไฟซ่อนใต้ฐาน", note="โซนตะวันตก หัวเตียงชิดผนังตะวันตก หันไปทางตะวันออก (เจ้าของบ้านยืนยัน)"),
+    B("bi_br3_headboard", "fl2_bedroom3", "ผนังหัวเตียงขาว + แผงบุหัวเตียง + โต๊ะข้างเตียงลอย", [100, 2700, 250, 5400], 0, 2800, "ลามิเนตขาว", WHITE, "render 12, เจ้าของบ้าน",
+      front=[1, 0],
+      parts=[{"name": "แผงบุหัวเตียง", "box": [250, 3300, 300, 4800], "z": [450, 1300], "colour_key": WHITE},
+             {"name": "โต๊ะข้างเตียงลอย (เหนือ)", "box": [250, 2750, 650, 3250], "z": [350, 550], "colour_key": WHITE},
+             {"name": "โต๊ะข้างเตียงลอย (ใต้)", "box": [250, 4850, 650, 5350], "z": [350, 550], "colour_key": WHITE}]),
+    B("bi_br3_dresser", "fl2_bedroom3", "โต๊ะแป้ง + กระจก ปลายโค้ง", [3140, 5550, 3590, 6550], 0, 2000, "ลามิเนตไม้/ขาว", WOOD, "render 13 (ผนังซ้ายของภาพ ใต้แนว D21)", radius=200, front=[-1, 0]),
+    B("bi_br3_wardrobe", "fl2_bedroom3", "ตู้โชว์กระจก + ตู้เสื้อผ้าสูงไม้", [2650, 7400, 3590, 7997], 0, 2600, "ลามิเนตไม้ + กระจก", WOOD, "render 12, 13 (ผนังหลังส่วน nook)", front=[0, -1]),
+    B("bi_br3_desk", "fl2_bedroom3", "โต๊ะทำงาน + ตู้บนขาว + ชั้นไฟ LED", [1700, 7450, 2650, 7997], 0, 2600, "ลามิเนตไม้/ขาว", WOOD, "render 12, 13",
+      front=[0, -1], led="ไฟซ่อนใต้ตู้บน"),
     B("bi_br3_nook_closet", "fl2_bedroom3", "ตู้เสื้อผ้าเปิด ราวแขวน (มุม nook)", [-600, 8050, 1700, 8650], 0, 2400, "ลามิเนตไม้", WOOD, "render 11 (มองผ่านช่องเปิด)"),
     # walk-in (render 14-16)
     B("bi_walkin_open_e", "fl2_walkin", "ตู้เปิดไม้ ราวแขวน ตะแกรงกางเกง", [10200, 4350, 10800, 6500], 0, 2400, "ลามิเนตไม้", WOOD, "A-16, render 14, 15"),
@@ -431,15 +437,15 @@ FURNITURE = [
     F("ff_car_1", "fl1_carport", "car", [4300, 10200, 6100, 14400], 1500, "A-15"),
     F("ff_car_2", "fl1_carport", "car", [6600, 10200, 8500, 14400], 1600, "A-15"),
     F("ff_car_3", "fl1_carport", "car", [10000, 10200, 11800, 14400], 1600, "A-15"),
-    F("ff_br3_bench", "fl2_bedroom3", "bench", [4730, 3080, 5320, 5090], 450, "A-16", note="ม้านั่งปลายเตียง"),
-    F("ff_br3_sofa", "fl2_bedroom3", "sofa", [2420, 3290, 3220, 5110], 800, "A-16", facing="west"),
-    F("ff_br3_lounge", "fl2_bedroom3", "lounge_chair", [1060, 2530, 1990, 3500], 800, "A-16", rot=30),
-    F("ff_br3_coffee", "fl2_bedroom3", "coffee_table", [1380, 3710, 2080, 4920], 400, "A-16"),
-    F("ff_br3_console", "fl2_bedroom3", "console", [85, 2970, 490, 4900], 750, "A-16", enabled=False, note="แทนด้วย built-in bi_br3_tv_wall ตำแหน่งเดียวกัน"),
+    F("ff_br3_bench", "fl2_bedroom3", "bench", [2200, 3080, 2750, 5090], 450, "A-16 (ย้ายตามเตียง)", note="ม้านั่งปลายเตียง"),
+    F("ff_br3_sofa", "fl2_bedroom3", "sofa", [4580, 3290, 5380, 5110], 800, "A-16 (สลับโซน)", facing="east"),
+    F("ff_br3_lounge", "fl2_bedroom3", "lounge_chair", [5810, 2530, 6740, 3500], 800, "A-16 (สลับโซน)", rot=-30),
+    F("ff_br3_coffee", "fl2_bedroom3", "coffee_table", [5720, 3710, 6420, 4920], 400, "A-16 (สลับโซน)"),
+    F("ff_br3_console", "fl2_bedroom3", "console", [7310, 2970, 7715, 4900], 750, "A-16", enabled=False, note="แทนด้วย built-in bi_br3_tv_wall ตำแหน่งเดียวกัน"),
     F("ff_br3_nook_chair", "fl2_bedroom3", "armchair", [300, 6900, 1100, 7700], 800, "A-16"),
     F("ff_br2_armchair", "fl2_bedroom2", "armchair_round", [3000, 9400, 3600, 10200], 750, "A-16"),
-    F("ff_mezz_desk", "mz_study", "desk_long", [5800, 11300, 8800, 11900], 750, "A-16"),
-    F("ff_mezz_chairs", "mz_study", "chair_row", [6000, 10800, 8600, 11250], 800, "A-16", count=3),
+    F("ff_mezz_desk_chair", "mz_study", "chair", [5900, 11350, 6400, 11850], 800, "render 10", facing="west"),
+    F("ff_mezz_armchair", "mz_study", "armchair", [7000, 10500, 7800, 11300], 800, "render 10", facing="west"),
 ]
 
 # ---------------- materials ----------------
@@ -520,9 +526,9 @@ CAMERAS = [
     {"render": "08-fl1-bedroom-02.jpg", "room": "fl1_bedroom1", "pos": [1700, 10650], "look": [1500, 13800], "fov_h": 80, "conf": "estimate"},
     {"render": "09-fl1-foyer-altar.jpg", "room": "fl1_hall", "pos": [4880, 8480], "look": [4880, 6700], "fov_h": 90, "conf": "estimate"},
     {"render": "10-mezzanine-study.jpg", "room": "mz_study", "pos": [9500, 11500], "look": [4900, 11000], "fov_h": 75, "conf": "estimate"},
-    {"render": "11-fl2-sitting-tv.jpg", "room": "fl2_bedroom3", "pos": [3450, 3950], "look": [100, 3950], "fov_h": 80, "conf": "estimate", "mirrored": True},
-    {"render": "12-fl2-master-bedroom-01.jpg", "room": "fl2_bedroom3", "pos": [3950, 4100], "look": [7700, 4050], "fov_h": 80, "conf": "estimate", "mirrored": True},
-    {"render": "13-fl2-master-bedroom-02.jpg", "room": "fl2_bedroom3", "pos": [6300, 2650], "look": [5300, 6600], "fov_h": 85, "conf": "estimate", "mirrored": True},
+    {"render": "11-fl2-sitting-tv.jpg", "room": "fl2_bedroom3", "pos": [3900, 4050], "look": [7700, 4050], "fov_h": 80, "conf": "estimate"},
+    {"render": "12-fl2-master-bedroom-01.jpg", "room": "fl2_bedroom3", "pos": [3500, 4100], "look": [100, 4050], "fov_h": 80, "conf": "estimate"},
+    {"render": "13-fl2-master-bedroom-02.jpg", "room": "fl2_bedroom3", "pos": [2900, 2650], "look": [2300, 8000], "fov_h": 85, "conf": "estimate"},
     {"render": "14-fl2-walkin-closet-01.jpg", "room": "fl2_walkin", "pos": [9400, 6400], "look": [9300, 4300], "fov_h": 80, "conf": "estimate"},
     {"render": "15-fl2-walkin-closet-02.jpg", "room": "fl2_walkin", "pos": [10100, 4700], "look": [8000, 6300], "fov_h": 80, "conf": "estimate"},
     {"render": "16-fl2-walkin-closet-03.jpg", "room": "fl2_walkin", "pos": [9500, 6450], "look": [9100, 4300], "fov_h": 75, "conf": "estimate"},
@@ -533,7 +539,8 @@ CAMERAS = [
 ]
 FIT_REJECT = {  # fits that matched the wrong wall on visual review (docs/compare.html); hand-placed camera kept
     "03-fl1-bathroom-01.jpg", "04-fl1-kitchen-01-cooking.jpg", "05-fl1-kitchen-02-laundry-sink.jpg",
-    "07-fl1-bedroom-01.jpg", "09-fl1-foyer-altar.jpg", "12-fl2-master-bedroom-01.jpg"}
+    "07-fl1-bedroom-01.jpg", "09-fl1-foyer-altar.jpg", "11-fl2-sitting-tv.jpg", "12-fl2-master-bedroom-01.jpg",
+    "13-fl2-master-bedroom-02.jpg", "10-mezzanine-study.jpg"}
 
 def finalize():
     lv = {r["id"]: r["level"] for r in ROOMS}
