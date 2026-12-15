@@ -1,0 +1,555 @@
+"""Compose data/house-data.json (step 1).
+
+Sources
+- walls: tools/extracted/walls-fl{1,2}-snapped.json (hatch of A-12/A-13 vectors, faces snapped to outline lines; see wallmask.py, wallrects.py, snapwalls.py)
+- columns: red strokes of A-12/A-13 (cols.py) and S-02..S-04
+- everything else read off the sheets by eye at 1:75 with the mm grid overlay (crop.py) and typed in below.
+
+Every item carries `src` (sheet) and, where not read from a dimension, `conf` = "measured" | "scaled" | "estimate".
+  measured: a written dimension on the drawing
+  scaled:   measured off the vector drawing (+-20 mm)
+  estimate: inferred (render, typical value); needs review
+Coordinates: mm, x from grid A to the right (east on sheet), y from grid 0 downward (toward the street, grid 9).
+Z: mm above road level +-0.00 (FFL values in the drawings are metres above the same datum).
+"""
+import json, os
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+J = lambda *p: os.path.join(ROOT, *p)
+
+GRID = {
+    "x": {"A": 0, "B": 3900, "C": 4800, "D": 6160, "E": 7900, "F": 9500, "G": 9700, "H": 10800},
+    "y": {"0": 0, "1": 2400, "2": 6600, "3": 8300, "4": 9600, "5": 9650, "6": 12300, "7": 12700, "8": 13100, "9": 13800},
+}
+
+FLOORS = [
+    {"id": "FL1", "name": "ชั้น 1", "ffl": 400, "slab_thk": 100, "ceiling_default": 2900, "src": "A-12, A-21..A-23",
+     "note": "FFL ภายใน +0.40 / ห้องน้ำ +0.37 (โซนอาบน้ำ +0.35) / จอดรถ +0.15 / ซักล้าง +0.30 / ทางลาด +0.10"},
+    {"id": "MEZZ", "name": "ชั้นลอย", "ffl": 3280, "slab_thk": 100, "ceiling_default": 3520, "src": "A-13, A-21..A-23",
+     "note": "ฝ้าสูงสุด 4.30 จากพื้นชั้นลอย ตามรูปตัด"},
+    {"id": "FL2", "name": "ชั้น 2", "ffl": 4000, "slab_thk": 100, "ceiling_default": 2800, "src": "A-13, A-21..A-23",
+     "note": "ห้องน้ำ +3.97 (อาบน้ำ/อ่าง +3.95) / ระเบียง +3.90 / ระเบียงชั้นลอย +3.18"},
+    {"id": "ROOF", "name": "หลังคา", "top_beam": 7200, "roof_low": 8380, "roof_high": 8660, "column_top": 8860,
+     "src": "A-14, A-17..A-23", "note": "อะเส +7.20, หลังคาสูงสุด +8.66 (A-14 เขียน +8.56 ดู issues)"},
+]
+LEVELS = {
+    "road": 0, "ramp": 100, "carport": 150, "wash_yard": 300, "store_under_stair": 300, "porch_033": 330,
+    "bath_fl1": 370, "shower_fl1": 350, "fl1": 400, "landing_low": 760, "landing_mid": 2560,
+    "mezz_balcony": 3180, "mezz": 3280, "slab_sw": 3130, "planter_top_a": 3580, "planter_top_b": 3630,
+    "balcony": 3900, "shower_fl2": 3950, "bath_fl2": 3970, "fl2": 4000, "top_beam": 7200, "roof_top": 8660,
+}
+
+# ---------------- rooms ----------------
+def R(id, floor, name, poly, level, ceiling, floor_mat, ceil_mat, src="A-12", conf="scaled", note=None, **kw):
+    d = {"id": id, "floor": floor, "name": name, "polygon": poly, "level": level, "ceiling_height": ceiling,
+         "floor_finish": floor_mat, "ceiling_finish": ceil_mat, "src": src, "conf": conf}
+    if note: d["note"] = note
+    d.update(kw)
+    return d
+
+ROOMS = [
+    # FL1
+    R("fl1_dining", "FL1", "ทานอาหาร", [[100, 2500], [3850, 2500], [3850, 6300], [100, 6300]], 400, 2900, 3, 2,
+      note="ห้องเดียวกับรับแขก (open plan 7.60 x 3.80) แบ่งเส้นที่ x=3850 เพื่อแยกป้าย", dims_on_drawing={"w": 7600, "d": 3800}),
+    R("fl1_living", "FL1", "รับแขก/พักผ่อน", [[3850, 2500], [7700, 2500], [7700, 6500], [5650, 6500], [5650, 6270], [3850, 6270]], 400, 2900, 3, 2),
+    R("fl1_kitchen", "FL1", "ครัว", [[8000, 2500], [10800, 2500], [10800, 6600], [8000, 6600]], 400, 2880, 3, 3,
+      dims_on_drawing={"w": 2800, "d": 4000}, note="ฝ้าครัวคำนวณจาก +3.28-0.40 ตามรูปตัด (ไม่มีตัวเลขตรง)", ceiling_conf="estimate"),
+    R("fl1_wash", "FL1", "ซักล้าง", [[7900, -500], [10900, -500], [10900, 1600], [10200, 1600], [10200, 2400], [7900, 2400]], 300, None, 4, 4,
+      dims_on_drawing={"w": 3100, "d": 2900}, note="กึ่งภายนอก มีหลังคาคลุม ผนังบล็อกช่องลม ALH ด้านตะวันตก, ช่องชาฟท์ 0.70x0.90 มุมตะวันออก"),
+    R("fl1_hall", "FL1", "โถง", [[3900, 6700], [7850, 6700], [7850, 8400], [6040, 8400], [6040, 8500], [3900, 8500]], 400, 2230, 3, 2,
+      dims_on_drawing={"w": 5600, "d": 1800}, note="ฝ้า 2.23/2.37 ตามรูปตัด ส่วนเหนือบันไดเป็นช่องโล่งสูงถึง +6.25"),
+    R("fl1_corridor", "FL1", "ทางเดินห้องนอน 1", [[2200, 6400], [3300, 6400], [3300, 7800], [3370, 7800], [3370, 9650], [3900, 9650], [3900, 10450], [2200, 10450]], 400, 2600, 3, 2,
+      conf="scaled", note="กว้าง 1.10 (บน) / 1.70 (ล่าง) ไม่มีป้ายห้อง ใช้วัสดุตามโถง"),
+    R("fl1_bath2", "FL1", "ห้องน้ำ 2 (บน)", [[0, 6400], [2100, 6400], [2100, 8000], [0, 8000]], 370, 2600, 5, 3,
+      dims_on_drawing={"w": 2100, "d": 1600}, note="ตรงกับรายละเอียด WC-2 (A-37)"),
+    R("fl1_basin", "FL1", "อ่างล้างมือหน้าห้องน้ำ", [[0, 8100], [2100, 8100], [2100, 9400], [0, 9400]], 400, 2600, 3, 2,
+      conf="estimate", note="ไม่มีป้ายห้อง ระดับพื้นไม่ระบุ ใช้ +0.40"),
+    R("fl1_bath1", "FL1", "ห้องน้ำ 1 (ล่าง)", [[100, 9400], [2100, 9400], [2100, 10400], [100, 10400]], 370, 2600, 5, 3,
+      dims_on_drawing={"w": 2600, "d": 2200}, note="ตรงกับ WC-1 (A-36) ฝักบัว +0.35 ฝั่งตะวันออก"),
+    R("fl1_shaft_w", "FL1", "ช่องท่อ/ชาฟท์", [[-600, 9500], [0, 9500], [0, 10200], [-600, 10200]], 400, None, None, None, conf="scaled"),
+    R("fl1_bedroom1", "FL1", "ห้องนอน 1", [[100, 10450], [3900, 10450], [3900, 13800], [100, 13800]], 400, 2900, 6, 2,
+      dims_on_drawing={"w": 3900, "d": 3300}),
+    R("fl1_closet_hall", "FL1", "ตู้เก็บของโถง (D16)", [[3400, 7900], [3880, 7900], [3880, 8500], [3400, 8500]], 400, 2900, 3, 2, conf="scaled"),
+    R("fl1_garage_store", "FL1", "เก็บของโรงรถ (D12)", [[3400, 8700], [3880, 8700], [3880, 9600], [3400, 9600]], 330, 2900, 4, 1, conf="scaled"),
+    R("fl1_porch", "FL1", "ชานหน้าประตู +0.33", [[3900, 8700], [6040, 8700], [6040, 9600], [3900, 9600]], 330, 2930, 1, 1, conf="scaled"),
+    R("fl1_landing", "FL1", "ชานพักบันได +0.76", [[6040, 8400], [7240, 8400], [7240, 9500], [6040, 9500]], 760, None, 2, 2,
+      dims_on_drawing={"w": 1200, "d": 1100}),
+    R("fl1_ramp", "FL1", "ทางลาด/ลานบริการ", [[8000, 6700], [10800, 6700], [10800, 8200], [8000, 8200]], 100, None, 1, 4,
+      dims_on_drawing={"w": 2400, "d": 1500}, note="ภายนอก A-12 เขียน 'ทางลาด' ดู issues"),
+    R("fl1_store", "FL1", "เก็บของใต้บันได", [[9600, 8400], [10800, 8400], [10800, 9500], [9600, 9500]], 300, 2030, 4, 1),
+    R("fl1_carport", "FL1", "จอดรถ", [[4000, 9600], [12400, 9600], [12400, 14600], [4000, 14600]], 150, 2930, 1, 1,
+      dims_on_drawing={"w": 8400, "d": 5000}, note="กว้าง 5.40 + 2.80, ฝ้า 2.93/2.43/2.78 ตามตำแหน่ง"),
+    # MEZZ
+    R("mz_study", "MEZZ", "ชั้นลอย", [[4900, 9700], [9600, 9700], [9600, 10300], [10700, 10300], [10700, 12300], [4900, 12300]], 3280, 3520, 6, 2,
+      src="A-13", dims_on_drawing={"w": 5800, "d": 2550}),
+    R("mz_balcony", "MEZZ", "ระเบียงชั้นลอย", [[4900, 12350], [10500, 12350], [10500, 13600], [4900, 13600]], 3180, None, 4, 4,
+      src="A-13", dims_on_drawing={"w": 5600, "d": 1300}),
+    # FL2
+    R("fl2_bedroom3", "FL2", "ห้องนอน 3", [[100, 2500], [7700, 2500], [7700, 6600], [3700, 6600], [3700, 8000], [1700, 8000], [1700, 8650], [-600, 8650], [-600, 6600], [100, 6600]],
+      4000, 2800, 6, 2, src="A-13", dims_on_drawing={"w": 7600, "d": 4000, "nook_w": 4200},
+      note="ห้องใหญ่ชั้น 2 (render 11-13) รวมมุม nook ทิศใต้-ตะวันตก ไม่มีผนังกั้น nook ดู issues"),
+    R("fl2_bath4", "FL2", "ห้องน้ำ 4", [[8000, 900], [10800, 900], [10800, 4100], [8000, 4100]], 3970, 2700, 5, 3,
+      src="A-13, A-39", dims_on_drawing={"w": 2800, "d": 3200}, note="โซนอ่างอาบน้ำ y 900..2400 (+3.95)"),
+    R("fl2_walkin", "FL2", "แต่งตัว", [[8000, 4300], [10800, 4300], [10800, 6600], [8000, 6600]], 4000, 2800, 6, 2,
+      src="A-13", dims_on_drawing={"w": 2100, "d": 2400}),
+    R("fl2_hall", "FL2", "โถง", [[3900, 6700], [6550, 6700], [6550, 8650], [4800, 8650], [4800, 9300], [3450, 9300], [3450, 8100], [3900, 8100]],
+      4000, 2800, 6, 2, src="A-13", dims_on_drawing={"w": 3200, "d": 2600}),
+    R("fl2_bedroom2", "FL2", "ห้องนอน 2", [[1800, 8100], [3350, 8100], [3350, 9400], [4800, 9400], [4800, 13050], [100, 13050], [100, 11700], [1800, 11700]],
+      4000, 2800, 6, 2, src="A-13", dims_on_drawing={"w": 3000, "d": 4900, "w_south": 4600}),
+    R("fl2_bath3", "FL2", "ห้องน้ำ 3", [[-600, 8750], [1700, 8750], [1700, 11650], [0, 11650], [0, 10200], [-600, 10200]], 3970, 2700, 5, 2,
+      src="A-13, A-38", dims_on_drawing={"w": 2300, "d": 2850}),
+    R("fl2_balcony_n", "FL2", "ระเบียงทิศเหนือ", [[0, 1500], [7300, 1500], [7300, 2300], [0, 2300]], 3900, None, 4, 4,
+      src="A-13, A-42", conf="scaled", dims_on_drawing={"d": 900}, note="ราวกันตก 7.20 ม. ตาม A-42"),
+    R("fl2_balcony_sw", "FL2", "ระเบียงห้องนอน 2", [[0, 13150], [4750, 13150], [4750, 13800], [0, 13800]], 3900, None, 4, 4,
+      src="A-13", dims_on_drawing={"d": 700}),
+]
+
+# ---------------- walls ----------------
+WALL_TOP = {"FL1": 4000, "FL2": 7200}
+WALL_BASE = {"FL1": 400, "FL2": 4000}
+
+def load_walls(fl, fn):
+    out = []
+    for i, w in enumerate(json.load(open(J("tools", "extracted", fn)))):
+        t = (w["x1"] - w["x0"]) if w["o"] == "v" else (w["y1"] - w["y0"])
+        wtype = "light" if w["cross"] > 0.5 else "brick"
+        out.append({
+            "id": f"{fl.lower()}_w{i:02d}", "floor": fl, "rect": [w["x0"], w["y0"], w["x1"], w["y1"]],
+            "orient": w["o"], "thk": t, "base": WALL_BASE[fl], "top": WALL_TOP[fl], "type": wtype,
+            "src": "A-12" if fl == "FL1" else "A-13",
+            "conf": "scaled" if w["ok"] else "estimate",
+        })
+    return out
+
+WALLS = load_walls("FL1", "walls-fl1-snapped.json") + load_walls("FL2", "walls-fl2-snapped.json")
+WALLS += [
+    {"id": "fl1_breeze", "floor": "FL1", "rect": [7700, 400, 7900, 2300], "orient": "v", "thk": 200, "base": 300, "top": 4000,
+     "type": "breeze_block", "finish": "wall-3 บล็อกช่องลม ALH 29x9 หนา 9 ซม.", "src": "A-12, A-03", "conf": "scaled",
+     "note": "ผนังด้านตะวันตกของซักล้าง ความสูงเต็มชั้น (ประมาณ)"},
+]
+# per-wall finish overrides (by location); default finish set per room in MATERIALS
+WALL_NOTES = {
+    "fl1_w03": "ผนังเบายิปซัม (wall-5) หลังผนังทีวี ห้องรับแขก",
+    "fl1_w13": "ผนังเบา (wall-5) ด้านห้องรับแขก ของผนังคู่ หิ้งพระ/ช่องเก็บบานเลื่อน D6",
+    "fl1_w09": "ผนังก่ออิฐ ครัว ทาสี (wall-4)",
+    "fl2_w11": "ผนังเบา ผนังทีวี ห้องนอน 3",
+}
+for w in WALLS:
+    if w["id"] in WALL_NOTES: w["note"] = WALL_NOTES[w["id"]]
+
+# ---------------- columns ----------------
+def cols(fl, lst, src):
+    out = []
+    for i, (x, y, w, d) in enumerate(lst):
+        out.append({"id": f"{fl.lower()}_c{i:02d}", "floor": fl, "center": [x, y], "size": [w, d],
+                    "base": WALL_BASE[fl] if fl != "FL1" else 0, "top": 4000 if fl == "FL1" else 8860,
+                    "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง", "src": src, "conf": "scaled"})
+    return out
+C1, C2, C3 = (200, 200), (200, 300), (200, 400)
+COLS = cols("FL1", [
+    (0, 2400, *C1), (3900, 2400, *C1), (7900, 2400, *C1), (10800, 2400, *C1),
+    (0, 6600, *C1), (3900, 6600, *C1), (7900, 6600, *C1), (10800, 6600, *C1),
+    (7900, 8300, *C1), (9700, 8300, *C1), (10800, 8300, *C1),
+    (3900, 9600, *C2), (9500, 9600, *C1), (10800, 9600, *C1), (0, 9650, *C2),
+    (9500, 12300, *C3), (3900, 12300, *C2), (0, 13100, *C3), (3900, 13100, *C3), (0, 13800, *C1), (3900, 13800, *C1),
+], "A-12, S-02") + cols("FL2", [
+    (0, 2400, *C1), (3900, 2400, *C1), (7900, 2400, *C1), (10800, 2400, *C1),
+    (0, 6600, *C1), (3900, 6600, *C1), (7900, 6600, *C1), (10800, 6600, *C1),
+    (10800, 8300, *C1), (0, 9600, *C1), (4800, 9600, *C1), (10800, 9600, *C1),
+    (4800, 12300, *C2), (10800, 12300, *C2), (0, 12700, *C1), (10800, 13050, *C2), (0, 13060, 200, 280), (4800, 13720, 200, 350),
+], "A-13, S-03")
+
+# ---------------- openings ----------------
+FRAME_ALU = "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง"
+def O(id, code, floor, rect, sill, head, op, src, conf="scaled", **kw):
+    d = {"id": id, "code": code, "floor": floor, "rect": rect, "sill": sill, "head": head, "operation": op, "src": src, "conf": conf}
+    d.update(kw)
+    return d
+
+OPENINGS = [
+    # ---- FL1 doors ----
+    O("fl1_d1", "D1", "FL1", [7850, 6750, 7950, 8250], 400, 6250, "swing+fixed", "A-24, A-12", conf="estimate",
+      width_schedule=2900, height_schedule=2800, leaf_width=1200, swing={"hinge": [7900, 8250], "into": "fl1_ramp", "dir": "out"},
+      frame=FRAME_ALU, glass="กระจกนิรภัยเทมเปอร์", note="ผนังกระจกสูงถึง +6.25 เหนือบันได ความกว้างบนแปลน 1.50 ไม่ตรงตาราง 2.90 ดู issues"),
+    O("fl1_d2", "D2", "FL1", [4380, 8500, 5380, 8700], 400, 2650, "swing", "A-24, A-12",
+      width_schedule=1000, height_schedule=2250, swing={"hinge": [5380, 8700], "dir": "out", "into": "fl1_porch"},
+      frame="ประตูเหล็ก/โรงงาน พร้อมกุญแจคีย์การ์ด", note="ประตูทางเข้าหลัก"),
+    O("fl1_d3", "D3", "FL1", [9800, 8200, 10700, 8400], 300, 2250, "swing", "A-25, A-12",
+      width_schedule=900, height_schedule=1950, swing={"hinge": [10700, 8200], "dir": "out", "into": "fl1_ramp"},
+      frame=FRAME_ALU, note="ห้องเก็บของใต้บันได"),
+    O("fl1_d4", "D4", "FL1", [7900, 5450, 8000, 6450], 400, 2650, "slide", "A-25, A-12",
+      width_schedule=1000, height_schedule=2250, panels=1, track_side="hall", frame=FRAME_ALU, note="บานเลื่อนกระจก ครัว-โถง ราง x 2.90 vary"),
+    O("fl1_d5", "D5", "FL1", [2200, 7800, 3300, 7900], 400, 2650, "swing", "A-26, A-12", conf="estimate",
+      width_schedule=1000, height_schedule=2250, swing={"hinge": [3300, 7850], "dir": "in", "into": "fl1_corridor"},
+      frame="ไม้ HDF ลามิเนต หนา 40 มม.", note="ตำแหน่ง/ทิศเปิดอ่านจากเส้นโค้งไม่ชัด ดู issues"),
+    O("fl1_d5_1", "D5.1", "FL1", [2100, 6420, 2200, 7350], 370, 2620, "swing", "A-26, A-12", conf="estimate",
+      width_schedule=1000, height_schedule=2250, swing={"hinge": [2200, 6420], "dir": "out", "into": "fl1_corridor"},
+      frame="ไม้ทนน้ำ", note="ตารางระบุ ห้องน้ำ 1 แต่แปลนอยู่ที่ห้องน้ำบน (ห้องน้ำ 2) ดู issues"),
+    O("fl1_d6", "D6", "FL1", [5650, 6450, 7700, 6600], 400, 2650, "slide", "A-26, A-12", conf="estimate",
+      width_schedule=2500, height_schedule=2250, panels=2, frame="อลูมิเนียมกรอบบรอนซ์ กระจกใส (render 09)", note="2 บานเลื่อนเก็บเข้าช่องผนังคู่ x 3900..5600"),
+    O("fl1_d7a", "D7", "FL1", [225, 2300, 3725, 2500], 400, 3300, "slide+fixed", "A-27, A-12",
+      width_schedule=3500, height_schedule=2900, panels=3, frame=FRAME_ALU, note="ผนังกระจกทิศเหนือ ห้องทานอาหาร"),
+    O("fl1_d7b", "D7", "FL1", [4050, 2300, 7550, 2500], 400, 3300, "slide+fixed", "A-27, A-12",
+      width_schedule=3500, height_schedule=2900, panels=3, frame=FRAME_ALU, note="ผนังกระจกทิศเหนือ ห้องรับแขก"),
+    O("fl1_d8", "D8", "FL1", [8600, 2300, 10200, 2500], 400, 2650, "slide", "A-27, A-12",
+      width_schedule=1600, height_schedule=2250, panels=2, frame=FRAME_ALU, note="ครัว-ซักล้าง"),
+    O("fl1_d9", "D9", "FL1", [2560, 6300, 3760, 6400], 400, 2650, "pocket_slide", "A-28, A-12", conf="scaled",
+      width_schedule=1200, height_schedule=2250, panels=1, frame="ไม้", note="ความสูงไม่ได้ระบุชัด ใช้ 2.25"),
+    O("fl1_d10", "D10", "FL1", [9600, 9500, 10700, 9600], 150, 2450, "double_swing", "A-28, A-12",
+      width_schedule=1100, height_schedule=2300, swing={"dir": "out", "into": "fl1_carport"}, frame=FRAME_ALU,
+      note="บน 2.00 + เกล็ด 0.30"),
+    O("fl1_d12", "D12", "FL1", [3880, 8750, 3980, 9550], 330, 3230, "bifold", "A-29, A-12",
+      width_schedule=750, height_schedule=2900, frame="อลูมิเนียม", note="บาน 2.00 + เกล็ด 0.90"),
+    O("fl1_d14", "D14", "FL1", [-100, 10700, 100, 12600], 400, 2650, "slide", "A-30, A-12",
+      width_schedule=1900, height_schedule=2250, panels=2, frame=FRAME_ALU, glass="ติดฟิล์มฝ้า"),
+    O("fl1_d15", "D15", "FL1", [-100, 2725, 100, 5525], 400, 3300, "slide", "A-30, A-12",
+      width_schedule=2800, height_schedule=2900, panels=2, frame=FRAME_ALU, note="ห้องทานอาหาร ทิศตะวันตก"),
+    O("fl1_d16", "D16", "FL1", [3880, 7900, 3980, 8500], 400, 3300, "bifold", "A-31, A-12",
+      width_schedule=600, height_schedule=2900, frame="ไม้", note="บาน 2.00 + เกล็ด 0.90"),
+    O("fl1_d11a", "D11A", "FL1", [2100, 9450, 2200, 10350], 370, 2620, "slide", "A-29, A-12",
+      width_schedule=900, height_schedule=2250, panels=1, frame="ไม้", note="ตารางระบุใช้ที่ห้องน้ำ 2,3"),
+    # ---- FL1 windows ----
+    O("fl1_w1", "W1", "FL1", [6050, 9450, 7750, 9550], 760 + 900, 760 + 900 + 1230, "fixed", "A-33, A-12",
+      width_schedule=1700, height_schedule=1230, frame=FRAME_ALU, glass="กระจกฝ้า", note="วัดสูงจากชานพัก +0.76"),
+    O("fl1_w2", "W2", "FL1", [2950, 13800, 3750, 13900], 650, 2650, "awning+fixed", "A-33, A-12",
+      width_schedule=800, height_schedule=2000, frame=FRAME_ALU),
+    O("fl1_w3", "W3", "FL1", [8050, 6550, 10250, 6650], 650, 2650, "fixed+awning", "A-33, A-12",
+      width_schedule=2200, height_schedule=2000, frame=FRAME_ALU),
+    O("fl1_w4", "W4", "FL1", [7990, 2350, 8490, 2450], 650, 2650, "awning+fixed", "A-34, A-12",
+      width_schedule=500, height_schedule=2000, frame=FRAME_ALU),
+    O("fl1_w5a", "W5", "FL1", [-100, 6800, 0, 7900], 620, 2620, "awning+fixed", "A-34, A-12",
+      width_schedule=1100, height_schedule=2000, frame=FRAME_ALU, glass="ฝ้า", note="ห้องน้ำบน"),
+    O("fl1_w5b", "W5", "FL1", [-100, 8450, 0, 9550], 620, 2620, "awning+fixed", "A-34, A-12",
+      width_schedule=1100, height_schedule=2000, frame=FRAME_ALU, glass="ฝ้า", note="โซนอ่างล้างมือ/ห้องน้ำล่าง"),
+    # ---- FL2 doors ----
+    O("fl2_d1_upper", "D1", "FL2", [7900, 6700, 8000, 8300], 4000, 6250, "fixed", "A-24, A-13", conf="estimate",
+      frame=FRAME_ALU, note="กระจกส่วนบนของ D1 ต่อจากชั้น 1"),
+    O("fl2_glass_stair_n", "GL", "FL2", [7950, 8200, 10700, 8300], 4000, 6250, "fixed", "A-13", conf="estimate",
+      frame=FRAME_ALU, note="ผนังกระจกเหนือบันได (เส้นกรอบมีเสาเอ็นที่ x 8700, 9500, 10500) ไม่มีในตาราง"),
+    O("fl2_d5_br3", "D5", "FL2", [4230, 6550, 5230, 6650], 4000, 6250, "swing", "A-26, A-13",
+      width_schedule=1000, height_schedule=2250, swing={"hinge": [4230, 6600], "dir": "in", "into": "fl2_bedroom3"},
+      frame="ไม้ HDF ลามิเนต หนา 40 มม."),
+    O("fl2_d5_br2", "D5", "FL2", [3300, 8150, 3400, 9150], 4000, 6250, "swing", "A-26, A-13",
+      width_schedule=1000, height_schedule=2250, swing={"hinge": [3350, 8150], "dir": "in", "into": "fl2_bedroom2"},
+      frame="ไม้ HDF ลามิเนต หนา 40 มม."),
+    O("fl2_d11", "D11", "FL2", [8700, 4100, 9700, 4300], 3970, 6870, "slide", "A-29, A-13",
+      width_schedule=1000, height_schedule=2850, panels=1, track_side="walkin", frame="ไม้"),
+    O("fl2_d13", "D13", "FL2", [150, 2300, 2450, 2500], 4000, 6250, "slide", "A-29, A-13",
+      width_schedule=2300, height_schedule=2250, panels=2, frame=FRAME_ALU),
+    O("fl2_d17", "D17", "MEZZ", [4900, 12250, 10500, 12350], 3280, 7580, "slide+fixed", "A-31, A-13",
+      width_schedule=5600, height_schedule=2800, panels=4, frame=FRAME_ALU, note="บานเลื่อน 4.40 + ช่องแสงตาย 1.05, ช่องแสงบนถึง 4.30 vary"),
+    O("fl2_d18", "D18", "FL2", [800, 13000, 4700, 13100], 4000, 6400, "slide+fixed", "A-31, A-13",
+      width_schedule=3900, height_schedule=2400, panels=3, frame=FRAME_ALU, note="เลื่อน 2.10 + ตาย 1.65 + ช่องแสงบน 0.65 vary"),
+    O("fl2_d19", "D19", "FL2", [700, 11600, 1600, 11700], 3970, 6220, "swing", "A-32, A-13",
+      width_schedule=900, height_schedule=2250, swing={"hinge": [1600, 11650], "dir": "in", "into": "fl2_bath3"}, frame="ไม้"),
+    O("fl2_d20", "D20", "FL2", [4000, 2300, 7000, 2500], 4000, 6250, "slide", "A-32, A-13",
+      width_schedule=3000, height_schedule=2250, panels=2, frame=FRAME_ALU, note="ตารางระบุ 'ห้องนอน 4' แต่อยู่ที่ห้องนอน 3"),
+    O("fl2_d21", "D21", "FL2", [3650, 2550, 3750, 5450], 4000, 6800, "slide_partition", "A-32, A-13", conf="estimate",
+      width_schedule=2900, height_schedule=2800, panels=3, stack_at=[3650, 5400, 3750, 6450], frame=FRAME_ALU,
+      note="บนแปลนเห็นเฉพาะบานที่เก็บซ้อนที่ y 5400..6450 ตำแหน่งตอนปิดเป็นการตีความ ดู issues"),
+    # ---- FL2 windows ----
+    O("fl2_w6_bath3", "W6", "FL2", [-100, 10400, 100, 10900], 3970 + 1800, 3970 + 2300, "awning", "A-35, A-13",
+      width_schedule=500, height_schedule=500, frame=FRAME_ALU, glass="ฝ้า"),
+    O("fl2_w7", "W7", "FL2", [-100, 5300, 100, 5900], 4250, 6250, "awning+fixed", "A-35, A-13",
+      width_schedule=600, height_schedule=2000, frame=FRAME_ALU),
+    O("fl2_w8", "W8", "FL2", [7800, 1050, 8000, 2350], 4220, 6220, "awning+fixed", "A-35, A-13",
+      width_schedule=1300, height_schedule=2000, frame=FRAME_ALU, glass="ฝ้า", note="ตารางระบุ 'ห้องน้ำ 5' แต่อยู่ห้องน้ำ 4 โซนอ่าง"),
+    O("fl2_w9a", "W9", "FL2", [6800, 6550, 7700, 6650], 4250, 6250, "awning+fixed", "A-35, A-13",
+      width_schedule=900, height_schedule=2000, frame=FRAME_ALU, note="มองลงช่องโล่งบันได"),
+    O("fl2_w9b", "W9", "FL2", [9200, 6550, 10100, 6650], 4250, 6250, "awning+fixed", "A-35, A-13",
+      width_schedule=900, height_schedule=2000, frame=FRAME_ALU, note="ห้องแต่งตัว มองออกลานบริการ"),
+    # ---- openings without door ----
+    O("fl2_walkin_open", "OPEN", "FL2", [7700, 5500, 8000, 6500], 4000, 6250, "open", "A-13", conf="scaled",
+      note="ช่องเปิดเข้าห้องแต่งตัวจากห้องนอน 3 (render 11)"),
+]
+
+# ---------------- stair / voids ----------------
+STAIR = {
+    "id": "stair", "src": "A-40, A-12, A-13, A-21..A-23",
+    "risers_total": 20, "riser": 180, "tread": 260, "tread_upper": 300,
+    "flights": [
+        {"id": "f1", "from_level": 400, "to_level": 760, "risers": 2, "dir": "+y", "rect": [6040, 8100, 7240, 8400], "conf": "scaled",
+         "note": "จากโถงขึ้นชานพัก +0.76"},
+        {"id": "f2", "from_level": 760, "to_level": 2560, "risers": 10, "dir": "+x", "rect": [7240, 8400, 9580, 9500], "width": 1100, "conf": "scaled"},
+        {"id": "f3", "from_level": 2560, "to_level": 3280, "risers": 4, "dir": "+y", "rect": [9600, 9600, 10700, 10300], "conf": "scaled",
+         "note": "ชานพักขึ้นชั้นลอย ลูกนอน 0.26"},
+        {"id": "f4", "from_level": 3280, "to_level": 4000, "risers": 4, "dir": "-y", "rect": [5400, 8650, 6500, 9650], "width": 1100, "conf": "estimate",
+         "note": "ชั้นลอยขึ้นชั้น 2 ลูกนอน 0.30 (ตำแหน่งจาก A-13)"},
+    ],
+    "landings": [
+        {"level": 760, "rect": [6040, 8400, 7240, 9500]},
+        {"level": 2560, "rect": [9580, 8400, 10700, 9500], "note": "A-13 เขียน +2.46 ดู issues"},
+    ],
+    "handrail": {"material": "ไม้จริงสีธรรมชาติ 1\"x2\" / 1.5\"", "height": 900},
+    "balusters": {"material": "เหล็กแบน 12 มม. @0.10 ทาสีบรอนซ์", "height": 900},
+    "finish": "floor-2 Smart Matt 22 มม. (ไม้ลามิเนตตามเรนเดอร์)",
+}
+VOIDS = [
+    {"id": "void_stair", "floor": "FL2", "polygon": [[6550, 6700], [7900, 6700], [7900, 8300], [10700, 8300], [10700, 9550], [6550, 9550]],
+     "src": "A-13", "conf": "scaled", "note": "ช่องโล่งบันได/โถงสูง 2 ชั้น"},
+]
+RAILINGS = [
+    {"id": "rail_void_w", "floor": "FL2", "path": [[6550, 6700], [6550, 8650]], "height": 900, "type": "steel_flat_bar", "src": "A-13, A-40", "conf": "estimate"},
+    {"id": "rail_mezz_stair", "floor": "MEZZ", "path": [[4900, 9650], [9580, 9650]], "height": 900, "type": "timber_slat",
+     "src": "A-13, render 10", "conf": "estimate", "note": "render 10 ราวระแนงไม้"},
+    {"id": "rail_balcony_n", "floor": "FL2", "path": [[50, 1500], [7250, 1500]], "height": 900, "type": "steel_flat_bar",
+     "spec": "เหล็กแบน 75x6 / 50x6 @0.12/0.07", "src": "A-42"},
+    {"id": "rail_balcony_sw", "floor": "FL2", "path": [[0, 13800], [4750, 13800]], "height": 900, "type": "acrylic_panel",
+     "spec": "อะคริลิก ShinkoLite Noble Green Heat Cut", "src": "A-41"},
+    {"id": "rail_mezz_balcony", "floor": "MEZZ", "path": [[4900, 13600], [10500, 13600]], "height": 1100, "type": "steel_rail",
+     "spec": "เหล็กกัลวาไนซ์ 1.5\"x3\"", "src": "A-41"},
+]
+BALCONIES = [r["id"] for r in ROOMS if "balcony" in r["id"]]
+PLANTERS = [
+    {"id": "planter_s_w", "floor": "FL2", "rect": [0, 13850, 4800, 14350], "top": 3630, "bottom": 3130, "src": "A-13, A-14, A-41", "conf": "estimate",
+     "note": "กระบะต้นไม้ค.ส.ล. กันซึม มุมตัด"},
+    {"id": "planter_s_e", "floor": "MEZZ", "rect": [4900, 13700, 9400, 14200], "top": 3580, "bottom": 3080, "src": "A-13, A-41", "conf": "estimate"},
+    {"id": "planter_corner_e", "floor": "FL2", "rect": [9400, 13400, 10800, 14200], "top": 4500, "bottom": 3080, "src": "A-13, cover", "conf": "estimate",
+     "note": "กระบะต้นไม้มุมโค้งด้านหน้า (ปลูกต้นไม้ใหญ่ตามภาพปก)"},
+]
+CANOPIES = [
+    {"id": "canopy_wash", "floor": "FL1", "polygon": [[7700, -600], [11000, -600], [11000, 2400], [7700, 2400]], "level": 3300,
+     "src": "A-12 (เส้นประหลังคา), A-21", "conf": "estimate", "note": "หลังคาคลุมซักล้าง"},
+]
+ROOF = {
+    "type": "mono_pitch", "material": "เมทัลชีท Snaplock SCG 0.35 มม. พร้อมฉนวน", "slope_deg": 4, "high_side": "south", "low_side": "north",
+    "outline": [[-900, 1150], [7300, 1150], [7300, 450], [11400, 450], [11400, 8500], [10900, 8500], [10900, 14300], [-900, 14300]],
+    "level_low": 8380, "level_high": 8660, "eave_n": 1250, "eave_s": 500, "fascia": "เหล็กรางน้ำ C", "src": "A-14, A-17..A-23", "conf": "scaled",
+    "note": "เส้นขอบหลังคาประมาณจาก A-14 ระดับต่ำคำนวณจากความชัน 4 องศา",
+}
+FACADE = [
+    {"id": "louvre_box", "type": "louvre", "material": "อลูมิเนียมลายไม้ 2\"x3\" โครง 2\"x6\"", "colour_key": "ext_soffit_beige",
+     "path": [[-1050, 12500], [-1050, 14400], [-550, 14950], [4250, 14950], [4750, 14450], [4750, 14100]], "base": 3900, "height": 3650, "slats": 16, "spacing": 250,
+     "src": "A-43, A-17, cover", "conf": "estimate", "note": "แนวจากเส้นประใน A-13 (ห่อด้านตะวันตกและด้านหน้าห้องนอน 2) A-43 ระบุยาว 5.16 มุมตัด 0.48 ความยาวด้านหน้าบนแปลน ~5.3 ดู issues"},
+]
+
+# ---------------- built-ins ----------------
+WOOD, WHITE, FLUTE, QUARTZ = "wood_oak_laminate", "cabinet_white_cream", "fluted_glass_tinted", "kitchen_top_quartz"
+def B(id, room, name, box, z0, z1, mat, colour, src, conf="estimate", **kw):
+    d = {"id": id, "room": room, "name": name, "box": box, "z": [z0, z1], "material": mat, "colour_key": colour, "src": src, "conf": conf}
+    d.update(kw)
+    return d
+
+BUILTINS = [
+    # dining / living (render 01, 02)
+    B("bi_tv_wall_living", "fl1_living", "ผนังทีวีขาว มุมโค้ง + ตู้บน", [7300, 3400, 7700, 5600], 0, 2900, "ลามิเนตขาวด้าน", WHITE, "render 01",
+      radius=150, parts=[{"name": "คอนโซลไม้ลอย", "box": [7250, 3600, 7700, 5400], "z": [300, 700], "colour_key": WOOD}],
+      led="ไฟซ่อนใต้ตู้บน"),
+    B("bi_fluted_cab_living_n", "fl1_living", "ตู้สูงกระจกลอน", [7250, 2550, 7700, 3400], 0, 2400, "กระจกลอนสีชา กรอบดำ", FLUTE, "render 01"),
+    B("bi_fluted_cab_living_s", "fl1_living", "ตู้สูงกระจกลอน", [7250, 5600, 7700, 6450], 0, 2400, "กระจกลอนสีชา กรอบดำ", FLUTE, "render 01"),
+    B("bi_pantry", "fl1_dining", "ตู้ pantry: ตู้สูงไม้ + ตู้บนกระจก + เคาน์เตอร์ขาว", [200, 5700, 2500, 6300], 0, 2400, "ลามิเนตไม้/ขาว", WOOD, "render 01, 02",
+      parts=[{"name": "เคาน์เตอร์ล่างขาว", "z": [0, 900], "colour_key": WHITE},
+             {"name": "ตู้บนกระจกใส", "z": [1500, 2400], "colour_key": WOOD}]),
+    # kitchen (render 04-06)
+    B("bi_kitchen_hob_run", "fl1_kitchen", "เคาน์เตอร์ฝั่งเตา (ตู้ล่างไม้ ท็อปควอตซ์)", [10200, 2600, 10800, 5100], 0, 900, "ลามิเนตไม้ + ท็อปควอตซ์", WOOD, "A-15, render 04",
+      top={"thk": 20, "colour_key": QUARTZ}, appliances=[{"type": "hob", "at": [10500, 3500]}, {"type": "hood", "at": [10500, 3500], "z": [1600, 2500]}]),
+    B("bi_kitchen_hob_uppers", "fl1_kitchen", "ตู้บนขาว + บานกระจกลอน", [10450, 2600, 10800, 5100], 1500, 2300, "ลามิเนตขาว/กระจกลอน", WHITE, "render 04",
+      led="ไฟซ่อนใต้ตู้บน"),
+    B("bi_kitchen_tall", "fl1_kitchen", "ตู้สูงไม้ + ช่องตู้เย็นดำ", [10200, 5100, 10800, 6500], 0, 2400, "ลามิเนตไม้", WOOD, "A-15, render 04",
+      appliances=[{"type": "fridge", "box": [10150, 5200, 10800, 6050], "colour": "#1E1E1E"}]),
+    B("bi_kitchen_sink_run", "fl1_kitchen", "เคาน์เตอร์ฝั่งซิงก์ (ซิงก์ดำ)", [8000, 2600, 8600, 4900], 0, 900, "ลามิเนตไม้ + ท็อปควอตซ์", WOOD, "A-15, render 05",
+      top={"thk": 20, "colour_key": QUARTZ}, appliances=[{"type": "sink", "at": [8300, 3900], "colour": "#1E1E1E"}]),
+    B("bi_kitchen_sink_uppers", "fl1_kitchen", "ตู้บนขาว + ชั้นเปิดไฟ LED", [8000, 2600, 8350, 4900], 1500, 2300, "ลามิเนตขาว", WHITE, "render 05", led="ชั้นเปิดไฟซ่อน"),
+    B("bi_kitchen_laundry", "fl1_kitchen", "ช่องเครื่องซักผ้า + ตู้สูงราวแขวน", [8000, 4900, 8600, 5400], 0, 2400, "ลามิเนตขาว/ไม้", WHITE, "A-12 (ช่อง 0.80), render 05", conf="scaled"),
+    # bathrooms FL1
+    B("bi_bath2_vanity", "fl1_bath2", "ตู้ลอยไม้ ท็อปหินดำ อ่างวางบน + กระจกกลม", [1300, 6900, 2100, 7400], 450, 850, "ไม้ + หินดำ", "bath_vanity_wood", "A-37, render 03",
+      top={"thk": 20, "colour_key": "bath_top_black_stone"}, mirror={"shape": "round", "d": 600, "z": 1300}),
+    B("bi_bath2_counter", "fl1_bath2", "เคาน์เตอร์คอนกรีต ท็อปหินสังเคราะห์", [100, 7700, 2100, 7950], 0, 850, "คอนกรีต + หินสังเคราะห์", "bath_top_black_stone", "A-37", conf="scaled"),
+    B("bi_basin_counter", "fl1_basin", "เคาน์เตอร์อ่างล้างมือ", [100, 8100, 2100, 8450], 0, 850, "คอนกรีต + หินสังเคราะห์", "bath_top_black_stone", "A-12", conf="scaled"),
+    # bedroom 1 (render 07, 08)
+    B("bi_br1_wardrobe", "fl1_bedroom1", "ตู้เสื้อผ้าบานกระจกลอน กรอบดำ", [3300, 10550, 3900, 11800], 0, 2400, "กระจกลอนสีชา กรอบดำ", FLUTE, "A-15, render 07"),
+    B("bi_br1_dresser", "fl1_bedroom1", "โต๊ะแป้ง + ตู้บนขาว มุมโค้ง", [3400, 11800, 3900, 12900], 0, 2400, "ลามิเนตขาว/ไม้", WHITE, "render 07", radius=200,
+      parts=[{"name": "ท็อปโต๊ะแป้ง", "z": [700, 750], "colour_key": WOOD}, {"name": "ตู้บน", "z": [1600, 2400], "colour_key": WHITE}]),
+    B("bi_br1_headboard", "fl1_bedroom1", "แผงหัวเตียงไม้", [500, 13700, 2500, 13800], 0, 1300, "ลามิเนตไม้", WOOD, "render 08"),
+    # hall
+    B("bi_altar", "fl1_hall", "ผนังหิ้งพระไม้ โค้งเว้า ไฟซ่อน", [4000, 6700, 5600, 7000], 0, 2600, "ไม้", "altar_wood", "render 09",
+      curve="concave", led="ไฟซ่อนขอบ"),
+    B("bi_closet_hall", "fl1_closet_hall", "ชั้นในตู้เก็บของ", [3400, 7900, 3880, 8500], 0, 2900, "ลามิเนตขาว", WHITE, "A-12", conf="scaled"),
+    # mezz (render 10)
+    B("bi_mezz_bookcase", "mz_study", "ตู้หนังสือกระจก + ตู้บนขาว + ตู้สูงขาว", [4900, 9800, 5300, 12200], 0, 2600, "ลามิเนตขาว + กระจก", WHITE, "render 10"),
+    # bedroom 3 (render 11-13)
+    B("bi_br3_tv_wall", "fl2_bedroom3", "ผนังทีวีขาว มุมโค้ง + ชั้นทีวีไม้ลอย", [7400, 2600, 7700, 5400], 0, 2800, "ลามิเนตขาว", "tv_wall_white", "render 11", radius=150,
+      parts=[{"name": "ชั้นวางทีวีไม้ลอย", "box": [7250, 3200, 7700, 4800], "z": [400, 600], "colour_key": WOOD}]),
+    B("bi_br3_bed", "fl2_bedroom3", "เตียง built-in ไม้ลอย ไฟใต้ฐาน", [100, 3200, 2300, 5100], 0, 450, "ลามิเนตไม้", WOOD, "render 12",
+      led="ไฟซ่อนใต้ฐาน", note="A-16 วางเตียงชิดผนังตะวันออก ขัดกับเรนเดอร์ ดู issues"),
+    B("bi_br3_headboard", "fl2_bedroom3", "ผนังหัวเตียงขาว", [100, 2900, 200, 5300], 0, 1200, "ลามิเนตขาว", WHITE, "render 12"),
+    B("bi_br3_desk_cab", "fl2_bedroom3", "โต๊ะทำงานเข้ามุม + ตู้สูงไม้", [100, 2550, 1300, 3100], 0, 2400, "ลามิเนตไม้", WOOD, "render 12"),
+    B("bi_br3_vanity", "fl2_bedroom3", "โต๊ะแป้ง + กระจก", [2000, 7450, 3500, 8000], 0, 2000, "ลามิเนตไม้/ขาว", WOOD, "render 13"),
+    B("bi_br3_wardrobe", "fl2_bedroom3", "ตู้เสื้อผ้าบานกระจกลอน", [-600, 8050, 1700, 8650], 0, 2400, "กระจกลอนสีชา", FLUTE, "render 13"),
+    # walk-in (render 14-16)
+    B("bi_walkin_open_e", "fl2_walkin", "ตู้เปิดไม้ ราวแขวน ตะแกรงกางเกง", [10200, 4350, 10800, 6500], 0, 2400, "ลามิเนตไม้", WOOD, "A-16, render 14, 15"),
+    B("bi_walkin_fluted_w", "fl2_walkin", "ตู้บานกระจกลอน", [8000, 5500, 8600, 6500], 0, 2400, "กระจกลอนสีชา กรอบดำ", FLUTE, "render 16"),
+    B("bi_walkin_mirror", "fl2_walkin", "กระจกเงาเต็มตัว", [8000, 4350, 8030, 4900], 100, 2100, "กระจกเงา", None, "render 15"),
+    # bedroom 2 (render 17-20)
+    B("bi_br2_bed", "fl2_bedroom2", "เตียงไม้ลอย + ผนังหัวเตียงขาว", [2800, 10700, 4800, 12600], 0, 450, "ลามิเนตไม้", WOOD, "A-16, render 17", led="ไฟซ่อนใต้ฐาน",
+      parts=[{"name": "ผนังหัวเตียงขาว", "box": [4700, 10500, 4800, 12800], "z": [0, 1200], "colour_key": WHITE}]),
+    B("bi_br2_desk", "fl2_bedroom2", "โต๊ะทำงานโค้ง + ตู้บนไม้โค้ง", [1800, 8100, 3300, 8700], 0, 2400, "ลามิเนตไม้", WOOD, "render 17, 19", radius=250),
+    B("bi_br2_tall_white", "fl2_bedroom2", "ตู้สูงขาว มุมโค้ง", [1800, 8700, 2400, 9300], 0, 2400, "ลามิเนตขาว", WHITE, "render 19", radius=250),
+    B("bi_br2_wardrobe", "fl2_bedroom2", "ตู้เสื้อผ้าบานกระจกลอน", [1800, 9300, 2400, 11600], 0, 2400, "กระจกลอนสีชา", FLUTE, "render 18, 20"),
+]
+# sanitary fixtures (A-36..A-39 + plans)
+FIXTURES = [
+    {"id": "fx_b2_wc", "room": "fl1_bath2", "type": "wc", "at": [650, 7100], "rot": 0, "src": "A-12, A-37", "conf": "scaled"},
+    {"id": "fx_b2_basin", "room": "fl1_bath2", "type": "basin", "at": [1700, 7150], "src": "A-12, A-37", "conf": "scaled"},
+    {"id": "fx_basin_out", "room": "fl1_basin", "type": "basin", "at": [1100, 8280], "src": "A-12", "conf": "scaled"},
+    {"id": "fx_b1_wc", "room": "fl1_bath1", "type": "wc", "at": [600, 9950], "rot": 0, "src": "A-12, A-36", "conf": "scaled"},
+    {"id": "fx_b1_shower", "room": "fl1_bath1", "type": "shower", "at": [1700, 9850], "z": 2200, "src": "A-36", "conf": "scaled", "zone": [1100, 9400, 2100, 10400]},
+    {"id": "fx_b3_shower", "room": "fl2_bath3", "type": "shower", "at": [200, 8950], "z": 2200, "src": "A-13, A-38", "conf": "scaled", "zone": [-600, 8750, 1700, 9600]},
+    {"id": "fx_b3_wc", "room": "fl2_bath3", "type": "wc", "at": [400, 10100], "src": "A-13, A-38", "conf": "scaled"},
+    {"id": "fx_b3_basin", "room": "fl2_bath3", "type": "basin_counter", "box": [100, 10800, 700, 11500], "src": "A-13, A-38", "conf": "scaled"},
+    {"id": "fx_b4_tub", "room": "fl2_bath4", "type": "bathtub", "box": [8300, 1100, 10200, 1950], "src": "A-13, A-39", "conf": "scaled"},
+    {"id": "fx_b4_basin", "room": "fl2_bath4", "type": "basin_counter", "box": [8050, 2750, 8650, 3950], "src": "A-13, A-39", "conf": "scaled"},
+    {"id": "fx_b4_wc", "room": "fl2_bath4", "type": "wc", "at": [10300, 3500], "src": "A-13, A-39", "conf": "scaled"},
+    {"id": "fx_b4_basin2", "room": "fl2_bath4", "type": "basin_counter", "box": [9800, 2450, 10700, 2700], "src": "A-13", "conf": "estimate"},
+]
+MOUNTING = {"shower": 2200, "towel_bar": 1600, "soap": 1100, "shelf": 900, "basin_top": 850, "paper": 600, "led_cove_drop": 230, "kerb": 100, "src": "A-36..A-39"}
+
+# ---------------- loose furniture (A-15, A-16) ----------------
+def F(id, room, kind, box, h, src, **kw):
+    d = {"id": id, "room": room, "type": kind, "box": box, "height": h, "src": src, "conf": "scaled"}
+    d.update(kw)
+    return d
+FURNITURE = [
+    F("ff_dining_table", "fl1_dining", "dining_table", [700, 3600, 2700, 4400], 750, "A-15", note="เรนเดอร์เป็นโต๊ะ 8 ที่นั่ง ดู issues"),
+    F("ff_dining_chairs", "fl1_dining", "chair_row", [700, 4500, 2700, 5000], 800, "A-15", count=3),
+    F("ff_dining_bench", "fl1_dining", "bench", [700, 3100, 2700, 3500], 450, "A-15"),
+    F("ff_sofa_l", "fl1_living", "sofa_l", [4300, 2900, 5000, 5200], 800, "A-15"),
+    F("ff_armchair_a", "fl1_living", "armchair", [5100, 2900, 6200, 3600], 800, "A-15"),
+    F("ff_armchair_b", "fl1_living", "armchair", [5600, 3700, 6200, 5000], 800, "A-15"),
+    F("ff_br1_bed", "fl1_bedroom1", "bed", [650, 11730, 2350, 13730], 450, "A-15", headboard="south"),
+    F("ff_br1_side_a", "fl1_bedroom1", "side_table_round", [600, 11800, 1000, 12200], 500, "A-15"),
+    F("ff_br1_side_b", "fl1_bedroom1", "side_table_round", [2350, 11800, 2750, 12200], 500, "A-15"),
+    F("ff_br1_armchair", "fl1_bedroom1", "armchair_round", [3000, 12300, 3800, 13100], 750, "A-15"),
+    F("ff_br1_desk", "fl1_bedroom1", "desk", [700, 10700, 1200, 11200], 750, "A-15"),
+    F("ff_car_1", "fl1_carport", "car", [4300, 10200, 6100, 14400], 1500, "A-15"),
+    F("ff_car_2", "fl1_carport", "car", [6600, 10200, 8500, 14400], 1600, "A-15"),
+    F("ff_car_3", "fl1_carport", "car", [10000, 10200, 11800, 14400], 1600, "A-15"),
+    F("ff_br3_bed_a16", "fl2_bedroom3", "bed", [6000, 3000, 7700, 5000], 450, "A-16", headboard="east",
+      note="ตำแหน่งตาม A-16 ปิดไว้เป็นค่าเริ่มต้นเพราะชนผนังทีวี (render 11) ใช้เตียง built-in แทน", enabled=False),
+    F("ff_br3_sofa", "fl2_bedroom3", "sofa", [2500, 2900, 3200, 4800], 800, "A-16"),
+    F("ff_br3_lounge", "fl2_bedroom3", "lounge_chair", [1100, 2600, 2000, 3500], 800, "A-16"),
+    F("ff_br3_coffee", "fl2_bedroom3", "coffee_table", [1400, 3400, 2100, 4800], 400, "A-16"),
+    F("ff_br3_console", "fl2_bedroom3", "console", [100, 2900, 500, 4800], 750, "A-16", enabled=False, note="ชนเตียง built-in ตามเรนเดอร์"),
+    F("ff_br3_nook_chair", "fl2_bedroom3", "armchair", [300, 6900, 1100, 7700], 800, "A-16"),
+    F("ff_br2_armchair", "fl2_bedroom2", "armchair_round", [3000, 9400, 3600, 10200], 750, "A-16"),
+    F("ff_mezz_desk", "mz_study", "desk_long", [5800, 11300, 8800, 11900], 750, "A-16"),
+    F("ff_mezz_chairs", "mz_study", "chair_row", [6000, 10800, 8600, 11250], 800, "A-16", count=3),
+]
+
+# ---------------- materials ----------------
+LEGEND = {
+    "wall": {"1": "อิฐมวลเบาฉาบเรียบทาสีเทา", "2": "อิฐมวลเบาฉาบเรียบทาสีครีม", "3": "บล็อกช่องลม ALH 29x9 หนา 9 ซม.",
+             "4": "อิฐแดงฉาบ (ครัว)", "5": "ยิปซัม 10 มม. โครงเคร่า ทาสีเทา", "6": "อิฐมวลเบา + กระเบื้องพอร์ซเลน 30x60",
+             "7": "โมเสก COTTO 30x30", "8": "เสาเหล็ก ทาสีกันไฟ"},
+    "floor": {"1": "พอร์ซเลนกันลื่น", "2": "บันได Smart Matt 22 มม.", "3": "พอร์ซเลน 60x60 ขึ้นไป", "4": "พอร์ซเลน 30x60 กันลื่น",
+              "5": "พอร์ซเลน 60x60 กันลื่น", "6": "ไวนิลลายไม้ Smart click Vista 5 มม.", "7": "หญ้า", "8": "COTTO 30x30"},
+    "ceiling": {"1": "ท้องพื้นทาสี", "2": "ยิปซัม 9 มม.", "3": "ยิปซัมกันชื้น", "4": "SCG Weather Block (ภายนอก)"},
+    "paint": {"exterior": "Jotun Jotashield Ultra Clean", "interior": "Jotun Majestic True Beauty", "ceiling": "Jotun Essence Easy Ceiling",
+              "colour": "เลือกภายหลัง (ไม่มีรหัสสีในแบบ)"},
+    "src": "A-03..A-10",
+}
+SAMPLES = json.load(open(J("data", "render-color-samples.json")))
+HEX = {k: v["hex"] for k, v in SAMPLES.items()}
+BASE_COLOURS = {  # colour per finish code, from render samples (see render-color-samples.json); fallback values flagged
+    "floor": {"1": HEX["ext_planter_white"], "2": HEX["floor_wood_vinyl_fl2"], "3": HEX["floor_tile_fl1"], "4": "#BFB6AA",
+              "5": HEX["bath_floor_tile_dark"], "6": HEX["floor_wood_vinyl_fl2"]},
+    "ceiling": {"1": HEX["ext_planter_white"], "2": "#EEE8DE", "3": "#EEE8DE", "4": HEX["ext_soffit_beige"]},
+}
+MATERIALS = {
+    "legend": LEGEND,
+    "render_samples": SAMPLES,
+    "sampling_note": "ค่า HEX เป็น median ของ patch ในเรนเดอร์ แสงวอร์มและเงาทำให้ค่าเข้มกว่าสีจริง ค่าเพดาน/ผนังขาวในเรนเดอร์มืดกว่าจริงมาก จึงใช้ค่าปรับ (adjusted) สำหรับโมเดลและเก็บค่าดิบไว้เทียบ",
+    "palette": {
+        "wall_interior": {"hex": "#E6DED2", "raw": HEX["wall_paint_beige_grey"], "src": "render 08 (ปรับความสว่าง)", "conf": "estimate"},
+        "wall_bath_tile": {"hex": "#A9A398", "raw": HEX["bath_wall_tile_grey"], "src": "render 03", "conf": "estimate"},
+        "floor_tile_fl1": {"hex": HEX["floor_tile_fl1"], "src": "render 04"},
+        "floor_wood_fl2": {"hex": HEX["floor_wood_vinyl_fl2"], "src": "render 11"},
+        "floor_wood_mezz": {"hex": HEX["mezz_wood_floor"], "src": "render 10"},
+        "floor_bath": {"hex": HEX["bath_floor_tile_dark"], "src": "render 03"},
+        "ceiling": {"hex": "#F1ECE4", "raw": HEX["ceiling_white"], "src": "render 04 (ปรับ)", "conf": "estimate"},
+        "cabinet_white": {"hex": "#E9E2D6", "raw": HEX["cabinet_white_cream"], "src": "render 04 (ปรับ)", "conf": "estimate"},
+        "wood_oak": {"hex": HEX["wood_oak_laminate"], "src": "render 04"},
+        "quartz_top": {"hex": HEX["kitchen_top_quartz"], "src": "render 05"},
+        "black_stone": {"hex": HEX["bath_top_black_stone"], "src": "render 03"},
+        "fluted_glass": {"hex": HEX["fluted_glass_tinted"], "opacity": 0.55, "src": "render 15"},
+        "frame_bronze": {"hex": HEX["frame_bronze"], "src": "render 09"},
+        "altar_wood": {"hex": HEX["altar_wood"], "src": "render 09"},
+        "ext_wall": {"hex": "#E8D9BF", "raw": HEX["ext_wall_beige"], "src": "ภาพปก A-01 (แสงเย็น ปรับ)", "conf": "estimate"},
+        "ext_planter": {"hex": HEX["ext_planter_white"], "src": "ภาพปก A-01"},
+        "ext_soffit_louvre": {"hex": HEX["ext_soffit_beige"], "src": "ภาพปก A-01"},
+        "fence_bronze": {"hex": HEX["ext_fence_bronze"], "src": "ภาพปก A-01"},
+        "glass_green": {"hex": "#9DB8B0", "opacity": 0.35, "src": "A-03 (กระจกเขียวตัดแสง)", "conf": "estimate"},
+        "roof_metal": {"hex": "#5E5A55", "src": "ไม่มีในแบบ/เรนเดอร์", "conf": "estimate"},
+    },
+    "per_room": {
+        "fl1_dining": {"wall": "wall_interior", "floor": "floor_tile_fl1", "ceiling": "ceiling", "skirting": "ไม่ระบุ"},
+        "fl1_living": {"wall": "wall_interior", "floor": "floor_tile_fl1", "ceiling": "ceiling"},
+        "fl1_kitchen": {"wall": "wall_interior", "wall_legend": "4", "floor": "floor_tile_fl1", "ceiling": "ceiling"},
+        "fl1_hall": {"wall": "wall_interior", "floor": "floor_tile_fl1", "ceiling": "ceiling"},
+        "fl1_corridor": {"wall": "wall_interior", "floor": "floor_tile_fl1", "ceiling": "ceiling"},
+        "fl1_bath1": {"wall": "wall_bath_tile", "wall_legend": "6", "floor": "floor_bath", "ceiling": "ceiling"},
+        "fl1_bath2": {"wall": "wall_bath_tile", "wall_legend": "6", "floor": "floor_bath", "ceiling": "ceiling"},
+        "fl1_bedroom1": {"wall": "wall_interior", "floor": "floor_wood_fl2", "ceiling": "ceiling"},
+        "fl1_carport": {"wall": "ext_wall", "floor": "ext_planter", "ceiling": "ext_soffit_louvre"},
+        "mz_study": {"wall": "wall_interior", "floor": "floor_wood_mezz", "ceiling": "ceiling"},
+        "fl2_bedroom3": {"wall": "wall_interior", "floor": "floor_wood_fl2", "ceiling": "ceiling"},
+        "fl2_bedroom2": {"wall": "wall_interior", "floor": "floor_wood_fl2", "ceiling": "ceiling"},
+        "fl2_walkin": {"wall": "wall_interior", "floor": "floor_wood_fl2", "ceiling": "ceiling"},
+        "fl2_hall": {"wall": "wall_interior", "floor": "floor_wood_fl2", "ceiling": "ceiling"},
+        "fl2_bath3": {"wall": "wall_bath_tile", "wall_legend": "6", "floor": "floor_bath", "ceiling": "ceiling"},
+        "fl2_bath4": {"wall": "wall_bath_tile", "wall_legend": "6", "floor": "floor_bath", "ceiling": "ceiling"},
+        "exterior": {"wall": "ext_wall", "frames": "frame_bronze", "glass": "glass_green", "roof": "roof_metal", "fence": "fence_bronze"},
+    },
+}
+
+# ---------------- render cameras ----------------
+CAMERAS = [
+    {"render": "01-fl1-dining-living-01.jpg", "room": "fl1_dining", "pos": [400, 4500], "look": [7700, 4300], "fov_h": 75, "conf": "estimate"},
+    {"render": "02-fl1-dining-living-02.jpg", "room": "fl1_dining", "pos": [500, 2900], "look": [5000, 6000], "fov_h": 75, "conf": "estimate"},
+    {"render": "03-fl1-bathroom-01.jpg", "room": "fl1_bath2", "pos": [400, 7600], "look": [1700, 7000], "fov_h": 80, "conf": "estimate"},
+    {"render": "04-fl1-kitchen-01-cooking.jpg", "room": "fl1_kitchen", "pos": [8500, 6200], "look": [10800, 3500], "fov_h": 75, "conf": "estimate"},
+    {"render": "05-fl1-kitchen-02-laundry-sink.jpg", "room": "fl1_kitchen", "pos": [10300, 6200], "look": [8000, 3500], "fov_h": 75, "conf": "estimate"},
+    {"render": "06-fl1-kitchen-03-galley.jpg", "room": "fl1_kitchen", "pos": [9400, 2700], "look": [9400, 6600], "fov_h": 75, "conf": "estimate"},
+    {"render": "07-fl1-bedroom-01.jpg", "room": "fl1_bedroom1", "pos": [400, 12000], "look": [3900, 11800], "fov_h": 75, "conf": "estimate"},
+    {"render": "08-fl1-bedroom-02.jpg", "room": "fl1_bedroom1", "pos": [2500, 10700], "look": [1500, 13800], "fov_h": 75, "conf": "estimate"},
+    {"render": "09-fl1-foyer-altar.jpg", "room": "fl1_hall", "pos": [4700, 8300], "look": [4800, 6600], "fov_h": 75, "conf": "estimate"},
+    {"render": "10-mezzanine-study.jpg", "room": "mz_study", "pos": [9500, 11500], "look": [4900, 11000], "fov_h": 75, "conf": "estimate"},
+    {"render": "11-fl2-sitting-tv.jpg", "room": "fl2_bedroom3", "pos": [1500, 4500], "look": [7700, 4300], "fov_h": 75, "conf": "estimate"},
+    {"render": "12-fl2-master-bedroom-01.jpg", "room": "fl2_bedroom3", "pos": [5500, 4300], "look": [100, 4300], "fov_h": 75, "conf": "estimate"},
+    {"render": "13-fl2-master-bedroom-02.jpg", "room": "fl2_bedroom3", "pos": [1200, 3500], "look": [1800, 8000], "fov_h": 75, "conf": "estimate"},
+    {"render": "14-fl2-walkin-closet-01.jpg", "room": "fl2_walkin", "pos": [9400, 6300], "look": [9400, 4300], "fov_h": 80, "conf": "estimate"},
+    {"render": "15-fl2-walkin-closet-02.jpg", "room": "fl2_walkin", "pos": [8300, 4500], "look": [10800, 6300], "fov_h": 80, "conf": "estimate"},
+    {"render": "16-fl2-walkin-closet-03.jpg", "room": "fl2_walkin", "pos": [10400, 4500], "look": [8000, 6300], "fov_h": 80, "conf": "estimate"},
+    {"render": "17-fl2-bedroom-01.jpg", "room": "fl2_bedroom2", "pos": [1000, 12200], "look": [4800, 11600], "fov_h": 75, "conf": "estimate"},
+    {"render": "18-fl2-bedroom-02.jpg", "room": "fl2_bedroom2", "pos": [3500, 12800], "look": [2600, 8100], "fov_h": 75, "conf": "estimate"},
+    {"render": "19-fl2-bedroom-03.jpg", "room": "fl2_bedroom2", "pos": [4300, 11000], "look": [1800, 8300], "fov_h": 75, "conf": "estimate"},
+    {"render": "20-fl2-bedroom-04-balcony.jpg", "room": "fl2_bedroom2", "pos": [3000, 9600], "look": [2400, 13800], "fov_h": 75, "conf": "estimate"},
+]
+def finalize():
+    lv = {r["id"]: r["level"] for r in ROOMS}
+    for c in CAMERAS:
+        c["eye"] = lv[c["room"]] + 1200
+        c["eye_note"] = "z ตา = ระดับพื้นห้อง + 1.20 ม."
+
+def main():
+    finalize()
+    data = {
+        "meta": {
+            "project": "บ้าน 2 ชั้น แบบ B8 The Olive Nature Park",
+            "units": "mm",
+            "coords": "x = ระยะจากกริด A ไปทางขวาของแผ่น (ตะวันออก), y = ระยะจากกริด 0 ลงล่างของแผ่น (ไปทางถนน/กริด 9), z = ระดับจาก ±0.00 (ถนน)",
+            "north": "ด้านบนของแผ่น A-12/A-13 (ทิศตามลูกศรในแบบ)",
+            "scale_source": "แบบ 1:75 บน A3, 1 pt = 26.458 มม.; กริด A ที่ x=244.62 pt, กริด 0 ที่ y=94.43 pt (Floor_Plan_FL1-2.pdf และ As_Built_B8.pdf หน้า A-12/A-13)",
+            "conf_legend": {"measured": "มีตัวเลขบอกในแบบ", "scaled": "วัดจากเวกเตอร์ในแบบ ±20 มม.", "estimate": "ตีความ/ประมาณ ต้องตรวจ"},
+            "version": "step1",
+        },
+        "grid": GRID, "floors": FLOORS, "levels": LEVELS, "rooms": ROOMS, "walls": WALLS, "columns": COLS,
+        "openings": OPENINGS, "stair": STAIR, "voids": VOIDS, "balconies": BALCONIES, "railings": RAILINGS,
+        "planters": PLANTERS, "canopies": CANOPIES, "roof": ROOF, "facade": FACADE,
+        "builtins": BUILTINS, "fixtures": FIXTURES, "mounting_heights": MOUNTING, "furniture": FURNITURE,
+        "materials": MATERIALS, "render_cameras": CAMERAS,
+    }
+    json.dump(data, open(J("data", "house-data.json"), "w"), ensure_ascii=False, indent=1)
+    print("rooms", len(ROOMS), "walls", len(WALLS), "cols", len(COLS), "openings", len(OPENINGS), "builtins", len(BUILTINS), "furniture", len(FURNITURE))
+
+if __name__ == "__main__":
+    main()

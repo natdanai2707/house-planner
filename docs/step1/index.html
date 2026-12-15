@@ -1,0 +1,19 @@
+<!doctype html><html lang="th"><meta charset="utf-8"><title>Step 1: แปลนจาก house-data.json เทียบต้นฉบับ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font-family:sans-serif;margin:16px;background:#fafafa}h2{margin-top:28px}.row{display:flex;gap:12px;flex-wrap:wrap}
+.row figure{flex:1 1 480px;margin:0;background:#fff;border:1px solid #ddd;padding:6px}.row img{width:100%;height:auto}figcaption{font-size:13px;color:#555}
+.legend span{display:inline-block;margin-right:14px;font-size:13px}.sw{display:inline-block;width:14px;height:10px;vertical-align:middle;margin-right:4px}</style>
+<h1>ขั้นที่ 1: แปลนวาดใหม่จาก data/house-data.json เทียบแบบต้นฉบับ</h1>
+<p class="legend"><span><i class="sw" style="background:#7a6a58"></i>ผนังก่อ</span><span><i class="sw" style="background:#b07cc6"></i>ผนังเบา</span>
+<span><i class="sw" style="background:#c9a36b"></i>บล็อกช่องลม</span><span><i class="sw" style="background:#d22"></i>เสา</span>
+<span><i class="sw" style="border:2px solid #1f6fd1"></i>ประตู</span><span><i class="sw" style="border:2px solid #0aa"></i>หน้าต่าง</span>
+<span><i class="sw" style="background:#d8c3a0"></i>built-in</span><span><i class="sw" style="border:2px dashed #3b7d3b"></i>เฟอร์นิเจอร์ลอยตัว</span>
+<span><i class="sw" style="border:2px dashed #c55"></i>ขอบหลังคา</span><span><i class="sw" style="border:2px dashed #b8893a"></i>ระแนง facade</span></p>
+<p>ภาพซ้อนทับ: สีส้ม = ผนัง, น้ำเงิน = ช่องเปิด, ม่วง = เสา, เขียว = ขอบห้อง, น้ำตาล = built-in วาดทับแบบจริงเพื่อตรวจตำแหน่ง</p>
+<h2>FL1 (A-12)</h2><div class="row">
+<figure><img src="plan-fl1.svg"><figcaption>วาดใหม่จาก house-data.json</figcaption></figure>
+<figure><img src="original-a12.png"><figcaption>ต้นฉบับ A12</figcaption></figure></div>
+<div class="row"><figure><img src="overlay-fl1.png"><figcaption>ซ้อนทับข้อมูลบนต้นฉบับ</figcaption></figure></div><h2>FL2 (A-13 รวมชั้นลอย)</h2><div class="row">
+<figure><img src="plan-fl2.svg"><figcaption>วาดใหม่จาก house-data.json</figcaption></figure>
+<figure><img src="original-a13.png"><figcaption>ต้นฉบับ A13</figcaption></figure></div>
+<div class="row"><figure><img src="overlay-fl2.png"><figcaption>ซ้อนทับข้อมูลบนต้นฉบับ</figcaption></figure></div></html>

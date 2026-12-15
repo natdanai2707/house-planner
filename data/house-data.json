@@ -1,0 +1,7513 @@
+{
+ "meta": {
+  "project": "บ้าน 2 ชั้น แบบ B8 The Olive Nature Park",
+  "units": "mm",
+  "coords": "x = ระยะจากกริด A ไปทางขวาของแผ่น (ตะวันออก), y = ระยะจากกริด 0 ลงล่างของแผ่น (ไปทางถนน/กริด 9), z = ระดับจาก ±0.00 (ถนน)",
+  "north": "ด้านบนของแผ่น A-12/A-13 (ทิศตามลูกศรในแบบ)",
+  "scale_source": "แบบ 1:75 บน A3, 1 pt = 26.458 มม.; กริด A ที่ x=244.62 pt, กริด 0 ที่ y=94.43 pt (Floor_Plan_FL1-2.pdf และ As_Built_B8.pdf หน้า A-12/A-13)",
+  "conf_legend": {
+   "measured": "มีตัวเลขบอกในแบบ",
+   "scaled": "วัดจากเวกเตอร์ในแบบ ±20 มม.",
+   "estimate": "ตีความ/ประมาณ ต้องตรวจ"
+  },
+  "version": "step1"
+ },
+ "grid": {
+  "x": {
+   "A": 0,
+   "B": 3900,
+   "C": 4800,
+   "D": 6160,
+   "E": 7900,
+   "F": 9500,
+   "G": 9700,
+   "H": 10800
+  },
+  "y": {
+   "0": 0,
+   "1": 2400,
+   "2": 6600,
+   "3": 8300,
+   "4": 9600,
+   "5": 9650,
+   "6": 12300,
+   "7": 12700,
+   "8": 13100,
+   "9": 13800
+  }
+ },
+ "floors": [
+  {
+   "id": "FL1",
+   "name": "ชั้น 1",
+   "ffl": 400,
+   "slab_thk": 100,
+   "ceiling_default": 2900,
+   "src": "A-12, A-21..A-23",
+   "note": "FFL ภายใน +0.40 / ห้องน้ำ +0.37 (โซนอาบน้ำ +0.35) / จอดรถ +0.15 / ซักล้าง +0.30 / ทางลาด +0.10"
+  },
+  {
+   "id": "MEZZ",
+   "name": "ชั้นลอย",
+   "ffl": 3280,
+   "slab_thk": 100,
+   "ceiling_default": 3520,
+   "src": "A-13, A-21..A-23",
+   "note": "ฝ้าสูงสุด 4.30 จากพื้นชั้นลอย ตามรูปตัด"
+  },
+  {
+   "id": "FL2",
+   "name": "ชั้น 2",
+   "ffl": 4000,
+   "slab_thk": 100,
+   "ceiling_default": 2800,
+   "src": "A-13, A-21..A-23",
+   "note": "ห้องน้ำ +3.97 (อาบน้ำ/อ่าง +3.95) / ระเบียง +3.90 / ระเบียงชั้นลอย +3.18"
+  },
+  {
+   "id": "ROOF",
+   "name": "หลังคา",
+   "top_beam": 7200,
+   "roof_low": 8380,
+   "roof_high": 8660,
+   "column_top": 8860,
+   "src": "A-14, A-17..A-23",
+   "note": "อะเส +7.20, หลังคาสูงสุด +8.66 (A-14 เขียน +8.56 ดู issues)"
+  }
+ ],
+ "levels": {
+  "road": 0,
+  "ramp": 100,
+  "carport": 150,
+  "wash_yard": 300,
+  "store_under_stair": 300,
+  "porch_033": 330,
+  "bath_fl1": 370,
+  "shower_fl1": 350,
+  "fl1": 400,
+  "landing_low": 760,
+  "landing_mid": 2560,
+  "mezz_balcony": 3180,
+  "mezz": 3280,
+  "slab_sw": 3130,
+  "planter_top_a": 3580,
+  "planter_top_b": 3630,
+  "balcony": 3900,
+  "shower_fl2": 3950,
+  "bath_fl2": 3970,
+  "fl2": 4000,
+  "top_beam": 7200,
+  "roof_top": 8660
+ },
+ "rooms": [
+  {
+   "id": "fl1_dining",
+   "floor": "FL1",
+   "name": "ทานอาหาร",
+   "polygon": [
+    [
+     100,
+     2500
+    ],
+    [
+     3850,
+     2500
+    ],
+    [
+     3850,
+     6300
+    ],
+    [
+     100,
+     6300
+    ]
+   ],
+   "level": 400,
+   "ceiling_height": 2900,
+   "floor_finish": 3,
+   "ceiling_finish": 2,
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "ห้องเดียวกับรับแขก (open plan 7.60 x 3.80) แบ่งเส้นที่ x=3850 เพื่อแยกป้าย",
+   "dims_on_drawing": {
+    "w": 7600,
+    "d": 3800
+   }
+  },
+  {
+   "id": "fl1_living",
+   "floor": "FL1",
+   "name": "รับแขก/พักผ่อน",
+   "polygon": [
+    [
+     3850,
+     2500
+    ],
+    [
+     7700,
+     2500
+    ],
+    [
+     7700,
+     6500
+    ],
+    [
+     5650,
+     6500
+    ],
+    [
+     5650,
+     6270
+    ],
+    [
+     3850,
+     6270
+    ]
+   ],
+   "level": 400,
+   "ceiling_height": 2900,
+   "floor_finish": 3,
+   "ceiling_finish": 2,
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_kitchen",
+   "floor": "FL1",
+   "name": "ครัว",
+   "polygon": [
+    [
+     8000,
+     2500
+    ],
+    [
+     10800,
+     2500
+    ],
+    [
+     10800,
+     6600
+    ],
+    [
+     8000,
+     6600
+    ]
+   ],
+   "level": 400,
+   "ceiling_height": 2880,
+   "floor_finish": 3,
+   "ceiling_finish": 3,
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "ฝ้าครัวคำนวณจาก +3.28-0.40 ตามรูปตัด (ไม่มีตัวเลขตรง)",
+   "dims_on_drawing": {
+    "w": 2800,
+    "d": 4000
+   },
+   "ceiling_conf": "estimate"
+  },
+  {
+   "id": "fl1_wash",
+   "floor": "FL1",
+   "name": "ซักล้าง",
+   "polygon": [
+    [
+     7900,
+     -500
+    ],
+    [
+     10900,
+     -500
+    ],
+    [
+     10900,
+     1600
+    ],
+    [
+     10200,
+     1600
+    ],
+    [
+     10200,
+     2400
+    ],
+    [
+     7900,
+     2400
+    ]
+   ],
+   "level": 300,
+   "ceiling_height": null,
+   "floor_finish": 4,
+   "ceiling_finish": 4,
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "กึ่งภายนอก มีหลังคาคลุม ผนังบล็อกช่องลม ALH ด้านตะวันตก, ช่องชาฟท์ 0.70x0.90 มุมตะวันออก",
+   "dims_on_drawing": {
+    "w": 3100,
+    "d": 2900
+   }
+  },
+  {
+   "id": "fl1_hall",
+   "floor": "FL1",
+   "name": "โถง",
+   "polygon": [
+    [
+     3900,
+     6700
+    ],
+    [
+     7850,
+     6700
+    ],
+    [
+     7850,
+     8400
+    ],
+    [
+     6040,
+     8400
+    ],
+    [
+     6040,
+     8500
+    ],
+    [
+     3900,
+     8500
+    ]
+   ],
+   "level": 400,
+   "ceiling_height": 2230,
+   "floor_finish": 3,
+   "ceiling_finish": 2,
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "ฝ้า 2.23/2.37 ตามรูปตัด ส่วนเหนือบันไดเป็นช่องโล่งสูงถึง +6.25",
+   "dims_on_drawing": {
+    "w": 5600,
+    "d": 1800
+   }
+  },
+  {
+   "id": "fl1_corridor",
+   "floor": "FL1",
+   "name": "ทางเดินห้องนอน 1",
+   "polygon": [
+    [
+     2200,
+     6400
+    ],
+    [
+     3300,
+     6400
+    ],
+    [
+     3300,
+     7800
+    ],
+    [
+     3370,
+     7800
+    ],
+    [
+     3370,
+     9650
+    ],
+    [
+     3900,
+     9650
+    ],
+    [
+     3900,
+     10450
+    ],
+    [
+     2200,
+     10450
+    ]
+   ],
+   "level": 400,
+   "ceiling_height": 2600,
+   "floor_finish": 3,
+   "ceiling_finish": 2,
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "กว้าง 1.10 (บน) / 1.70 (ล่าง) ไม่มีป้ายห้อง ใช้วัสดุตามโถง"
+  },
+  {
+   "id": "fl1_bath2",
+   "floor": "FL1",
+   "name": "ห้องน้ำ 2 (บน)",
+   "polygon": [
+    [
+     0,
+     6400
+    ],
+    [
+     2100,
+     6400
+    ],
+    [
+     2100,
+     8000
+    ],
+    [
+     0,
+     8000
+    ]
+   ],
+   "level": 370,
+   "ceiling_height": 2600,
+   "floor_finish": 5,
+   "ceiling_finish": 3,
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "ตรงกับรายละเอียด WC-2 (A-37)",
+   "dims_on_drawing": {
+    "w": 2100,
+    "d": 1600
+   }
+  },
+  {
+   "id": "fl1_basin",
+   "floor": "FL1",
+   "name": "อ่างล้างมือหน้าห้องน้ำ",
+   "polygon": [
+    [
+     0,
+     8100
+    ],
+    [
+     2100,
+     8100
+    ],
+    [
+     2100,
+     9400
+    ],
+    [
+     0,
+     9400
+    ]
+   ],
+   "level": 400,
+   "ceiling_height": 2600,
+   "floor_finish": 3,
+   "ceiling_finish": 2,
+   "src": "A-12",
+   "conf": "estimate",
+   "note": "ไม่มีป้ายห้อง ระดับพื้นไม่ระบุ ใช้ +0.40"
+  },
+  {
+   "id": "fl1_bath1",
+   "floor": "FL1",
+   "name": "ห้องน้ำ 1 (ล่าง)",
+   "polygon": [
+    [
+     100,
+     9400
+    ],
+    [
+     2100,
+     9400
+    ],
+    [
+     2100,
+     10400
+    ],
+    [
+     100,
+     10400
+    ]
+   ],
+   "level": 370,
+   "ceiling_height": 2600,
+   "floor_finish": 5,
+   "ceiling_finish": 3,
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "ตรงกับ WC-1 (A-36) ฝักบัว +0.35 ฝั่งตะวันออก",
+   "dims_on_drawing": {
+    "w": 2600,
+    "d": 2200
+   }
+  },
+  {
+   "id": "fl1_shaft_w",
+   "floor": "FL1",
+   "name": "ช่องท่อ/ชาฟท์",
+   "polygon": [
+    [
+     -600,
+     9500
+    ],
+    [
+     0,
+     9500
+    ],
+    [
+     0,
+     10200
+    ],
+    [
+     -600,
+     10200
+    ]
+   ],
+   "level": 400,
+   "ceiling_height": null,
+   "floor_finish": null,
+   "ceiling_finish": null,
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_bedroom1",
+   "floor": "FL1",
+   "name": "ห้องนอน 1",
+   "polygon": [
+    [
+     100,
+     10450
+    ],
+    [
+     3900,
+     10450
+    ],
+    [
+     3900,
+     13800
+    ],
+    [
+     100,
+     13800
+    ]
+   ],
+   "level": 400,
+   "ceiling_height": 2900,
+   "floor_finish": 6,
+   "ceiling_finish": 2,
+   "src": "A-12",
+   "conf": "scaled",
+   "dims_on_drawing": {
+    "w": 3900,
+    "d": 3300
+   }
+  },
+  {
+   "id": "fl1_closet_hall",
+   "floor": "FL1",
+   "name": "ตู้เก็บของโถง (D16)",
+   "polygon": [
+    [
+     3400,
+     7900
+    ],
+    [
+     3880,
+     7900
+    ],
+    [
+     3880,
+     8500
+    ],
+    [
+     3400,
+     8500
+    ]
+   ],
+   "level": 400,
+   "ceiling_height": 2900,
+   "floor_finish": 3,
+   "ceiling_finish": 2,
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_garage_store",
+   "floor": "FL1",
+   "name": "เก็บของโรงรถ (D12)",
+   "polygon": [
+    [
+     3400,
+     8700
+    ],
+    [
+     3880,
+     8700
+    ],
+    [
+     3880,
+     9600
+    ],
+    [
+     3400,
+     9600
+    ]
+   ],
+   "level": 330,
+   "ceiling_height": 2900,
+   "floor_finish": 4,
+   "ceiling_finish": 1,
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_porch",
+   "floor": "FL1",
+   "name": "ชานหน้าประตู +0.33",
+   "polygon": [
+    [
+     3900,
+     8700
+    ],
+    [
+     6040,
+     8700
+    ],
+    [
+     6040,
+     9600
+    ],
+    [
+     3900,
+     9600
+    ]
+   ],
+   "level": 330,
+   "ceiling_height": 2930,
+   "floor_finish": 1,
+   "ceiling_finish": 1,
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_landing",
+   "floor": "FL1",
+   "name": "ชานพักบันได +0.76",
+   "polygon": [
+    [
+     6040,
+     8400
+    ],
+    [
+     7240,
+     8400
+    ],
+    [
+     7240,
+     9500
+    ],
+    [
+     6040,
+     9500
+    ]
+   ],
+   "level": 760,
+   "ceiling_height": null,
+   "floor_finish": 2,
+   "ceiling_finish": 2,
+   "src": "A-12",
+   "conf": "scaled",
+   "dims_on_drawing": {
+    "w": 1200,
+    "d": 1100
+   }
+  },
+  {
+   "id": "fl1_ramp",
+   "floor": "FL1",
+   "name": "ทางลาด/ลานบริการ",
+   "polygon": [
+    [
+     8000,
+     6700
+    ],
+    [
+     10800,
+     6700
+    ],
+    [
+     10800,
+     8200
+    ],
+    [
+     8000,
+     8200
+    ]
+   ],
+   "level": 100,
+   "ceiling_height": null,
+   "floor_finish": 1,
+   "ceiling_finish": 4,
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "ภายนอก A-12 เขียน 'ทางลาด' ดู issues",
+   "dims_on_drawing": {
+    "w": 2400,
+    "d": 1500
+   }
+  },
+  {
+   "id": "fl1_store",
+   "floor": "FL1",
+   "name": "เก็บของใต้บันได",
+   "polygon": [
+    [
+     9600,
+     8400
+    ],
+    [
+     10800,
+     8400
+    ],
+    [
+     10800,
+     9500
+    ],
+    [
+     9600,
+     9500
+    ]
+   ],
+   "level": 300,
+   "ceiling_height": 2030,
+   "floor_finish": 4,
+   "ceiling_finish": 1,
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_carport",
+   "floor": "FL1",
+   "name": "จอดรถ",
+   "polygon": [
+    [
+     4000,
+     9600
+    ],
+    [
+     12400,
+     9600
+    ],
+    [
+     12400,
+     14600
+    ],
+    [
+     4000,
+     14600
+    ]
+   ],
+   "level": 150,
+   "ceiling_height": 2930,
+   "floor_finish": 1,
+   "ceiling_finish": 1,
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "กว้าง 5.40 + 2.80, ฝ้า 2.93/2.43/2.78 ตามตำแหน่ง",
+   "dims_on_drawing": {
+    "w": 8400,
+    "d": 5000
+   }
+  },
+  {
+   "id": "mz_study",
+   "floor": "MEZZ",
+   "name": "ชั้นลอย",
+   "polygon": [
+    [
+     4900,
+     9700
+    ],
+    [
+     9600,
+     9700
+    ],
+    [
+     9600,
+     10300
+    ],
+    [
+     10700,
+     10300
+    ],
+    [
+     10700,
+     12300
+    ],
+    [
+     4900,
+     12300
+    ]
+   ],
+   "level": 3280,
+   "ceiling_height": 3520,
+   "floor_finish": 6,
+   "ceiling_finish": 2,
+   "src": "A-13",
+   "conf": "scaled",
+   "dims_on_drawing": {
+    "w": 5800,
+    "d": 2550
+   }
+  },
+  {
+   "id": "mz_balcony",
+   "floor": "MEZZ",
+   "name": "ระเบียงชั้นลอย",
+   "polygon": [
+    [
+     4900,
+     12350
+    ],
+    [
+     10500,
+     12350
+    ],
+    [
+     10500,
+     13600
+    ],
+    [
+     4900,
+     13600
+    ]
+   ],
+   "level": 3180,
+   "ceiling_height": null,
+   "floor_finish": 4,
+   "ceiling_finish": 4,
+   "src": "A-13",
+   "conf": "scaled",
+   "dims_on_drawing": {
+    "w": 5600,
+    "d": 1300
+   }
+  },
+  {
+   "id": "fl2_bedroom3",
+   "floor": "FL2",
+   "name": "ห้องนอน 3",
+   "polygon": [
+    [
+     100,
+     2500
+    ],
+    [
+     7700,
+     2500
+    ],
+    [
+     7700,
+     6600
+    ],
+    [
+     3700,
+     6600
+    ],
+    [
+     3700,
+     8000
+    ],
+    [
+     1700,
+     8000
+    ],
+    [
+     1700,
+     8650
+    ],
+    [
+     -600,
+     8650
+    ],
+    [
+     -600,
+     6600
+    ],
+    [
+     100,
+     6600
+    ]
+   ],
+   "level": 4000,
+   "ceiling_height": 2800,
+   "floor_finish": 6,
+   "ceiling_finish": 2,
+   "src": "A-13",
+   "conf": "scaled",
+   "note": "ห้องใหญ่ชั้น 2 (render 11-13) รวมมุม nook ทิศใต้-ตะวันตก ไม่มีผนังกั้น nook ดู issues",
+   "dims_on_drawing": {
+    "w": 7600,
+    "d": 4000,
+    "nook_w": 4200
+   }
+  },
+  {
+   "id": "fl2_bath4",
+   "floor": "FL2",
+   "name": "ห้องน้ำ 4",
+   "polygon": [
+    [
+     8000,
+     900
+    ],
+    [
+     10800,
+     900
+    ],
+    [
+     10800,
+     4100
+    ],
+    [
+     8000,
+     4100
+    ]
+   ],
+   "level": 3970,
+   "ceiling_height": 2700,
+   "floor_finish": 5,
+   "ceiling_finish": 3,
+   "src": "A-13, A-39",
+   "conf": "scaled",
+   "note": "โซนอ่างอาบน้ำ y 900..2400 (+3.95)",
+   "dims_on_drawing": {
+    "w": 2800,
+    "d": 3200
+   }
+  },
+  {
+   "id": "fl2_walkin",
+   "floor": "FL2",
+   "name": "แต่งตัว",
+   "polygon": [
+    [
+     8000,
+     4300
+    ],
+    [
+     10800,
+     4300
+    ],
+    [
+     10800,
+     6600
+    ],
+    [
+     8000,
+     6600
+    ]
+   ],
+   "level": 4000,
+   "ceiling_height": 2800,
+   "floor_finish": 6,
+   "ceiling_finish": 2,
+   "src": "A-13",
+   "conf": "scaled",
+   "dims_on_drawing": {
+    "w": 2100,
+    "d": 2400
+   }
+  },
+  {
+   "id": "fl2_hall",
+   "floor": "FL2",
+   "name": "โถง",
+   "polygon": [
+    [
+     3900,
+     6700
+    ],
+    [
+     6550,
+     6700
+    ],
+    [
+     6550,
+     8650
+    ],
+    [
+     4800,
+     8650
+    ],
+    [
+     4800,
+     9300
+    ],
+    [
+     3450,
+     9300
+    ],
+    [
+     3450,
+     8100
+    ],
+    [
+     3900,
+     8100
+    ]
+   ],
+   "level": 4000,
+   "ceiling_height": 2800,
+   "floor_finish": 6,
+   "ceiling_finish": 2,
+   "src": "A-13",
+   "conf": "scaled",
+   "dims_on_drawing": {
+    "w": 3200,
+    "d": 2600
+   }
+  },
+  {
+   "id": "fl2_bedroom2",
+   "floor": "FL2",
+   "name": "ห้องนอน 2",
+   "polygon": [
+    [
+     1800,
+     8100
+    ],
+    [
+     3350,
+     8100
+    ],
+    [
+     3350,
+     9400
+    ],
+    [
+     4800,
+     9400
+    ],
+    [
+     4800,
+     13050
+    ],
+    [
+     100,
+     13050
+    ],
+    [
+     100,
+     11700
+    ],
+    [
+     1800,
+     11700
+    ]
+   ],
+   "level": 4000,
+   "ceiling_height": 2800,
+   "floor_finish": 6,
+   "ceiling_finish": 2,
+   "src": "A-13",
+   "conf": "scaled",
+   "dims_on_drawing": {
+    "w": 3000,
+    "d": 4900,
+    "w_south": 4600
+   }
+  },
+  {
+   "id": "fl2_bath3",
+   "floor": "FL2",
+   "name": "ห้องน้ำ 3",
+   "polygon": [
+    [
+     -600,
+     8750
+    ],
+    [
+     1700,
+     8750
+    ],
+    [
+     1700,
+     11650
+    ],
+    [
+     0,
+     11650
+    ],
+    [
+     0,
+     10200
+    ],
+    [
+     -600,
+     10200
+    ]
+   ],
+   "level": 3970,
+   "ceiling_height": 2700,
+   "floor_finish": 5,
+   "ceiling_finish": 2,
+   "src": "A-13, A-38",
+   "conf": "scaled",
+   "dims_on_drawing": {
+    "w": 2300,
+    "d": 2850
+   }
+  },
+  {
+   "id": "fl2_balcony_n",
+   "floor": "FL2",
+   "name": "ระเบียงทิศเหนือ",
+   "polygon": [
+    [
+     0,
+     1500
+    ],
+    [
+     7300,
+     1500
+    ],
+    [
+     7300,
+     2300
+    ],
+    [
+     0,
+     2300
+    ]
+   ],
+   "level": 3900,
+   "ceiling_height": null,
+   "floor_finish": 4,
+   "ceiling_finish": 4,
+   "src": "A-13, A-42",
+   "conf": "scaled",
+   "note": "ราวกันตก 7.20 ม. ตาม A-42",
+   "dims_on_drawing": {
+    "d": 900
+   }
+  },
+  {
+   "id": "fl2_balcony_sw",
+   "floor": "FL2",
+   "name": "ระเบียงห้องนอน 2",
+   "polygon": [
+    [
+     0,
+     13150
+    ],
+    [
+     4750,
+     13150
+    ],
+    [
+     4750,
+     13800
+    ],
+    [
+     0,
+     13800
+    ]
+   ],
+   "level": 3900,
+   "ceiling_height": null,
+   "floor_finish": 4,
+   "ceiling_finish": 4,
+   "src": "A-13",
+   "conf": "scaled",
+   "dims_on_drawing": {
+    "d": 700
+   }
+  }
+ ],
+ "walls": [
+  {
+   "id": "fl1_w00",
+   "floor": "FL1",
+   "rect": [
+    10200,
+    1580,
+    10301,
+    2500
+   ],
+   "orient": "v",
+   "thk": 101,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w01",
+   "floor": "FL1",
+   "rect": [
+    10800,
+    1590,
+    10901,
+    2280
+   ],
+   "orient": "v",
+   "thk": 101,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w02",
+   "floor": "FL1",
+   "rect": [
+    10270,
+    1599,
+    10830,
+    1698
+   ],
+   "orient": "h",
+   "thk": 99,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w03",
+   "floor": "FL1",
+   "rect": [
+    7680,
+    2280,
+    7780,
+    5510
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "light",
+   "src": "A-12",
+   "conf": "estimate",
+   "note": "ผนังเบายิปซัม (wall-5) หลังผนังทีวี ห้องรับแขก"
+  },
+  {
+   "id": "fl1_w04",
+   "floor": "FL1",
+   "rect": [
+    8480,
+    2290,
+    8580,
+    2490
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w05",
+   "floor": "FL1",
+   "rect": [
+    90,
+    2300,
+    190,
+    2500
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w06",
+   "floor": "FL1",
+   "rect": [
+    7610,
+    2300,
+    7720,
+    2500
+   ],
+   "orient": "v",
+   "thk": 110,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w07",
+   "floor": "FL1",
+   "rect": [
+    10280,
+    2390,
+    10670,
+    2498
+   ],
+   "orient": "h",
+   "thk": 108,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w08",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    2480,
+    100,
+    2690
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w09",
+   "floor": "FL1",
+   "rect": [
+    7901,
+    2490,
+    7999,
+    5390
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled",
+   "note": "ผนังก่ออิฐ ครัว ทาสี (wall-4)"
+  },
+  {
+   "id": "fl1_w10",
+   "floor": "FL1",
+   "rect": [
+    10800,
+    2490,
+    10901,
+    6490
+   ],
+   "orient": "v",
+   "thk": 101,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w11",
+   "floor": "FL1",
+   "rect": [
+    8010,
+    5397,
+    8600,
+    5498
+   ],
+   "orient": "h",
+   "thk": 101,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w12",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    5580,
+    100,
+    6480
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w13",
+   "floor": "FL1",
+   "rect": [
+    3800,
+    6270,
+    5690,
+    6419
+   ],
+   "orient": "h",
+   "thk": 149,
+   "base": 400,
+   "top": 4000,
+   "type": "light",
+   "src": "A-12",
+   "conf": "estimate",
+   "note": "ผนังเบา (wall-5) ด้านห้องรับแขก ของผนังคู่ หิ้งพระ/ช่องเก็บบานเลื่อน D6"
+  },
+  {
+   "id": "fl1_w14",
+   "floor": "FL1",
+   "rect": [
+    80,
+    6298,
+    880,
+    6397
+   ],
+   "orient": "h",
+   "thk": 99,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w15",
+   "floor": "FL1",
+   "rect": [
+    980,
+    6298,
+    2020,
+    6397
+   ],
+   "orient": "h",
+   "thk": 99,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w16",
+   "floor": "FL1",
+   "rect": [
+    2060,
+    6298,
+    2520,
+    6397
+   ],
+   "orient": "h",
+   "thk": 99,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w17",
+   "floor": "FL1",
+   "rect": [
+    10190,
+    6480,
+    10290,
+    6700
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w18",
+   "floor": "FL1",
+   "rect": [
+    4010,
+    6597,
+    5610,
+    6698
+   ],
+   "orient": "h",
+   "thk": 101,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w19",
+   "floor": "FL1",
+   "rect": [
+    10300,
+    6597,
+    10680,
+    6698
+   ],
+   "orient": "h",
+   "thk": 101,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w20",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    6680,
+    2,
+    6910
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w21",
+   "floor": "FL1",
+   "rect": [
+    7799,
+    6680,
+    7999,
+    6910
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w22",
+   "floor": "FL1",
+   "rect": [
+    2100,
+    7380,
+    2202,
+    8490
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w23",
+   "floor": "FL1",
+   "rect": [
+    3400,
+    7797,
+    3930,
+    7899
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w24",
+   "floor": "FL1",
+   "rect": [
+    3300,
+    7890,
+    3402,
+    8670
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w25",
+   "floor": "FL1",
+   "rect": [
+    300,
+    7960,
+    525,
+    8140
+   ],
+   "orient": "v",
+   "thk": 225,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w26",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    8000,
+    330,
+    8099
+   ],
+   "orient": "h",
+   "thk": 99,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w27",
+   "floor": "FL1",
+   "rect": [
+    430,
+    8000,
+    2110,
+    8099
+   ],
+   "orient": "h",
+   "thk": 99,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w28",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    8080,
+    2,
+    8400
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w29",
+   "floor": "FL1",
+   "rect": [
+    8020,
+    8197,
+    9590,
+    8397
+   ],
+   "orient": "h",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w30",
+   "floor": "FL1",
+   "rect": [
+    -540,
+    8299,
+    -80,
+    8397
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w31",
+   "floor": "FL1",
+   "rect": [
+    10800,
+    8400,
+    10901,
+    9490
+   ],
+   "orient": "v",
+   "thk": 101,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w32",
+   "floor": "FL1",
+   "rect": [
+    3890,
+    8480,
+    3990,
+    8700
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w33",
+   "floor": "FL1",
+   "rect": [
+    5412,
+    8480,
+    5520,
+    8690
+   ],
+   "orient": "v",
+   "thk": 108,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w34",
+   "floor": "FL1",
+   "rect": [
+    4250,
+    8490,
+    4351,
+    8700
+   ],
+   "orient": "v",
+   "thk": 101,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w35",
+   "floor": "FL1",
+   "rect": [
+    5960,
+    8490,
+    6059,
+    8700
+   ],
+   "orient": "v",
+   "thk": 99,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w36",
+   "floor": "FL1",
+   "rect": [
+    3380,
+    8499,
+    3920,
+    8699
+   ],
+   "orient": "h",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w37",
+   "floor": "FL1",
+   "rect": [
+    3970,
+    8499,
+    4210,
+    8699
+   ],
+   "orient": "h",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w38",
+   "floor": "FL1",
+   "rect": [
+    5500,
+    8499,
+    5920,
+    8699
+   ],
+   "orient": "h",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w39",
+   "floor": "FL1",
+   "rect": [
+    4180,
+    8510,
+    4351,
+    8700
+   ],
+   "orient": "v",
+   "thk": 171,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w40",
+   "floor": "FL1",
+   "rect": [
+    5890,
+    8510,
+    6059,
+    8700
+   ],
+   "orient": "v",
+   "thk": 169,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w41",
+   "floor": "FL1",
+   "rect": [
+    1002,
+    9400,
+    1100,
+    10510
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w42",
+   "floor": "FL1",
+   "rect": [
+    2100,
+    9460,
+    2202,
+    10500
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w43",
+   "floor": "FL1",
+   "rect": [
+    7510,
+    9480,
+    7620,
+    9710
+   ],
+   "orient": "v",
+   "thk": 110,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w44",
+   "floor": "FL1",
+   "rect": [
+    -500,
+    9499,
+    -110,
+    9597
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w45",
+   "floor": "FL1",
+   "rect": [
+    7740,
+    9499,
+    9390,
+    9597
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w46",
+   "floor": "FL1",
+   "rect": [
+    9620,
+    9499,
+    10660,
+    9597
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w47",
+   "floor": "FL1",
+   "rect": [
+    -598,
+    9580,
+    -500,
+    10040
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w48",
+   "floor": "FL1",
+   "rect": [
+    3390,
+    9597,
+    3770,
+    9699
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w49",
+   "floor": "FL1",
+   "rect": [
+    9400,
+    9680,
+    9600,
+    9890
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w50",
+   "floor": "FL1",
+   "rect": [
+    10701,
+    9680,
+    10901,
+    9890
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w51",
+   "floor": "FL1",
+   "rect": [
+    3900,
+    9740,
+    4002,
+    12150
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w52",
+   "floor": "FL1",
+   "rect": [
+    2,
+    9820,
+    100,
+    10710
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w53",
+   "floor": "FL1",
+   "rect": [
+    -598,
+    10020,
+    -500,
+    10190
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w54",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    10080,
+    30,
+    10690
+   ],
+   "orient": "v",
+   "thk": 130,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w55",
+   "floor": "FL1",
+   "rect": [
+    -520,
+    10099,
+    -80,
+    10197
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w56",
+   "floor": "FL1",
+   "rect": [
+    300,
+    10250,
+    460,
+    10500
+   ],
+   "orient": "v",
+   "thk": 160,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w57",
+   "floor": "FL1",
+   "rect": [
+    80,
+    10299,
+    330,
+    10499
+   ],
+   "orient": "h",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w58",
+   "floor": "FL1",
+   "rect": [
+    430,
+    10299,
+    1010,
+    10499
+   ],
+   "orient": "h",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w59",
+   "floor": "FL1",
+   "rect": [
+    1100,
+    10397,
+    1630,
+    10499
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w60",
+   "floor": "FL1",
+   "rect": [
+    1730,
+    10397,
+    2120,
+    10499
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w61",
+   "floor": "FL1",
+   "rect": [
+    3802,
+    11580,
+    3930,
+    12130
+   ],
+   "orient": "v",
+   "thk": 128,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w62",
+   "floor": "FL1",
+   "rect": [
+    3802,
+    12430,
+    4002,
+    12860
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w63",
+   "floor": "FL1",
+   "rect": [
+    -120,
+    12570,
+    70,
+    12690
+   ],
+   "orient": "h",
+   "thk": 120,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w64",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    12670,
+    100,
+    12890
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w65",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    13280,
+    100,
+    13710
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w66",
+   "floor": "FL1",
+   "rect": [
+    3802,
+    13280,
+    4002,
+    13710
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w67",
+   "floor": "FL1",
+   "rect": [
+    3710,
+    13680,
+    3830,
+    13870
+   ],
+   "orient": "v",
+   "thk": 120,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w68",
+   "floor": "FL1",
+   "rect": [
+    2910,
+    13690,
+    3010,
+    13900
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_w69",
+   "floor": "FL1",
+   "rect": [
+    120,
+    13798,
+    1080,
+    13896
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_w70",
+   "floor": "FL1",
+   "rect": [
+    1180,
+    13798,
+    2910,
+    13896
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w00",
+   "floor": "FL2",
+   "rect": [
+    7800,
+    780,
+    7980,
+    980
+   ],
+   "orient": "v",
+   "thk": 180,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w01",
+   "floor": "FL2",
+   "rect": [
+    10800,
+    790,
+    10901,
+    2280
+   ],
+   "orient": "v",
+   "thk": 101,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w02",
+   "floor": "FL2",
+   "rect": [
+    7960,
+    799,
+    8740,
+    898
+   ],
+   "orient": "h",
+   "thk": 99,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w03",
+   "floor": "FL2",
+   "rect": [
+    8840,
+    799,
+    10840,
+    898
+   ],
+   "orient": "h",
+   "thk": 99,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w04",
+   "floor": "FL2",
+   "rect": [
+    2480,
+    2280,
+    2570,
+    2480
+   ],
+   "orient": "v",
+   "thk": 90,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w05",
+   "floor": "FL2",
+   "rect": [
+    6990,
+    2280,
+    7090,
+    2490
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w06",
+   "floor": "FL2",
+   "rect": [
+    80,
+    2290,
+    180,
+    2510
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w07",
+   "floor": "FL2",
+   "rect": [
+    2560,
+    2298,
+    3780,
+    2498
+   ],
+   "orient": "h",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w08",
+   "floor": "FL2",
+   "rect": [
+    7070,
+    2298,
+    7810,
+    2498
+   ],
+   "orient": "h",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w09",
+   "floor": "FL2",
+   "rect": [
+    9701,
+    2390,
+    9800,
+    2690
+   ],
+   "orient": "v",
+   "thk": 99,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w10",
+   "floor": "FL2",
+   "rect": [
+    -100,
+    2480,
+    100,
+    5240
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w11",
+   "floor": "FL2",
+   "rect": [
+    7701,
+    2480,
+    7799,
+    5460
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "light",
+   "src": "A-13",
+   "conf": "scaled",
+   "note": "ผนังเบา ผนังทีวี ห้องนอน 3"
+  },
+  {
+   "id": "fl2_w12",
+   "floor": "FL2",
+   "rect": [
+    10800,
+    2490,
+    10901,
+    6490
+   ],
+   "orient": "v",
+   "thk": 101,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w13",
+   "floor": "FL2",
+   "rect": [
+    10701,
+    2500,
+    10901,
+    2700
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w14",
+   "floor": "FL2",
+   "rect": [
+    7901,
+    2510,
+    7999,
+    5500
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w15",
+   "floor": "FL2",
+   "rect": [
+    9780,
+    2600,
+    10710,
+    2698
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w16",
+   "floor": "FL2",
+   "rect": [
+    9701,
+    3790,
+    9800,
+    4170
+   ],
+   "orient": "v",
+   "thk": 99,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w17",
+   "floor": "FL2",
+   "rect": [
+    8600,
+    4080,
+    8700,
+    4300
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w18",
+   "floor": "FL2",
+   "rect": [
+    7980,
+    4098,
+    8630,
+    4298
+   ],
+   "orient": "h",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w19",
+   "floor": "FL2",
+   "rect": [
+    9780,
+    4098,
+    10820,
+    4200
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w20",
+   "floor": "FL2",
+   "rect": [
+    3590,
+    5380,
+    3770,
+    8100
+   ],
+   "orient": "v",
+   "thk": 180,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w21",
+   "floor": "FL2",
+   "rect": [
+    3900,
+    5390,
+    4002,
+    6500
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w22",
+   "floor": "FL2",
+   "rect": [
+    7980,
+    5397,
+    8640,
+    5498
+   ],
+   "orient": "h",
+   "thk": 101,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w23",
+   "floor": "FL2",
+   "rect": [
+    2,
+    6020,
+    100,
+    6480
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w24",
+   "floor": "FL2",
+   "rect": [
+    6700,
+    6480,
+    6800,
+    6700
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w25",
+   "floor": "FL2",
+   "rect": [
+    9080,
+    6480,
+    9180,
+    6700
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w26",
+   "floor": "FL2",
+   "rect": [
+    7680,
+    6490,
+    7820,
+    6690
+   ],
+   "orient": "v",
+   "thk": 140,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w27",
+   "floor": "FL2",
+   "rect": [
+    10100,
+    6490,
+    10200,
+    6690
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w28",
+   "floor": "FL2",
+   "rect": [
+    -610,
+    6498,
+    -140,
+    6597
+   ],
+   "orient": "h",
+   "thk": 99,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w29",
+   "floor": "FL2",
+   "rect": [
+    -700,
+    6550,
+    -598,
+    10190
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w30",
+   "floor": "FL2",
+   "rect": [
+    5230,
+    6597,
+    6710,
+    6698
+   ],
+   "orient": "h",
+   "thk": 101,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w31",
+   "floor": "FL2",
+   "rect": [
+    8000,
+    6597,
+    9110,
+    6698
+   ],
+   "orient": "h",
+   "thk": 101,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w32",
+   "floor": "FL2",
+   "rect": [
+    10430,
+    6597,
+    10680,
+    6698
+   ],
+   "orient": "h",
+   "thk": 101,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w33",
+   "floor": "FL2",
+   "rect": [
+    7800,
+    6670,
+    8000,
+    6890
+   ],
+   "orient": "h",
+   "thk": 220,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w34",
+   "floor": "FL2",
+   "rect": [
+    3802,
+    6690,
+    3900,
+    8100
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w35",
+   "floor": "FL2",
+   "rect": [
+    1700,
+    7990,
+    1802,
+    11710
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w36",
+   "floor": "FL2",
+   "rect": [
+    1780,
+    7997,
+    2290,
+    8099
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w37",
+   "floor": "FL2",
+   "rect": [
+    2390,
+    7997,
+    3610,
+    8099
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w38",
+   "floor": "FL2",
+   "rect": [
+    10701,
+    8380,
+    10901,
+    9510
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w39",
+   "floor": "FL2",
+   "rect": [
+    -100,
+    8640,
+    2,
+    9170
+   ],
+   "orient": "v",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w40",
+   "floor": "FL2",
+   "rect": [
+    -620,
+    8648,
+    -70,
+    8746
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w41",
+   "floor": "FL2",
+   "rect": [
+    -20,
+    8648,
+    540,
+    8746
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w42",
+   "floor": "FL2",
+   "rect": [
+    840,
+    8648,
+    1720,
+    8746
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w43",
+   "floor": "FL2",
+   "rect": [
+    4701,
+    8780,
+    4901,
+    9500
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w44",
+   "floor": "FL2",
+   "rect": [
+    -398,
+    9050,
+    -300,
+    10200
+   ],
+   "orient": "v",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w45",
+   "floor": "FL2",
+   "rect": [
+    -620,
+    9067,
+    -370,
+    9169
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w46",
+   "floor": "FL2",
+   "rect": [
+    -320,
+    9067,
+    -100,
+    9169
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w47",
+   "floor": "FL2",
+   "rect": [
+    3390,
+    9190,
+    3530,
+    9400
+   ],
+   "orient": "v",
+   "thk": 140,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w48",
+   "floor": "FL2",
+   "rect": [
+    5910,
+    9280,
+    6110,
+    9500
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w49",
+   "floor": "FL2",
+   "rect": [
+    3500,
+    9299,
+    4290,
+    9397
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w50",
+   "floor": "FL2",
+   "rect": [
+    4390,
+    9299,
+    4720,
+    9397
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w51",
+   "floor": "FL2",
+   "rect": [
+    9400,
+    9480,
+    9600,
+    10260
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w52",
+   "floor": "FL2",
+   "rect": [
+    -620,
+    9597,
+    -380,
+    9699
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w53",
+   "floor": "FL2",
+   "rect": [
+    -320,
+    9597,
+    -110,
+    9699
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w54",
+   "floor": "FL2",
+   "rect": [
+    10701,
+    9680,
+    10901,
+    12140
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w55",
+   "floor": "FL2",
+   "rect": [
+    4802,
+    9690,
+    4901,
+    12100
+   ],
+   "orient": "v",
+   "thk": 99,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w56",
+   "floor": "FL2",
+   "rect": [
+    -620,
+    10099,
+    -390,
+    10197
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w57",
+   "floor": "FL2",
+   "rect": [
+    -320,
+    10099,
+    -100,
+    10197
+   ],
+   "orient": "h",
+   "thk": 98,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w58",
+   "floor": "FL2",
+   "rect": [
+    -20,
+    11597,
+    580,
+    11699
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w59",
+   "floor": "FL2",
+   "rect": [
+    10501,
+    12230,
+    10600,
+    13410
+   ],
+   "orient": "v",
+   "thk": 99,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w60",
+   "floor": "FL2",
+   "rect": [
+    10570,
+    12230,
+    10690,
+    12410
+   ],
+   "orient": "v",
+   "thk": 120,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w61",
+   "floor": "FL2",
+   "rect": [
+    4701,
+    12430,
+    4901,
+    13540
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w62",
+   "floor": "FL2",
+   "rect": [
+    10800,
+    12430,
+    10901,
+    12860
+   ],
+   "orient": "v",
+   "thk": 101,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w63",
+   "floor": "FL2",
+   "rect": [
+    700,
+    12990,
+    810,
+    13200
+   ],
+   "orient": "v",
+   "thk": 110,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_w64",
+   "floor": "FL2",
+   "rect": [
+    120,
+    13096,
+    710,
+    13198
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w65",
+   "floor": "FL2",
+   "rect": [
+    10800,
+    13180,
+    10901,
+    13440
+   ],
+   "orient": "v",
+   "thk": 101,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_w66",
+   "floor": "FL2",
+   "rect": [
+    10580,
+    13347,
+    10820,
+    13449
+   ],
+   "orient": "h",
+   "thk": 102,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_breeze",
+   "floor": "FL1",
+   "rect": [
+    7700,
+    400,
+    7900,
+    2300
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 300,
+   "top": 4000,
+   "type": "breeze_block",
+   "finish": "wall-3 บล็อกช่องลม ALH 29x9 หนา 9 ซม.",
+   "src": "A-12, A-03",
+   "conf": "scaled",
+   "note": "ผนังด้านตะวันตกของซักล้าง ความสูงเต็มชั้น (ประมาณ)"
+  }
+ ],
+ "columns": [
+  {
+   "id": "fl1_c00",
+   "floor": "FL1",
+   "center": [
+    0,
+    2400
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c01",
+   "floor": "FL1",
+   "center": [
+    3900,
+    2400
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c02",
+   "floor": "FL1",
+   "center": [
+    7900,
+    2400
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c03",
+   "floor": "FL1",
+   "center": [
+    10800,
+    2400
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c04",
+   "floor": "FL1",
+   "center": [
+    0,
+    6600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c05",
+   "floor": "FL1",
+   "center": [
+    3900,
+    6600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c06",
+   "floor": "FL1",
+   "center": [
+    7900,
+    6600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c07",
+   "floor": "FL1",
+   "center": [
+    10800,
+    6600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c08",
+   "floor": "FL1",
+   "center": [
+    7900,
+    8300
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c09",
+   "floor": "FL1",
+   "center": [
+    9700,
+    8300
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c10",
+   "floor": "FL1",
+   "center": [
+    10800,
+    8300
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c11",
+   "floor": "FL1",
+   "center": [
+    3900,
+    9600
+   ],
+   "size": [
+    200,
+    300
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c12",
+   "floor": "FL1",
+   "center": [
+    9500,
+    9600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c13",
+   "floor": "FL1",
+   "center": [
+    10800,
+    9600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c14",
+   "floor": "FL1",
+   "center": [
+    0,
+    9650
+   ],
+   "size": [
+    200,
+    300
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c15",
+   "floor": "FL1",
+   "center": [
+    9500,
+    12300
+   ],
+   "size": [
+    200,
+    400
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c16",
+   "floor": "FL1",
+   "center": [
+    3900,
+    12300
+   ],
+   "size": [
+    200,
+    300
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c17",
+   "floor": "FL1",
+   "center": [
+    0,
+    13100
+   ],
+   "size": [
+    200,
+    400
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c18",
+   "floor": "FL1",
+   "center": [
+    3900,
+    13100
+   ],
+   "size": [
+    200,
+    400
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c19",
+   "floor": "FL1",
+   "center": [
+    0,
+    13800
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl1_c20",
+   "floor": "FL1",
+   "center": [
+    3900,
+    13800
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 0,
+   "top": 4000,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-12, S-02",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c00",
+   "floor": "FL2",
+   "center": [
+    0,
+    2400
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c01",
+   "floor": "FL2",
+   "center": [
+    3900,
+    2400
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c02",
+   "floor": "FL2",
+   "center": [
+    7900,
+    2400
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c03",
+   "floor": "FL2",
+   "center": [
+    10800,
+    2400
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c04",
+   "floor": "FL2",
+   "center": [
+    0,
+    6600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c05",
+   "floor": "FL2",
+   "center": [
+    3900,
+    6600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c06",
+   "floor": "FL2",
+   "center": [
+    7900,
+    6600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c07",
+   "floor": "FL2",
+   "center": [
+    10800,
+    6600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c08",
+   "floor": "FL2",
+   "center": [
+    10800,
+    8300
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c09",
+   "floor": "FL2",
+   "center": [
+    0,
+    9600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c10",
+   "floor": "FL2",
+   "center": [
+    4800,
+    9600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c11",
+   "floor": "FL2",
+   "center": [
+    10800,
+    9600
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c12",
+   "floor": "FL2",
+   "center": [
+    4800,
+    12300
+   ],
+   "size": [
+    200,
+    300
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c13",
+   "floor": "FL2",
+   "center": [
+    10800,
+    12300
+   ],
+   "size": [
+    200,
+    300
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c14",
+   "floor": "FL2",
+   "center": [
+    0,
+    12700
+   ],
+   "size": [
+    200,
+    200
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c15",
+   "floor": "FL2",
+   "center": [
+    10800,
+    13050
+   ],
+   "size": [
+    200,
+    300
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c16",
+   "floor": "FL2",
+   "center": [
+    0,
+    13060
+   ],
+   "size": [
+    200,
+    280
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_c17",
+   "floor": "FL2",
+   "center": [
+    4800,
+    13720
+   ],
+   "size": [
+    200,
+    350
+   ],
+   "base": 4000,
+   "top": 8860,
+   "finish": "wall-8 สีกันไฟ (โครงเหล็ก) / ฉาบทาสีตามผนัง",
+   "src": "A-13, S-03",
+   "conf": "scaled"
+  }
+ ],
+ "openings": [
+  {
+   "id": "fl1_d1",
+   "code": "D1",
+   "floor": "FL1",
+   "rect": [
+    7850,
+    6750,
+    7950,
+    8250
+   ],
+   "sill": 400,
+   "head": 6250,
+   "operation": "swing+fixed",
+   "src": "A-24, A-12",
+   "conf": "estimate",
+   "width_schedule": 2900,
+   "height_schedule": 2800,
+   "leaf_width": 1200,
+   "swing": {
+    "hinge": [
+     7900,
+     8250
+    ],
+    "into": "fl1_ramp",
+    "dir": "out"
+   },
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "glass": "กระจกนิรภัยเทมเปอร์",
+   "note": "ผนังกระจกสูงถึง +6.25 เหนือบันได ความกว้างบนแปลน 1.50 ไม่ตรงตาราง 2.90 ดู issues"
+  },
+  {
+   "id": "fl1_d2",
+   "code": "D2",
+   "floor": "FL1",
+   "rect": [
+    4380,
+    8500,
+    5380,
+    8700
+   ],
+   "sill": 400,
+   "head": 2650,
+   "operation": "swing",
+   "src": "A-24, A-12",
+   "conf": "scaled",
+   "width_schedule": 1000,
+   "height_schedule": 2250,
+   "swing": {
+    "hinge": [
+     5380,
+     8700
+    ],
+    "dir": "out",
+    "into": "fl1_porch"
+   },
+   "frame": "ประตูเหล็ก/โรงงาน พร้อมกุญแจคีย์การ์ด",
+   "note": "ประตูทางเข้าหลัก"
+  },
+  {
+   "id": "fl1_d3",
+   "code": "D3",
+   "floor": "FL1",
+   "rect": [
+    9800,
+    8200,
+    10700,
+    8400
+   ],
+   "sill": 300,
+   "head": 2250,
+   "operation": "swing",
+   "src": "A-25, A-12",
+   "conf": "scaled",
+   "width_schedule": 900,
+   "height_schedule": 1950,
+   "swing": {
+    "hinge": [
+     10700,
+     8200
+    ],
+    "dir": "out",
+    "into": "fl1_ramp"
+   },
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "ห้องเก็บของใต้บันได"
+  },
+  {
+   "id": "fl1_d4",
+   "code": "D4",
+   "floor": "FL1",
+   "rect": [
+    7900,
+    5450,
+    8000,
+    6450
+   ],
+   "sill": 400,
+   "head": 2650,
+   "operation": "slide",
+   "src": "A-25, A-12",
+   "conf": "scaled",
+   "width_schedule": 1000,
+   "height_schedule": 2250,
+   "panels": 1,
+   "track_side": "hall",
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "บานเลื่อนกระจก ครัว-โถง ราง x 2.90 vary"
+  },
+  {
+   "id": "fl1_d5",
+   "code": "D5",
+   "floor": "FL1",
+   "rect": [
+    2200,
+    7800,
+    3300,
+    7900
+   ],
+   "sill": 400,
+   "head": 2650,
+   "operation": "swing",
+   "src": "A-26, A-12",
+   "conf": "estimate",
+   "width_schedule": 1000,
+   "height_schedule": 2250,
+   "swing": {
+    "hinge": [
+     3300,
+     7850
+    ],
+    "dir": "in",
+    "into": "fl1_corridor"
+   },
+   "frame": "ไม้ HDF ลามิเนต หนา 40 มม.",
+   "note": "ตำแหน่ง/ทิศเปิดอ่านจากเส้นโค้งไม่ชัด ดู issues"
+  },
+  {
+   "id": "fl1_d5_1",
+   "code": "D5.1",
+   "floor": "FL1",
+   "rect": [
+    2100,
+    6420,
+    2200,
+    7350
+   ],
+   "sill": 370,
+   "head": 2620,
+   "operation": "swing",
+   "src": "A-26, A-12",
+   "conf": "estimate",
+   "width_schedule": 1000,
+   "height_schedule": 2250,
+   "swing": {
+    "hinge": [
+     2200,
+     6420
+    ],
+    "dir": "out",
+    "into": "fl1_corridor"
+   },
+   "frame": "ไม้ทนน้ำ",
+   "note": "ตารางระบุ ห้องน้ำ 1 แต่แปลนอยู่ที่ห้องน้ำบน (ห้องน้ำ 2) ดู issues"
+  },
+  {
+   "id": "fl1_d6",
+   "code": "D6",
+   "floor": "FL1",
+   "rect": [
+    5650,
+    6450,
+    7700,
+    6600
+   ],
+   "sill": 400,
+   "head": 2650,
+   "operation": "slide",
+   "src": "A-26, A-12",
+   "conf": "estimate",
+   "width_schedule": 2500,
+   "height_schedule": 2250,
+   "panels": 2,
+   "frame": "อลูมิเนียมกรอบบรอนซ์ กระจกใส (render 09)",
+   "note": "2 บานเลื่อนเก็บเข้าช่องผนังคู่ x 3900..5600"
+  },
+  {
+   "id": "fl1_d7a",
+   "code": "D7",
+   "floor": "FL1",
+   "rect": [
+    225,
+    2300,
+    3725,
+    2500
+   ],
+   "sill": 400,
+   "head": 3300,
+   "operation": "slide+fixed",
+   "src": "A-27, A-12",
+   "conf": "scaled",
+   "width_schedule": 3500,
+   "height_schedule": 2900,
+   "panels": 3,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "ผนังกระจกทิศเหนือ ห้องทานอาหาร"
+  },
+  {
+   "id": "fl1_d7b",
+   "code": "D7",
+   "floor": "FL1",
+   "rect": [
+    4050,
+    2300,
+    7550,
+    2500
+   ],
+   "sill": 400,
+   "head": 3300,
+   "operation": "slide+fixed",
+   "src": "A-27, A-12",
+   "conf": "scaled",
+   "width_schedule": 3500,
+   "height_schedule": 2900,
+   "panels": 3,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "ผนังกระจกทิศเหนือ ห้องรับแขก"
+  },
+  {
+   "id": "fl1_d8",
+   "code": "D8",
+   "floor": "FL1",
+   "rect": [
+    8600,
+    2300,
+    10200,
+    2500
+   ],
+   "sill": 400,
+   "head": 2650,
+   "operation": "slide",
+   "src": "A-27, A-12",
+   "conf": "scaled",
+   "width_schedule": 1600,
+   "height_schedule": 2250,
+   "panels": 2,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "ครัว-ซักล้าง"
+  },
+  {
+   "id": "fl1_d9",
+   "code": "D9",
+   "floor": "FL1",
+   "rect": [
+    2560,
+    6300,
+    3760,
+    6400
+   ],
+   "sill": 400,
+   "head": 2650,
+   "operation": "pocket_slide",
+   "src": "A-28, A-12",
+   "conf": "scaled",
+   "width_schedule": 1200,
+   "height_schedule": 2250,
+   "panels": 1,
+   "frame": "ไม้",
+   "note": "ความสูงไม่ได้ระบุชัด ใช้ 2.25"
+  },
+  {
+   "id": "fl1_d10",
+   "code": "D10",
+   "floor": "FL1",
+   "rect": [
+    9600,
+    9500,
+    10700,
+    9600
+   ],
+   "sill": 150,
+   "head": 2450,
+   "operation": "double_swing",
+   "src": "A-28, A-12",
+   "conf": "scaled",
+   "width_schedule": 1100,
+   "height_schedule": 2300,
+   "swing": {
+    "dir": "out",
+    "into": "fl1_carport"
+   },
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "บน 2.00 + เกล็ด 0.30"
+  },
+  {
+   "id": "fl1_d12",
+   "code": "D12",
+   "floor": "FL1",
+   "rect": [
+    3880,
+    8750,
+    3980,
+    9550
+   ],
+   "sill": 330,
+   "head": 3230,
+   "operation": "bifold",
+   "src": "A-29, A-12",
+   "conf": "scaled",
+   "width_schedule": 750,
+   "height_schedule": 2900,
+   "frame": "อลูมิเนียม",
+   "note": "บาน 2.00 + เกล็ด 0.90"
+  },
+  {
+   "id": "fl1_d14",
+   "code": "D14",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    10700,
+    100,
+    12600
+   ],
+   "sill": 400,
+   "head": 2650,
+   "operation": "slide",
+   "src": "A-30, A-12",
+   "conf": "scaled",
+   "width_schedule": 1900,
+   "height_schedule": 2250,
+   "panels": 2,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "glass": "ติดฟิล์มฝ้า"
+  },
+  {
+   "id": "fl1_d15",
+   "code": "D15",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    2725,
+    100,
+    5525
+   ],
+   "sill": 400,
+   "head": 3300,
+   "operation": "slide",
+   "src": "A-30, A-12",
+   "conf": "scaled",
+   "width_schedule": 2800,
+   "height_schedule": 2900,
+   "panels": 2,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "ห้องทานอาหาร ทิศตะวันตก"
+  },
+  {
+   "id": "fl1_d16",
+   "code": "D16",
+   "floor": "FL1",
+   "rect": [
+    3880,
+    7900,
+    3980,
+    8500
+   ],
+   "sill": 400,
+   "head": 3300,
+   "operation": "bifold",
+   "src": "A-31, A-12",
+   "conf": "scaled",
+   "width_schedule": 600,
+   "height_schedule": 2900,
+   "frame": "ไม้",
+   "note": "บาน 2.00 + เกล็ด 0.90"
+  },
+  {
+   "id": "fl1_d11a",
+   "code": "D11A",
+   "floor": "FL1",
+   "rect": [
+    2100,
+    9450,
+    2200,
+    10350
+   ],
+   "sill": 370,
+   "head": 2620,
+   "operation": "slide",
+   "src": "A-29, A-12",
+   "conf": "scaled",
+   "width_schedule": 900,
+   "height_schedule": 2250,
+   "panels": 1,
+   "frame": "ไม้",
+   "note": "ตารางระบุใช้ที่ห้องน้ำ 2,3"
+  },
+  {
+   "id": "fl1_w1",
+   "code": "W1",
+   "floor": "FL1",
+   "rect": [
+    6050,
+    9450,
+    7750,
+    9550
+   ],
+   "sill": 1660,
+   "head": 2890,
+   "operation": "fixed",
+   "src": "A-33, A-12",
+   "conf": "scaled",
+   "width_schedule": 1700,
+   "height_schedule": 1230,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "glass": "กระจกฝ้า",
+   "note": "วัดสูงจากชานพัก +0.76"
+  },
+  {
+   "id": "fl1_w2",
+   "code": "W2",
+   "floor": "FL1",
+   "rect": [
+    2950,
+    13800,
+    3750,
+    13900
+   ],
+   "sill": 650,
+   "head": 2650,
+   "operation": "awning+fixed",
+   "src": "A-33, A-12",
+   "conf": "scaled",
+   "width_schedule": 800,
+   "height_schedule": 2000,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง"
+  },
+  {
+   "id": "fl1_w3",
+   "code": "W3",
+   "floor": "FL1",
+   "rect": [
+    8050,
+    6550,
+    10250,
+    6650
+   ],
+   "sill": 650,
+   "head": 2650,
+   "operation": "fixed+awning",
+   "src": "A-33, A-12",
+   "conf": "scaled",
+   "width_schedule": 2200,
+   "height_schedule": 2000,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง"
+  },
+  {
+   "id": "fl1_w4",
+   "code": "W4",
+   "floor": "FL1",
+   "rect": [
+    7990,
+    2350,
+    8490,
+    2450
+   ],
+   "sill": 650,
+   "head": 2650,
+   "operation": "awning+fixed",
+   "src": "A-34, A-12",
+   "conf": "scaled",
+   "width_schedule": 500,
+   "height_schedule": 2000,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง"
+  },
+  {
+   "id": "fl1_w5a",
+   "code": "W5",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    6800,
+    0,
+    7900
+   ],
+   "sill": 620,
+   "head": 2620,
+   "operation": "awning+fixed",
+   "src": "A-34, A-12",
+   "conf": "scaled",
+   "width_schedule": 1100,
+   "height_schedule": 2000,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "glass": "ฝ้า",
+   "note": "ห้องน้ำบน"
+  },
+  {
+   "id": "fl1_w5b",
+   "code": "W5",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    8450,
+    0,
+    9550
+   ],
+   "sill": 620,
+   "head": 2620,
+   "operation": "awning+fixed",
+   "src": "A-34, A-12",
+   "conf": "scaled",
+   "width_schedule": 1100,
+   "height_schedule": 2000,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "glass": "ฝ้า",
+   "note": "โซนอ่างล้างมือ/ห้องน้ำล่าง"
+  },
+  {
+   "id": "fl2_d1_upper",
+   "code": "D1",
+   "floor": "FL2",
+   "rect": [
+    7900,
+    6700,
+    8000,
+    8300
+   ],
+   "sill": 4000,
+   "head": 6250,
+   "operation": "fixed",
+   "src": "A-24, A-13",
+   "conf": "estimate",
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "กระจกส่วนบนของ D1 ต่อจากชั้น 1"
+  },
+  {
+   "id": "fl2_glass_stair_n",
+   "code": "GL",
+   "floor": "FL2",
+   "rect": [
+    7950,
+    8200,
+    10700,
+    8300
+   ],
+   "sill": 4000,
+   "head": 6250,
+   "operation": "fixed",
+   "src": "A-13",
+   "conf": "estimate",
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "ผนังกระจกเหนือบันได (เส้นกรอบมีเสาเอ็นที่ x 8700, 9500, 10500) ไม่มีในตาราง"
+  },
+  {
+   "id": "fl2_d5_br3",
+   "code": "D5",
+   "floor": "FL2",
+   "rect": [
+    4230,
+    6550,
+    5230,
+    6650
+   ],
+   "sill": 4000,
+   "head": 6250,
+   "operation": "swing",
+   "src": "A-26, A-13",
+   "conf": "scaled",
+   "width_schedule": 1000,
+   "height_schedule": 2250,
+   "swing": {
+    "hinge": [
+     4230,
+     6600
+    ],
+    "dir": "in",
+    "into": "fl2_bedroom3"
+   },
+   "frame": "ไม้ HDF ลามิเนต หนา 40 มม."
+  },
+  {
+   "id": "fl2_d5_br2",
+   "code": "D5",
+   "floor": "FL2",
+   "rect": [
+    3300,
+    8150,
+    3400,
+    9150
+   ],
+   "sill": 4000,
+   "head": 6250,
+   "operation": "swing",
+   "src": "A-26, A-13",
+   "conf": "scaled",
+   "width_schedule": 1000,
+   "height_schedule": 2250,
+   "swing": {
+    "hinge": [
+     3350,
+     8150
+    ],
+    "dir": "in",
+    "into": "fl2_bedroom2"
+   },
+   "frame": "ไม้ HDF ลามิเนต หนา 40 มม."
+  },
+  {
+   "id": "fl2_d11",
+   "code": "D11",
+   "floor": "FL2",
+   "rect": [
+    8700,
+    4100,
+    9700,
+    4300
+   ],
+   "sill": 3970,
+   "head": 6870,
+   "operation": "slide",
+   "src": "A-29, A-13",
+   "conf": "scaled",
+   "width_schedule": 1000,
+   "height_schedule": 2850,
+   "panels": 1,
+   "track_side": "walkin",
+   "frame": "ไม้"
+  },
+  {
+   "id": "fl2_d13",
+   "code": "D13",
+   "floor": "FL2",
+   "rect": [
+    150,
+    2300,
+    2450,
+    2500
+   ],
+   "sill": 4000,
+   "head": 6250,
+   "operation": "slide",
+   "src": "A-29, A-13",
+   "conf": "scaled",
+   "width_schedule": 2300,
+   "height_schedule": 2250,
+   "panels": 2,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง"
+  },
+  {
+   "id": "fl2_d17",
+   "code": "D17",
+   "floor": "MEZZ",
+   "rect": [
+    4900,
+    12250,
+    10500,
+    12350
+   ],
+   "sill": 3280,
+   "head": 7580,
+   "operation": "slide+fixed",
+   "src": "A-31, A-13",
+   "conf": "scaled",
+   "width_schedule": 5600,
+   "height_schedule": 2800,
+   "panels": 4,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "บานเลื่อน 4.40 + ช่องแสงตาย 1.05, ช่องแสงบนถึง 4.30 vary"
+  },
+  {
+   "id": "fl2_d18",
+   "code": "D18",
+   "floor": "FL2",
+   "rect": [
+    800,
+    13000,
+    4700,
+    13100
+   ],
+   "sill": 4000,
+   "head": 6400,
+   "operation": "slide+fixed",
+   "src": "A-31, A-13",
+   "conf": "scaled",
+   "width_schedule": 3900,
+   "height_schedule": 2400,
+   "panels": 3,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "เลื่อน 2.10 + ตาย 1.65 + ช่องแสงบน 0.65 vary"
+  },
+  {
+   "id": "fl2_d19",
+   "code": "D19",
+   "floor": "FL2",
+   "rect": [
+    700,
+    11600,
+    1600,
+    11700
+   ],
+   "sill": 3970,
+   "head": 6220,
+   "operation": "swing",
+   "src": "A-32, A-13",
+   "conf": "scaled",
+   "width_schedule": 900,
+   "height_schedule": 2250,
+   "swing": {
+    "hinge": [
+     1600,
+     11650
+    ],
+    "dir": "in",
+    "into": "fl2_bath3"
+   },
+   "frame": "ไม้"
+  },
+  {
+   "id": "fl2_d20",
+   "code": "D20",
+   "floor": "FL2",
+   "rect": [
+    4000,
+    2300,
+    7000,
+    2500
+   ],
+   "sill": 4000,
+   "head": 6250,
+   "operation": "slide",
+   "src": "A-32, A-13",
+   "conf": "scaled",
+   "width_schedule": 3000,
+   "height_schedule": 2250,
+   "panels": 2,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "ตารางระบุ 'ห้องนอน 4' แต่อยู่ที่ห้องนอน 3"
+  },
+  {
+   "id": "fl2_d21",
+   "code": "D21",
+   "floor": "FL2",
+   "rect": [
+    3650,
+    2550,
+    3750,
+    5450
+   ],
+   "sill": 4000,
+   "head": 6800,
+   "operation": "slide_partition",
+   "src": "A-32, A-13",
+   "conf": "estimate",
+   "width_schedule": 2900,
+   "height_schedule": 2800,
+   "panels": 3,
+   "stack_at": [
+    3650,
+    5400,
+    3750,
+    6450
+   ],
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "บนแปลนเห็นเฉพาะบานที่เก็บซ้อนที่ y 5400..6450 ตำแหน่งตอนปิดเป็นการตีความ ดู issues"
+  },
+  {
+   "id": "fl2_w6_bath3",
+   "code": "W6",
+   "floor": "FL2",
+   "rect": [
+    -100,
+    10400,
+    100,
+    10900
+   ],
+   "sill": 5770,
+   "head": 6270,
+   "operation": "awning",
+   "src": "A-35, A-13",
+   "conf": "scaled",
+   "width_schedule": 500,
+   "height_schedule": 500,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "glass": "ฝ้า"
+  },
+  {
+   "id": "fl2_w7",
+   "code": "W7",
+   "floor": "FL2",
+   "rect": [
+    -100,
+    5300,
+    100,
+    5900
+   ],
+   "sill": 4250,
+   "head": 6250,
+   "operation": "awning+fixed",
+   "src": "A-35, A-13",
+   "conf": "scaled",
+   "width_schedule": 600,
+   "height_schedule": 2000,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง"
+  },
+  {
+   "id": "fl2_w8",
+   "code": "W8",
+   "floor": "FL2",
+   "rect": [
+    7800,
+    1050,
+    8000,
+    2350
+   ],
+   "sill": 4220,
+   "head": 6220,
+   "operation": "awning+fixed",
+   "src": "A-35, A-13",
+   "conf": "scaled",
+   "width_schedule": 1300,
+   "height_schedule": 2000,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "glass": "ฝ้า",
+   "note": "ตารางระบุ 'ห้องน้ำ 5' แต่อยู่ห้องน้ำ 4 โซนอ่าง"
+  },
+  {
+   "id": "fl2_w9a",
+   "code": "W9",
+   "floor": "FL2",
+   "rect": [
+    6800,
+    6550,
+    7700,
+    6650
+   ],
+   "sill": 4250,
+   "head": 6250,
+   "operation": "awning+fixed",
+   "src": "A-35, A-13",
+   "conf": "scaled",
+   "width_schedule": 900,
+   "height_schedule": 2000,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "มองลงช่องโล่งบันได"
+  },
+  {
+   "id": "fl2_w9b",
+   "code": "W9",
+   "floor": "FL2",
+   "rect": [
+    9200,
+    6550,
+    10100,
+    6650
+   ],
+   "sill": 4250,
+   "head": 6250,
+   "operation": "awning+fixed",
+   "src": "A-35, A-13",
+   "conf": "scaled",
+   "width_schedule": 900,
+   "height_schedule": 2000,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "note": "ห้องแต่งตัว มองออกลานบริการ"
+  },
+  {
+   "id": "fl2_walkin_open",
+   "code": "OPEN",
+   "floor": "FL2",
+   "rect": [
+    7700,
+    5500,
+    8000,
+    6500
+   ],
+   "sill": 4000,
+   "head": 6250,
+   "operation": "open",
+   "src": "A-13",
+   "conf": "scaled",
+   "note": "ช่องเปิดเข้าห้องแต่งตัวจากห้องนอน 3 (render 11)"
+  }
+ ],
+ "stair": {
+  "id": "stair",
+  "src": "A-40, A-12, A-13, A-21..A-23",
+  "risers_total": 20,
+  "riser": 180,
+  "tread": 260,
+  "tread_upper": 300,
+  "flights": [
+   {
+    "id": "f1",
+    "from_level": 400,
+    "to_level": 760,
+    "risers": 2,
+    "dir": "+y",
+    "rect": [
+     6040,
+     8100,
+     7240,
+     8400
+    ],
+    "conf": "scaled",
+    "note": "จากโถงขึ้นชานพัก +0.76"
+   },
+   {
+    "id": "f2",
+    "from_level": 760,
+    "to_level": 2560,
+    "risers": 10,
+    "dir": "+x",
+    "rect": [
+     7240,
+     8400,
+     9580,
+     9500
+    ],
+    "width": 1100,
+    "conf": "scaled"
+   },
+   {
+    "id": "f3",
+    "from_level": 2560,
+    "to_level": 3280,
+    "risers": 4,
+    "dir": "+y",
+    "rect": [
+     9600,
+     9600,
+     10700,
+     10300
+    ],
+    "conf": "scaled",
+    "note": "ชานพักขึ้นชั้นลอย ลูกนอน 0.26"
+   },
+   {
+    "id": "f4",
+    "from_level": 3280,
+    "to_level": 4000,
+    "risers": 4,
+    "dir": "-y",
+    "rect": [
+     5400,
+     8650,
+     6500,
+     9650
+    ],
+    "width": 1100,
+    "conf": "estimate",
+    "note": "ชั้นลอยขึ้นชั้น 2 ลูกนอน 0.30 (ตำแหน่งจาก A-13)"
+   }
+  ],
+  "landings": [
+   {
+    "level": 760,
+    "rect": [
+     6040,
+     8400,
+     7240,
+     9500
+    ]
+   },
+   {
+    "level": 2560,
+    "rect": [
+     9580,
+     8400,
+     10700,
+     9500
+    ],
+    "note": "A-13 เขียน +2.46 ดู issues"
+   }
+  ],
+  "handrail": {
+   "material": "ไม้จริงสีธรรมชาติ 1\"x2\" / 1.5\"",
+   "height": 900
+  },
+  "balusters": {
+   "material": "เหล็กแบน 12 มม. @0.10 ทาสีบรอนซ์",
+   "height": 900
+  },
+  "finish": "floor-2 Smart Matt 22 มม. (ไม้ลามิเนตตามเรนเดอร์)"
+ },
+ "voids": [
+  {
+   "id": "void_stair",
+   "floor": "FL2",
+   "polygon": [
+    [
+     6550,
+     6700
+    ],
+    [
+     7900,
+     6700
+    ],
+    [
+     7900,
+     8300
+    ],
+    [
+     10700,
+     8300
+    ],
+    [
+     10700,
+     9550
+    ],
+    [
+     6550,
+     9550
+    ]
+   ],
+   "src": "A-13",
+   "conf": "scaled",
+   "note": "ช่องโล่งบันได/โถงสูง 2 ชั้น"
+  }
+ ],
+ "balconies": [
+  "mz_balcony",
+  "fl2_balcony_n",
+  "fl2_balcony_sw"
+ ],
+ "railings": [
+  {
+   "id": "rail_void_w",
+   "floor": "FL2",
+   "path": [
+    [
+     6550,
+     6700
+    ],
+    [
+     6550,
+     8650
+    ]
+   ],
+   "height": 900,
+   "type": "steel_flat_bar",
+   "src": "A-13, A-40",
+   "conf": "estimate"
+  },
+  {
+   "id": "rail_mezz_stair",
+   "floor": "MEZZ",
+   "path": [
+    [
+     4900,
+     9650
+    ],
+    [
+     9580,
+     9650
+    ]
+   ],
+   "height": 900,
+   "type": "timber_slat",
+   "src": "A-13, render 10",
+   "conf": "estimate",
+   "note": "render 10 ราวระแนงไม้"
+  },
+  {
+   "id": "rail_balcony_n",
+   "floor": "FL2",
+   "path": [
+    [
+     50,
+     1500
+    ],
+    [
+     7250,
+     1500
+    ]
+   ],
+   "height": 900,
+   "type": "steel_flat_bar",
+   "spec": "เหล็กแบน 75x6 / 50x6 @0.12/0.07",
+   "src": "A-42"
+  },
+  {
+   "id": "rail_balcony_sw",
+   "floor": "FL2",
+   "path": [
+    [
+     0,
+     13800
+    ],
+    [
+     4750,
+     13800
+    ]
+   ],
+   "height": 900,
+   "type": "acrylic_panel",
+   "spec": "อะคริลิก ShinkoLite Noble Green Heat Cut",
+   "src": "A-41"
+  },
+  {
+   "id": "rail_mezz_balcony",
+   "floor": "MEZZ",
+   "path": [
+    [
+     4900,
+     13600
+    ],
+    [
+     10500,
+     13600
+    ]
+   ],
+   "height": 1100,
+   "type": "steel_rail",
+   "spec": "เหล็กกัลวาไนซ์ 1.5\"x3\"",
+   "src": "A-41"
+  }
+ ],
+ "planters": [
+  {
+   "id": "planter_s_w",
+   "floor": "FL2",
+   "rect": [
+    0,
+    13850,
+    4800,
+    14350
+   ],
+   "top": 3630,
+   "bottom": 3130,
+   "src": "A-13, A-14, A-41",
+   "conf": "estimate",
+   "note": "กระบะต้นไม้ค.ส.ล. กันซึม มุมตัด"
+  },
+  {
+   "id": "planter_s_e",
+   "floor": "MEZZ",
+   "rect": [
+    4900,
+    13700,
+    9400,
+    14200
+   ],
+   "top": 3580,
+   "bottom": 3080,
+   "src": "A-13, A-41",
+   "conf": "estimate"
+  },
+  {
+   "id": "planter_corner_e",
+   "floor": "FL2",
+   "rect": [
+    9400,
+    13400,
+    10800,
+    14200
+   ],
+   "top": 4500,
+   "bottom": 3080,
+   "src": "A-13, cover",
+   "conf": "estimate",
+   "note": "กระบะต้นไม้มุมโค้งด้านหน้า (ปลูกต้นไม้ใหญ่ตามภาพปก)"
+  }
+ ],
+ "canopies": [
+  {
+   "id": "canopy_wash",
+   "floor": "FL1",
+   "polygon": [
+    [
+     7700,
+     -600
+    ],
+    [
+     11000,
+     -600
+    ],
+    [
+     11000,
+     2400
+    ],
+    [
+     7700,
+     2400
+    ]
+   ],
+   "level": 3300,
+   "src": "A-12 (เส้นประหลังคา), A-21",
+   "conf": "estimate",
+   "note": "หลังคาคลุมซักล้าง"
+  }
+ ],
+ "roof": {
+  "type": "mono_pitch",
+  "material": "เมทัลชีท Snaplock SCG 0.35 มม. พร้อมฉนวน",
+  "slope_deg": 4,
+  "high_side": "south",
+  "low_side": "north",
+  "outline": [
+   [
+    -900,
+    1150
+   ],
+   [
+    7300,
+    1150
+   ],
+   [
+    7300,
+    450
+   ],
+   [
+    11400,
+    450
+   ],
+   [
+    11400,
+    8500
+   ],
+   [
+    10900,
+    8500
+   ],
+   [
+    10900,
+    14300
+   ],
+   [
+    -900,
+    14300
+   ]
+  ],
+  "level_low": 8380,
+  "level_high": 8660,
+  "eave_n": 1250,
+  "eave_s": 500,
+  "fascia": "เหล็กรางน้ำ C",
+  "src": "A-14, A-17..A-23",
+  "conf": "scaled",
+  "note": "เส้นขอบหลังคาประมาณจาก A-14 ระดับต่ำคำนวณจากความชัน 4 องศา"
+ },
+ "facade": [
+  {
+   "id": "louvre_box",
+   "type": "louvre",
+   "material": "อลูมิเนียมลายไม้ 2\"x3\" โครง 2\"x6\"",
+   "colour_key": "ext_soffit_beige",
+   "path": [
+    [
+     -1050,
+     12500
+    ],
+    [
+     -1050,
+     14400
+    ],
+    [
+     -550,
+     14950
+    ],
+    [
+     4250,
+     14950
+    ],
+    [
+     4750,
+     14450
+    ],
+    [
+     4750,
+     14100
+    ]
+   ],
+   "base": 3900,
+   "height": 3650,
+   "slats": 16,
+   "spacing": 250,
+   "src": "A-43, A-17, cover",
+   "conf": "estimate",
+   "note": "แนวจากเส้นประใน A-13 (ห่อด้านตะวันตกและด้านหน้าห้องนอน 2) A-43 ระบุยาว 5.16 มุมตัด 0.48 ความยาวด้านหน้าบนแปลน ~5.3 ดู issues"
+  }
+ ],
+ "builtins": [
+  {
+   "id": "bi_tv_wall_living",
+   "room": "fl1_living",
+   "name": "ผนังทีวีขาว มุมโค้ง + ตู้บน",
+   "box": [
+    7300,
+    3400,
+    7700,
+    5600
+   ],
+   "z": [
+    0,
+    2900
+   ],
+   "material": "ลามิเนตขาวด้าน",
+   "colour_key": "cabinet_white_cream",
+   "src": "render 01",
+   "conf": "estimate",
+   "radius": 150,
+   "parts": [
+    {
+     "name": "คอนโซลไม้ลอย",
+     "box": [
+      7250,
+      3600,
+      7700,
+      5400
+     ],
+     "z": [
+      300,
+      700
+     ],
+     "colour_key": "wood_oak_laminate"
+    }
+   ],
+   "led": "ไฟซ่อนใต้ตู้บน"
+  },
+  {
+   "id": "bi_fluted_cab_living_n",
+   "room": "fl1_living",
+   "name": "ตู้สูงกระจกลอน",
+   "box": [
+    7250,
+    2550,
+    7700,
+    3400
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "กระจกลอนสีชา กรอบดำ",
+   "colour_key": "fluted_glass_tinted",
+   "src": "render 01",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_fluted_cab_living_s",
+   "room": "fl1_living",
+   "name": "ตู้สูงกระจกลอน",
+   "box": [
+    7250,
+    5600,
+    7700,
+    6450
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "กระจกลอนสีชา กรอบดำ",
+   "colour_key": "fluted_glass_tinted",
+   "src": "render 01",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_pantry",
+   "room": "fl1_dining",
+   "name": "ตู้ pantry: ตู้สูงไม้ + ตู้บนกระจก + เคาน์เตอร์ขาว",
+   "box": [
+    200,
+    5700,
+    2500,
+    6300
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "ลามิเนตไม้/ขาว",
+   "colour_key": "wood_oak_laminate",
+   "src": "render 01, 02",
+   "conf": "estimate",
+   "parts": [
+    {
+     "name": "เคาน์เตอร์ล่างขาว",
+     "z": [
+      0,
+      900
+     ],
+     "colour_key": "cabinet_white_cream"
+    },
+    {
+     "name": "ตู้บนกระจกใส",
+     "z": [
+      1500,
+      2400
+     ],
+     "colour_key": "wood_oak_laminate"
+    }
+   ]
+  },
+  {
+   "id": "bi_kitchen_hob_run",
+   "room": "fl1_kitchen",
+   "name": "เคาน์เตอร์ฝั่งเตา (ตู้ล่างไม้ ท็อปควอตซ์)",
+   "box": [
+    10200,
+    2600,
+    10800,
+    5100
+   ],
+   "z": [
+    0,
+    900
+   ],
+   "material": "ลามิเนตไม้ + ท็อปควอตซ์",
+   "colour_key": "wood_oak_laminate",
+   "src": "A-15, render 04",
+   "conf": "estimate",
+   "top": {
+    "thk": 20,
+    "colour_key": "kitchen_top_quartz"
+   },
+   "appliances": [
+    {
+     "type": "hob",
+     "at": [
+      10500,
+      3500
+     ]
+    },
+    {
+     "type": "hood",
+     "at": [
+      10500,
+      3500
+     ],
+     "z": [
+      1600,
+      2500
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bi_kitchen_hob_uppers",
+   "room": "fl1_kitchen",
+   "name": "ตู้บนขาว + บานกระจกลอน",
+   "box": [
+    10450,
+    2600,
+    10800,
+    5100
+   ],
+   "z": [
+    1500,
+    2300
+   ],
+   "material": "ลามิเนตขาว/กระจกลอน",
+   "colour_key": "cabinet_white_cream",
+   "src": "render 04",
+   "conf": "estimate",
+   "led": "ไฟซ่อนใต้ตู้บน"
+  },
+  {
+   "id": "bi_kitchen_tall",
+   "room": "fl1_kitchen",
+   "name": "ตู้สูงไม้ + ช่องตู้เย็นดำ",
+   "box": [
+    10200,
+    5100,
+    10800,
+    6500
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "ลามิเนตไม้",
+   "colour_key": "wood_oak_laminate",
+   "src": "A-15, render 04",
+   "conf": "estimate",
+   "appliances": [
+    {
+     "type": "fridge",
+     "box": [
+      10150,
+      5200,
+      10800,
+      6050
+     ],
+     "colour": "#1E1E1E"
+    }
+   ]
+  },
+  {
+   "id": "bi_kitchen_sink_run",
+   "room": "fl1_kitchen",
+   "name": "เคาน์เตอร์ฝั่งซิงก์ (ซิงก์ดำ)",
+   "box": [
+    8000,
+    2600,
+    8600,
+    4900
+   ],
+   "z": [
+    0,
+    900
+   ],
+   "material": "ลามิเนตไม้ + ท็อปควอตซ์",
+   "colour_key": "wood_oak_laminate",
+   "src": "A-15, render 05",
+   "conf": "estimate",
+   "top": {
+    "thk": 20,
+    "colour_key": "kitchen_top_quartz"
+   },
+   "appliances": [
+    {
+     "type": "sink",
+     "at": [
+      8300,
+      3900
+     ],
+     "colour": "#1E1E1E"
+    }
+   ]
+  },
+  {
+   "id": "bi_kitchen_sink_uppers",
+   "room": "fl1_kitchen",
+   "name": "ตู้บนขาว + ชั้นเปิดไฟ LED",
+   "box": [
+    8000,
+    2600,
+    8350,
+    4900
+   ],
+   "z": [
+    1500,
+    2300
+   ],
+   "material": "ลามิเนตขาว",
+   "colour_key": "cabinet_white_cream",
+   "src": "render 05",
+   "conf": "estimate",
+   "led": "ชั้นเปิดไฟซ่อน"
+  },
+  {
+   "id": "bi_kitchen_laundry",
+   "room": "fl1_kitchen",
+   "name": "ช่องเครื่องซักผ้า + ตู้สูงราวแขวน",
+   "box": [
+    8000,
+    4900,
+    8600,
+    5400
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "ลามิเนตขาว/ไม้",
+   "colour_key": "cabinet_white_cream",
+   "src": "A-12 (ช่อง 0.80), render 05",
+   "conf": "scaled"
+  },
+  {
+   "id": "bi_bath2_vanity",
+   "room": "fl1_bath2",
+   "name": "ตู้ลอยไม้ ท็อปหินดำ อ่างวางบน + กระจกกลม",
+   "box": [
+    1300,
+    6900,
+    2100,
+    7400
+   ],
+   "z": [
+    450,
+    850
+   ],
+   "material": "ไม้ + หินดำ",
+   "colour_key": "bath_vanity_wood",
+   "src": "A-37, render 03",
+   "conf": "estimate",
+   "top": {
+    "thk": 20,
+    "colour_key": "bath_top_black_stone"
+   },
+   "mirror": {
+    "shape": "round",
+    "d": 600,
+    "z": 1300
+   }
+  },
+  {
+   "id": "bi_bath2_counter",
+   "room": "fl1_bath2",
+   "name": "เคาน์เตอร์คอนกรีต ท็อปหินสังเคราะห์",
+   "box": [
+    100,
+    7700,
+    2100,
+    7950
+   ],
+   "z": [
+    0,
+    850
+   ],
+   "material": "คอนกรีต + หินสังเคราะห์",
+   "colour_key": "bath_top_black_stone",
+   "src": "A-37",
+   "conf": "scaled"
+  },
+  {
+   "id": "bi_basin_counter",
+   "room": "fl1_basin",
+   "name": "เคาน์เตอร์อ่างล้างมือ",
+   "box": [
+    100,
+    8100,
+    2100,
+    8450
+   ],
+   "z": [
+    0,
+    850
+   ],
+   "material": "คอนกรีต + หินสังเคราะห์",
+   "colour_key": "bath_top_black_stone",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "bi_br1_wardrobe",
+   "room": "fl1_bedroom1",
+   "name": "ตู้เสื้อผ้าบานกระจกลอน กรอบดำ",
+   "box": [
+    3300,
+    10550,
+    3900,
+    11800
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "กระจกลอนสีชา กรอบดำ",
+   "colour_key": "fluted_glass_tinted",
+   "src": "A-15, render 07",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_br1_dresser",
+   "room": "fl1_bedroom1",
+   "name": "โต๊ะแป้ง + ตู้บนขาว มุมโค้ง",
+   "box": [
+    3400,
+    11800,
+    3900,
+    12900
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "ลามิเนตขาว/ไม้",
+   "colour_key": "cabinet_white_cream",
+   "src": "render 07",
+   "conf": "estimate",
+   "radius": 200,
+   "parts": [
+    {
+     "name": "ท็อปโต๊ะแป้ง",
+     "z": [
+      700,
+      750
+     ],
+     "colour_key": "wood_oak_laminate"
+    },
+    {
+     "name": "ตู้บน",
+     "z": [
+      1600,
+      2400
+     ],
+     "colour_key": "cabinet_white_cream"
+    }
+   ]
+  },
+  {
+   "id": "bi_br1_headboard",
+   "room": "fl1_bedroom1",
+   "name": "แผงหัวเตียงไม้",
+   "box": [
+    500,
+    13700,
+    2500,
+    13800
+   ],
+   "z": [
+    0,
+    1300
+   ],
+   "material": "ลามิเนตไม้",
+   "colour_key": "wood_oak_laminate",
+   "src": "render 08",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_altar",
+   "room": "fl1_hall",
+   "name": "ผนังหิ้งพระไม้ โค้งเว้า ไฟซ่อน",
+   "box": [
+    4000,
+    6700,
+    5600,
+    7000
+   ],
+   "z": [
+    0,
+    2600
+   ],
+   "material": "ไม้",
+   "colour_key": "altar_wood",
+   "src": "render 09",
+   "conf": "estimate",
+   "curve": "concave",
+   "led": "ไฟซ่อนขอบ"
+  },
+  {
+   "id": "bi_closet_hall",
+   "room": "fl1_closet_hall",
+   "name": "ชั้นในตู้เก็บของ",
+   "box": [
+    3400,
+    7900,
+    3880,
+    8500
+   ],
+   "z": [
+    0,
+    2900
+   ],
+   "material": "ลามิเนตขาว",
+   "colour_key": "cabinet_white_cream",
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "bi_mezz_bookcase",
+   "room": "mz_study",
+   "name": "ตู้หนังสือกระจก + ตู้บนขาว + ตู้สูงขาว",
+   "box": [
+    4900,
+    9800,
+    5300,
+    12200
+   ],
+   "z": [
+    0,
+    2600
+   ],
+   "material": "ลามิเนตขาว + กระจก",
+   "colour_key": "cabinet_white_cream",
+   "src": "render 10",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_br3_tv_wall",
+   "room": "fl2_bedroom3",
+   "name": "ผนังทีวีขาว มุมโค้ง + ชั้นทีวีไม้ลอย",
+   "box": [
+    7400,
+    2600,
+    7700,
+    5400
+   ],
+   "z": [
+    0,
+    2800
+   ],
+   "material": "ลามิเนตขาว",
+   "colour_key": "tv_wall_white",
+   "src": "render 11",
+   "conf": "estimate",
+   "radius": 150,
+   "parts": [
+    {
+     "name": "ชั้นวางทีวีไม้ลอย",
+     "box": [
+      7250,
+      3200,
+      7700,
+      4800
+     ],
+     "z": [
+      400,
+      600
+     ],
+     "colour_key": "wood_oak_laminate"
+    }
+   ]
+  },
+  {
+   "id": "bi_br3_bed",
+   "room": "fl2_bedroom3",
+   "name": "เตียง built-in ไม้ลอย ไฟใต้ฐาน",
+   "box": [
+    100,
+    3200,
+    2300,
+    5100
+   ],
+   "z": [
+    0,
+    450
+   ],
+   "material": "ลามิเนตไม้",
+   "colour_key": "wood_oak_laminate",
+   "src": "render 12",
+   "conf": "estimate",
+   "led": "ไฟซ่อนใต้ฐาน",
+   "note": "A-16 วางเตียงชิดผนังตะวันออก ขัดกับเรนเดอร์ ดู issues"
+  },
+  {
+   "id": "bi_br3_headboard",
+   "room": "fl2_bedroom3",
+   "name": "ผนังหัวเตียงขาว",
+   "box": [
+    100,
+    2900,
+    200,
+    5300
+   ],
+   "z": [
+    0,
+    1200
+   ],
+   "material": "ลามิเนตขาว",
+   "colour_key": "cabinet_white_cream",
+   "src": "render 12",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_br3_desk_cab",
+   "room": "fl2_bedroom3",
+   "name": "โต๊ะทำงานเข้ามุม + ตู้สูงไม้",
+   "box": [
+    100,
+    2550,
+    1300,
+    3100
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "ลามิเนตไม้",
+   "colour_key": "wood_oak_laminate",
+   "src": "render 12",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_br3_vanity",
+   "room": "fl2_bedroom3",
+   "name": "โต๊ะแป้ง + กระจก",
+   "box": [
+    2000,
+    7450,
+    3500,
+    8000
+   ],
+   "z": [
+    0,
+    2000
+   ],
+   "material": "ลามิเนตไม้/ขาว",
+   "colour_key": "wood_oak_laminate",
+   "src": "render 13",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_br3_wardrobe",
+   "room": "fl2_bedroom3",
+   "name": "ตู้เสื้อผ้าบานกระจกลอน",
+   "box": [
+    -600,
+    8050,
+    1700,
+    8650
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "กระจกลอนสีชา",
+   "colour_key": "fluted_glass_tinted",
+   "src": "render 13",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_walkin_open_e",
+   "room": "fl2_walkin",
+   "name": "ตู้เปิดไม้ ราวแขวน ตะแกรงกางเกง",
+   "box": [
+    10200,
+    4350,
+    10800,
+    6500
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "ลามิเนตไม้",
+   "colour_key": "wood_oak_laminate",
+   "src": "A-16, render 14, 15",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_walkin_fluted_w",
+   "room": "fl2_walkin",
+   "name": "ตู้บานกระจกลอน",
+   "box": [
+    8000,
+    5500,
+    8600,
+    6500
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "กระจกลอนสีชา กรอบดำ",
+   "colour_key": "fluted_glass_tinted",
+   "src": "render 16",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_walkin_mirror",
+   "room": "fl2_walkin",
+   "name": "กระจกเงาเต็มตัว",
+   "box": [
+    8000,
+    4350,
+    8030,
+    4900
+   ],
+   "z": [
+    100,
+    2100
+   ],
+   "material": "กระจกเงา",
+   "colour_key": null,
+   "src": "render 15",
+   "conf": "estimate"
+  },
+  {
+   "id": "bi_br2_bed",
+   "room": "fl2_bedroom2",
+   "name": "เตียงไม้ลอย + ผนังหัวเตียงขาว",
+   "box": [
+    2800,
+    10700,
+    4800,
+    12600
+   ],
+   "z": [
+    0,
+    450
+   ],
+   "material": "ลามิเนตไม้",
+   "colour_key": "wood_oak_laminate",
+   "src": "A-16, render 17",
+   "conf": "estimate",
+   "led": "ไฟซ่อนใต้ฐาน",
+   "parts": [
+    {
+     "name": "ผนังหัวเตียงขาว",
+     "box": [
+      4700,
+      10500,
+      4800,
+      12800
+     ],
+     "z": [
+      0,
+      1200
+     ],
+     "colour_key": "cabinet_white_cream"
+    }
+   ]
+  },
+  {
+   "id": "bi_br2_desk",
+   "room": "fl2_bedroom2",
+   "name": "โต๊ะทำงานโค้ง + ตู้บนไม้โค้ง",
+   "box": [
+    1800,
+    8100,
+    3300,
+    8700
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "ลามิเนตไม้",
+   "colour_key": "wood_oak_laminate",
+   "src": "render 17, 19",
+   "conf": "estimate",
+   "radius": 250
+  },
+  {
+   "id": "bi_br2_tall_white",
+   "room": "fl2_bedroom2",
+   "name": "ตู้สูงขาว มุมโค้ง",
+   "box": [
+    1800,
+    8700,
+    2400,
+    9300
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "ลามิเนตขาว",
+   "colour_key": "cabinet_white_cream",
+   "src": "render 19",
+   "conf": "estimate",
+   "radius": 250
+  },
+  {
+   "id": "bi_br2_wardrobe",
+   "room": "fl2_bedroom2",
+   "name": "ตู้เสื้อผ้าบานกระจกลอน",
+   "box": [
+    1800,
+    9300,
+    2400,
+    11600
+   ],
+   "z": [
+    0,
+    2400
+   ],
+   "material": "กระจกลอนสีชา",
+   "colour_key": "fluted_glass_tinted",
+   "src": "render 18, 20",
+   "conf": "estimate"
+  }
+ ],
+ "fixtures": [
+  {
+   "id": "fx_b2_wc",
+   "room": "fl1_bath2",
+   "type": "wc",
+   "at": [
+    650,
+    7100
+   ],
+   "rot": 0,
+   "src": "A-12, A-37",
+   "conf": "scaled"
+  },
+  {
+   "id": "fx_b2_basin",
+   "room": "fl1_bath2",
+   "type": "basin",
+   "at": [
+    1700,
+    7150
+   ],
+   "src": "A-12, A-37",
+   "conf": "scaled"
+  },
+  {
+   "id": "fx_basin_out",
+   "room": "fl1_basin",
+   "type": "basin",
+   "at": [
+    1100,
+    8280
+   ],
+   "src": "A-12",
+   "conf": "scaled"
+  },
+  {
+   "id": "fx_b1_wc",
+   "room": "fl1_bath1",
+   "type": "wc",
+   "at": [
+    600,
+    9950
+   ],
+   "rot": 0,
+   "src": "A-12, A-36",
+   "conf": "scaled"
+  },
+  {
+   "id": "fx_b1_shower",
+   "room": "fl1_bath1",
+   "type": "shower",
+   "at": [
+    1700,
+    9850
+   ],
+   "z": 2200,
+   "src": "A-36",
+   "conf": "scaled",
+   "zone": [
+    1100,
+    9400,
+    2100,
+    10400
+   ]
+  },
+  {
+   "id": "fx_b3_shower",
+   "room": "fl2_bath3",
+   "type": "shower",
+   "at": [
+    200,
+    8950
+   ],
+   "z": 2200,
+   "src": "A-13, A-38",
+   "conf": "scaled",
+   "zone": [
+    -600,
+    8750,
+    1700,
+    9600
+   ]
+  },
+  {
+   "id": "fx_b3_wc",
+   "room": "fl2_bath3",
+   "type": "wc",
+   "at": [
+    400,
+    10100
+   ],
+   "src": "A-13, A-38",
+   "conf": "scaled"
+  },
+  {
+   "id": "fx_b3_basin",
+   "room": "fl2_bath3",
+   "type": "basin_counter",
+   "box": [
+    100,
+    10800,
+    700,
+    11500
+   ],
+   "src": "A-13, A-38",
+   "conf": "scaled"
+  },
+  {
+   "id": "fx_b4_tub",
+   "room": "fl2_bath4",
+   "type": "bathtub",
+   "box": [
+    8300,
+    1100,
+    10200,
+    1950
+   ],
+   "src": "A-13, A-39",
+   "conf": "scaled"
+  },
+  {
+   "id": "fx_b4_basin",
+   "room": "fl2_bath4",
+   "type": "basin_counter",
+   "box": [
+    8050,
+    2750,
+    8650,
+    3950
+   ],
+   "src": "A-13, A-39",
+   "conf": "scaled"
+  },
+  {
+   "id": "fx_b4_wc",
+   "room": "fl2_bath4",
+   "type": "wc",
+   "at": [
+    10300,
+    3500
+   ],
+   "src": "A-13, A-39",
+   "conf": "scaled"
+  },
+  {
+   "id": "fx_b4_basin2",
+   "room": "fl2_bath4",
+   "type": "basin_counter",
+   "box": [
+    9800,
+    2450,
+    10700,
+    2700
+   ],
+   "src": "A-13",
+   "conf": "estimate"
+  }
+ ],
+ "mounting_heights": {
+  "shower": 2200,
+  "towel_bar": 1600,
+  "soap": 1100,
+  "shelf": 900,
+  "basin_top": 850,
+  "paper": 600,
+  "led_cove_drop": 230,
+  "kerb": 100,
+  "src": "A-36..A-39"
+ },
+ "furniture": [
+  {
+   "id": "ff_dining_table",
+   "room": "fl1_dining",
+   "type": "dining_table",
+   "box": [
+    700,
+    3600,
+    2700,
+    4400
+   ],
+   "height": 750,
+   "src": "A-15",
+   "conf": "scaled",
+   "note": "เรนเดอร์เป็นโต๊ะ 8 ที่นั่ง ดู issues"
+  },
+  {
+   "id": "ff_dining_chairs",
+   "room": "fl1_dining",
+   "type": "chair_row",
+   "box": [
+    700,
+    4500,
+    2700,
+    5000
+   ],
+   "height": 800,
+   "src": "A-15",
+   "conf": "scaled",
+   "count": 3
+  },
+  {
+   "id": "ff_dining_bench",
+   "room": "fl1_dining",
+   "type": "bench",
+   "box": [
+    700,
+    3100,
+    2700,
+    3500
+   ],
+   "height": 450,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_sofa_l",
+   "room": "fl1_living",
+   "type": "sofa_l",
+   "box": [
+    4300,
+    2900,
+    5000,
+    5200
+   ],
+   "height": 800,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_armchair_a",
+   "room": "fl1_living",
+   "type": "armchair",
+   "box": [
+    5100,
+    2900,
+    6200,
+    3600
+   ],
+   "height": 800,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_armchair_b",
+   "room": "fl1_living",
+   "type": "armchair",
+   "box": [
+    5600,
+    3700,
+    6200,
+    5000
+   ],
+   "height": 800,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_br1_bed",
+   "room": "fl1_bedroom1",
+   "type": "bed",
+   "box": [
+    650,
+    11730,
+    2350,
+    13730
+   ],
+   "height": 450,
+   "src": "A-15",
+   "conf": "scaled",
+   "headboard": "south"
+  },
+  {
+   "id": "ff_br1_side_a",
+   "room": "fl1_bedroom1",
+   "type": "side_table_round",
+   "box": [
+    600,
+    11800,
+    1000,
+    12200
+   ],
+   "height": 500,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_br1_side_b",
+   "room": "fl1_bedroom1",
+   "type": "side_table_round",
+   "box": [
+    2350,
+    11800,
+    2750,
+    12200
+   ],
+   "height": 500,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_br1_armchair",
+   "room": "fl1_bedroom1",
+   "type": "armchair_round",
+   "box": [
+    3000,
+    12300,
+    3800,
+    13100
+   ],
+   "height": 750,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_br1_desk",
+   "room": "fl1_bedroom1",
+   "type": "desk",
+   "box": [
+    700,
+    10700,
+    1200,
+    11200
+   ],
+   "height": 750,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_car_1",
+   "room": "fl1_carport",
+   "type": "car",
+   "box": [
+    4300,
+    10200,
+    6100,
+    14400
+   ],
+   "height": 1500,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_car_2",
+   "room": "fl1_carport",
+   "type": "car",
+   "box": [
+    6600,
+    10200,
+    8500,
+    14400
+   ],
+   "height": 1600,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_car_3",
+   "room": "fl1_carport",
+   "type": "car",
+   "box": [
+    10000,
+    10200,
+    11800,
+    14400
+   ],
+   "height": 1600,
+   "src": "A-15",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_br3_bed_a16",
+   "room": "fl2_bedroom3",
+   "type": "bed",
+   "box": [
+    6000,
+    3000,
+    7700,
+    5000
+   ],
+   "height": 450,
+   "src": "A-16",
+   "conf": "scaled",
+   "headboard": "east",
+   "note": "ตำแหน่งตาม A-16 ปิดไว้เป็นค่าเริ่มต้นเพราะชนผนังทีวี (render 11) ใช้เตียง built-in แทน",
+   "enabled": false
+  },
+  {
+   "id": "ff_br3_sofa",
+   "room": "fl2_bedroom3",
+   "type": "sofa",
+   "box": [
+    2500,
+    2900,
+    3200,
+    4800
+   ],
+   "height": 800,
+   "src": "A-16",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_br3_lounge",
+   "room": "fl2_bedroom3",
+   "type": "lounge_chair",
+   "box": [
+    1100,
+    2600,
+    2000,
+    3500
+   ],
+   "height": 800,
+   "src": "A-16",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_br3_coffee",
+   "room": "fl2_bedroom3",
+   "type": "coffee_table",
+   "box": [
+    1400,
+    3400,
+    2100,
+    4800
+   ],
+   "height": 400,
+   "src": "A-16",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_br3_console",
+   "room": "fl2_bedroom3",
+   "type": "console",
+   "box": [
+    100,
+    2900,
+    500,
+    4800
+   ],
+   "height": 750,
+   "src": "A-16",
+   "conf": "scaled",
+   "enabled": false,
+   "note": "ชนเตียง built-in ตามเรนเดอร์"
+  },
+  {
+   "id": "ff_br3_nook_chair",
+   "room": "fl2_bedroom3",
+   "type": "armchair",
+   "box": [
+    300,
+    6900,
+    1100,
+    7700
+   ],
+   "height": 800,
+   "src": "A-16",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_br2_armchair",
+   "room": "fl2_bedroom2",
+   "type": "armchair_round",
+   "box": [
+    3000,
+    9400,
+    3600,
+    10200
+   ],
+   "height": 750,
+   "src": "A-16",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_mezz_desk",
+   "room": "mz_study",
+   "type": "desk_long",
+   "box": [
+    5800,
+    11300,
+    8800,
+    11900
+   ],
+   "height": 750,
+   "src": "A-16",
+   "conf": "scaled"
+  },
+  {
+   "id": "ff_mezz_chairs",
+   "room": "mz_study",
+   "type": "chair_row",
+   "box": [
+    6000,
+    10800,
+    8600,
+    11250
+   ],
+   "height": 800,
+   "src": "A-16",
+   "conf": "scaled",
+   "count": 3
+  }
+ ],
+ "materials": {
+  "legend": {
+   "wall": {
+    "1": "อิฐมวลเบาฉาบเรียบทาสีเทา",
+    "2": "อิฐมวลเบาฉาบเรียบทาสีครีม",
+    "3": "บล็อกช่องลม ALH 29x9 หนา 9 ซม.",
+    "4": "อิฐแดงฉาบ (ครัว)",
+    "5": "ยิปซัม 10 มม. โครงเคร่า ทาสีเทา",
+    "6": "อิฐมวลเบา + กระเบื้องพอร์ซเลน 30x60",
+    "7": "โมเสก COTTO 30x30",
+    "8": "เสาเหล็ก ทาสีกันไฟ"
+   },
+   "floor": {
+    "1": "พอร์ซเลนกันลื่น",
+    "2": "บันได Smart Matt 22 มม.",
+    "3": "พอร์ซเลน 60x60 ขึ้นไป",
+    "4": "พอร์ซเลน 30x60 กันลื่น",
+    "5": "พอร์ซเลน 60x60 กันลื่น",
+    "6": "ไวนิลลายไม้ Smart click Vista 5 มม.",
+    "7": "หญ้า",
+    "8": "COTTO 30x30"
+   },
+   "ceiling": {
+    "1": "ท้องพื้นทาสี",
+    "2": "ยิปซัม 9 มม.",
+    "3": "ยิปซัมกันชื้น",
+    "4": "SCG Weather Block (ภายนอก)"
+   },
+   "paint": {
+    "exterior": "Jotun Jotashield Ultra Clean",
+    "interior": "Jotun Majestic True Beauty",
+    "ceiling": "Jotun Essence Easy Ceiling",
+    "colour": "เลือกภายหลัง (ไม่มีรหัสสีในแบบ)"
+   },
+   "src": "A-03..A-10"
+  },
+  "render_samples": {
+   "cabinet_white_cream": {
+    "hex": "#BCAF9B",
+    "source": "04-fl1-kitchen-01-cooking.jpg",
+    "box": [
+     470,
+     330,
+     510,
+     400
+    ],
+    "note": "บานตู้บนครัว"
+   },
+   "wood_oak_laminate": {
+    "hex": "#D3BC9F",
+    "source": "04-fl1-kitchen-01-cooking.jpg",
+    "box": [
+     600,
+     900,
+     660,
+     980
+    ],
+    "note": "บานตู้ล่างครัว"
+   },
+   "kitchen_top_quartz": {
+    "hex": "#E9DCCA",
+    "source": "05-fl1-kitchen-02-laundry-sink.jpg",
+    "box": [
+     1120,
+     805,
+     1260,
+     825
+    ],
+    "note": "ท็อปครัวฝั่งซิงก์"
+   },
+   "floor_tile_fl1": {
+    "hex": "#E0D6CC",
+    "source": "04-fl1-kitchen-01-cooking.jpg",
+    "box": [
+     560,
+     1120,
+     640,
+     1180
+    ],
+    "note": "พื้นครัว"
+   },
+   "ceiling_white": {
+    "hex": "#B8AB9E",
+    "source": "04-fl1-kitchen-01-cooking.jpg",
+    "box": [
+     760,
+     60,
+     840,
+     100
+    ],
+    "note": "ฝ้าครัว"
+   },
+   "wall_paint_beige_grey": {
+    "hex": "#918371",
+    "source": "08-fl1-bedroom-02.jpg",
+    "box": [
+     960,
+     460,
+     1040,
+     540
+    ],
+    "note": "ผนังห้องนอน 1"
+   },
+   "ceiling_white_b": {
+    "hex": "#988C7A",
+    "source": "08-fl1-bedroom-02.jpg",
+    "box": [
+     860,
+     60,
+     940,
+     100
+    ],
+    "note": "ฝ้าห้องนอน 1"
+   },
+   "bath_wall_tile_grey": {
+    "hex": "#958D7E",
+    "source": "03-fl1-bathroom-01.jpg",
+    "box": [
+     980,
+     200,
+     1060,
+     290
+    ],
+    "note": "กระเบื้องผนังห้องน้ำ"
+   },
+   "bath_floor_tile_dark": {
+    "hex": "#34312D",
+    "source": "03-fl1-bathroom-01.jpg",
+    "box": [
+     680,
+     1120,
+     760,
+     1170
+    ],
+    "note": "กระเบื้องพื้นห้องน้ำ"
+   },
+   "bath_top_black_stone": {
+    "hex": "#2D2926",
+    "source": "03-fl1-bathroom-01.jpg",
+    "box": [
+     780,
+     810,
+     860,
+     830
+    ],
+    "note": "ท็อปหินดำ"
+   },
+   "bath_vanity_wood": {
+    "hex": "#957F65",
+    "source": "03-fl1-bathroom-01.jpg",
+    "box": [
+     500,
+     950,
+     600,
+     1010
+    ],
+    "note": "ตู้ลอยไม้"
+   },
+   "altar_wood": {
+    "hex": "#C6B092",
+    "source": "09-fl1-foyer-altar.jpg",
+    "box": [
+     680,
+     560,
+     712,
+     660
+    ],
+    "note": "ผนังหิ้งพระไม้"
+   },
+   "frame_bronze": {
+    "hex": "#7C705F",
+    "source": "09-fl1-foyer-altar.jpg",
+    "box": [
+     1233,
+     520,
+     1241,
+     700
+    ],
+    "note": "กรอบกระจกบรอนซ์"
+   },
+   "floor_tile_fl1_b": {
+    "hex": "#D2CBC4",
+    "source": "09-fl1-foyer-altar.jpg",
+    "box": [
+     880,
+     1120,
+     960,
+     1180
+    ],
+    "note": "พื้นโถง"
+   },
+   "floor_wood_vinyl_fl2": {
+    "hex": "#D7BC91",
+    "source": "11-fl2-sitting-tv.jpg",
+    "box": [
+     1180,
+     860,
+     1280,
+     940
+    ],
+    "note": "พื้นไม้ชั้น 2"
+   },
+   "tv_wall_white": {
+    "hex": "#BEB099",
+    "source": "11-fl2-sitting-tv.jpg",
+    "box": [
+     500,
+     560,
+     560,
+     660
+    ],
+    "note": "ผนังทีวีขาว"
+   },
+   "curtain_sheer": {
+    "hex": "#AAA192",
+    "source": "11-fl2-sitting-tv.jpg",
+    "box": [
+     310,
+     480,
+     345,
+     560
+    ],
+    "note": "ม่านโปร่ง"
+   },
+   "fluted_glass_tinted": {
+    "hex": "#C2A47B",
+    "source": "15-fl2-walkin-closet-02.jpg",
+    "box": [
+     260,
+     560,
+     310,
+     660
+    ],
+    "note": "กระจกลอนสีชา"
+   },
+   "mezz_wood_floor": {
+    "hex": "#E0D1BC",
+    "source": "10-mezzanine-study.jpg",
+    "box": [
+     900,
+     1120,
+     1000,
+     1180
+    ],
+    "note": "พื้นชั้นลอย"
+   },
+   "ext_wall_beige": {
+    "hex": "#D7B478",
+    "source": "@docs/img/exterior-cover-a01.jpg",
+    "box": [
+     720,
+     730,
+     800,
+     790
+    ],
+    "note": "ผนังภายนอกชั้น 1 (ภาพปก A-01)"
+   },
+   "ext_planter_white": {
+    "hex": "#E1D9CF",
+    "source": "@docs/img/exterior-cover-a01.jpg",
+    "box": [
+     1345,
+     640,
+     1410,
+     680
+    ],
+    "note": "กระบะต้นไม้ชั้น 2 (ภาพปก)"
+   },
+   "ext_soffit_beige": {
+    "hex": "#DEC593",
+    "source": "@docs/img/exterior-cover-a01.jpg",
+    "box": [
+     1100,
+     357,
+     1250,
+     372
+    ],
+    "note": "ฝ้าชายคา/แผงหลังคา (ภาพปก)"
+   },
+   "ext_fence_bronze": {
+    "hex": "#827D62",
+    "source": "@docs/img/exterior-cover-a01.jpg",
+    "box": [
+     660,
+     830,
+     740,
+     870
+    ],
+    "note": "รั้วเหล็กสีบรอนซ์ (ภาพปก)"
+   }
+  },
+  "sampling_note": "ค่า HEX เป็น median ของ patch ในเรนเดอร์ แสงวอร์มและเงาทำให้ค่าเข้มกว่าสีจริง ค่าเพดาน/ผนังขาวในเรนเดอร์มืดกว่าจริงมาก จึงใช้ค่าปรับ (adjusted) สำหรับโมเดลและเก็บค่าดิบไว้เทียบ",
+  "palette": {
+   "wall_interior": {
+    "hex": "#E6DED2",
+    "raw": "#918371",
+    "src": "render 08 (ปรับความสว่าง)",
+    "conf": "estimate"
+   },
+   "wall_bath_tile": {
+    "hex": "#A9A398",
+    "raw": "#958D7E",
+    "src": "render 03",
+    "conf": "estimate"
+   },
+   "floor_tile_fl1": {
+    "hex": "#E0D6CC",
+    "src": "render 04"
+   },
+   "floor_wood_fl2": {
+    "hex": "#D7BC91",
+    "src": "render 11"
+   },
+   "floor_wood_mezz": {
+    "hex": "#E0D1BC",
+    "src": "render 10"
+   },
+   "floor_bath": {
+    "hex": "#34312D",
+    "src": "render 03"
+   },
+   "ceiling": {
+    "hex": "#F1ECE4",
+    "raw": "#B8AB9E",
+    "src": "render 04 (ปรับ)",
+    "conf": "estimate"
+   },
+   "cabinet_white": {
+    "hex": "#E9E2D6",
+    "raw": "#BCAF9B",
+    "src": "render 04 (ปรับ)",
+    "conf": "estimate"
+   },
+   "wood_oak": {
+    "hex": "#D3BC9F",
+    "src": "render 04"
+   },
+   "quartz_top": {
+    "hex": "#E9DCCA",
+    "src": "render 05"
+   },
+   "black_stone": {
+    "hex": "#2D2926",
+    "src": "render 03"
+   },
+   "fluted_glass": {
+    "hex": "#C2A47B",
+    "opacity": 0.55,
+    "src": "render 15"
+   },
+   "frame_bronze": {
+    "hex": "#7C705F",
+    "src": "render 09"
+   },
+   "altar_wood": {
+    "hex": "#C6B092",
+    "src": "render 09"
+   },
+   "ext_wall": {
+    "hex": "#E8D9BF",
+    "raw": "#D7B478",
+    "src": "ภาพปก A-01 (แสงเย็น ปรับ)",
+    "conf": "estimate"
+   },
+   "ext_planter": {
+    "hex": "#E1D9CF",
+    "src": "ภาพปก A-01"
+   },
+   "ext_soffit_louvre": {
+    "hex": "#DEC593",
+    "src": "ภาพปก A-01"
+   },
+   "fence_bronze": {
+    "hex": "#827D62",
+    "src": "ภาพปก A-01"
+   },
+   "glass_green": {
+    "hex": "#9DB8B0",
+    "opacity": 0.35,
+    "src": "A-03 (กระจกเขียวตัดแสง)",
+    "conf": "estimate"
+   },
+   "roof_metal": {
+    "hex": "#5E5A55",
+    "src": "ไม่มีในแบบ/เรนเดอร์",
+    "conf": "estimate"
+   }
+  },
+  "per_room": {
+   "fl1_dining": {
+    "wall": "wall_interior",
+    "floor": "floor_tile_fl1",
+    "ceiling": "ceiling",
+    "skirting": "ไม่ระบุ"
+   },
+   "fl1_living": {
+    "wall": "wall_interior",
+    "floor": "floor_tile_fl1",
+    "ceiling": "ceiling"
+   },
+   "fl1_kitchen": {
+    "wall": "wall_interior",
+    "wall_legend": "4",
+    "floor": "floor_tile_fl1",
+    "ceiling": "ceiling"
+   },
+   "fl1_hall": {
+    "wall": "wall_interior",
+    "floor": "floor_tile_fl1",
+    "ceiling": "ceiling"
+   },
+   "fl1_corridor": {
+    "wall": "wall_interior",
+    "floor": "floor_tile_fl1",
+    "ceiling": "ceiling"
+   },
+   "fl1_bath1": {
+    "wall": "wall_bath_tile",
+    "wall_legend": "6",
+    "floor": "floor_bath",
+    "ceiling": "ceiling"
+   },
+   "fl1_bath2": {
+    "wall": "wall_bath_tile",
+    "wall_legend": "6",
+    "floor": "floor_bath",
+    "ceiling": "ceiling"
+   },
+   "fl1_bedroom1": {
+    "wall": "wall_interior",
+    "floor": "floor_wood_fl2",
+    "ceiling": "ceiling"
+   },
+   "fl1_carport": {
+    "wall": "ext_wall",
+    "floor": "ext_planter",
+    "ceiling": "ext_soffit_louvre"
+   },
+   "mz_study": {
+    "wall": "wall_interior",
+    "floor": "floor_wood_mezz",
+    "ceiling": "ceiling"
+   },
+   "fl2_bedroom3": {
+    "wall": "wall_interior",
+    "floor": "floor_wood_fl2",
+    "ceiling": "ceiling"
+   },
+   "fl2_bedroom2": {
+    "wall": "wall_interior",
+    "floor": "floor_wood_fl2",
+    "ceiling": "ceiling"
+   },
+   "fl2_walkin": {
+    "wall": "wall_interior",
+    "floor": "floor_wood_fl2",
+    "ceiling": "ceiling"
+   },
+   "fl2_hall": {
+    "wall": "wall_interior",
+    "floor": "floor_wood_fl2",
+    "ceiling": "ceiling"
+   },
+   "fl2_bath3": {
+    "wall": "wall_bath_tile",
+    "wall_legend": "6",
+    "floor": "floor_bath",
+    "ceiling": "ceiling"
+   },
+   "fl2_bath4": {
+    "wall": "wall_bath_tile",
+    "wall_legend": "6",
+    "floor": "floor_bath",
+    "ceiling": "ceiling"
+   },
+   "exterior": {
+    "wall": "ext_wall",
+    "frames": "frame_bronze",
+    "glass": "glass_green",
+    "roof": "roof_metal",
+    "fence": "fence_bronze"
+   }
+  }
+ },
+ "render_cameras": [
+  {
+   "render": "01-fl1-dining-living-01.jpg",
+   "room": "fl1_dining",
+   "pos": [
+    400,
+    4500
+   ],
+   "look": [
+    7700,
+    4300
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 1600,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "02-fl1-dining-living-02.jpg",
+   "room": "fl1_dining",
+   "pos": [
+    500,
+    2900
+   ],
+   "look": [
+    5000,
+    6000
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 1600,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "03-fl1-bathroom-01.jpg",
+   "room": "fl1_bath2",
+   "pos": [
+    400,
+    7600
+   ],
+   "look": [
+    1700,
+    7000
+   ],
+   "fov_h": 80,
+   "conf": "estimate",
+   "eye": 1570,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "04-fl1-kitchen-01-cooking.jpg",
+   "room": "fl1_kitchen",
+   "pos": [
+    8500,
+    6200
+   ],
+   "look": [
+    10800,
+    3500
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 1600,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "05-fl1-kitchen-02-laundry-sink.jpg",
+   "room": "fl1_kitchen",
+   "pos": [
+    10300,
+    6200
+   ],
+   "look": [
+    8000,
+    3500
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 1600,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "06-fl1-kitchen-03-galley.jpg",
+   "room": "fl1_kitchen",
+   "pos": [
+    9400,
+    2700
+   ],
+   "look": [
+    9400,
+    6600
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 1600,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "07-fl1-bedroom-01.jpg",
+   "room": "fl1_bedroom1",
+   "pos": [
+    400,
+    12000
+   ],
+   "look": [
+    3900,
+    11800
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 1600,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "08-fl1-bedroom-02.jpg",
+   "room": "fl1_bedroom1",
+   "pos": [
+    2500,
+    10700
+   ],
+   "look": [
+    1500,
+    13800
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 1600,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "09-fl1-foyer-altar.jpg",
+   "room": "fl1_hall",
+   "pos": [
+    4700,
+    8300
+   ],
+   "look": [
+    4800,
+    6600
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 1600,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "10-mezzanine-study.jpg",
+   "room": "mz_study",
+   "pos": [
+    9500,
+    11500
+   ],
+   "look": [
+    4900,
+    11000
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 4480,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "11-fl2-sitting-tv.jpg",
+   "room": "fl2_bedroom3",
+   "pos": [
+    1500,
+    4500
+   ],
+   "look": [
+    7700,
+    4300
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "12-fl2-master-bedroom-01.jpg",
+   "room": "fl2_bedroom3",
+   "pos": [
+    5500,
+    4300
+   ],
+   "look": [
+    100,
+    4300
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "13-fl2-master-bedroom-02.jpg",
+   "room": "fl2_bedroom3",
+   "pos": [
+    1200,
+    3500
+   ],
+   "look": [
+    1800,
+    8000
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "14-fl2-walkin-closet-01.jpg",
+   "room": "fl2_walkin",
+   "pos": [
+    9400,
+    6300
+   ],
+   "look": [
+    9400,
+    4300
+   ],
+   "fov_h": 80,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "15-fl2-walkin-closet-02.jpg",
+   "room": "fl2_walkin",
+   "pos": [
+    8300,
+    4500
+   ],
+   "look": [
+    10800,
+    6300
+   ],
+   "fov_h": 80,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "16-fl2-walkin-closet-03.jpg",
+   "room": "fl2_walkin",
+   "pos": [
+    10400,
+    4500
+   ],
+   "look": [
+    8000,
+    6300
+   ],
+   "fov_h": 80,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "17-fl2-bedroom-01.jpg",
+   "room": "fl2_bedroom2",
+   "pos": [
+    1000,
+    12200
+   ],
+   "look": [
+    4800,
+    11600
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "18-fl2-bedroom-02.jpg",
+   "room": "fl2_bedroom2",
+   "pos": [
+    3500,
+    12800
+   ],
+   "look": [
+    2600,
+    8100
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "19-fl2-bedroom-03.jpg",
+   "room": "fl2_bedroom2",
+   "pos": [
+    4300,
+    11000
+   ],
+   "look": [
+    1800,
+    8300
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  },
+  {
+   "render": "20-fl2-bedroom-04-balcony.jpg",
+   "room": "fl2_bedroom2",
+   "pos": [
+    3000,
+    9600
+   ],
+   "look": [
+    2400,
+    13800
+   ],
+   "fov_h": 75,
+   "conf": "estimate",
+   "eye": 5200,
+   "eye_note": "z ตา = ระดับพื้นห้อง + 1.20 ม."
+  }
+ ]
+}

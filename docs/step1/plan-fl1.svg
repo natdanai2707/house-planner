@@ -1,0 +1,291 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2300 -1300 15100 17100" width="1258" height="1425" font-family="sans-serif">
+<rect x="-2300" y="-1300" width="15100" height="17100" fill="#fff"/>
+<line x1="0" y1="-700" x2="0" y2="15500" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="0" cy="-950" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="0" y="-870" font-size="230" text-anchor="middle" fill="#345">A</text>
+<line x1="3900" y1="-700" x2="3900" y2="15500" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="3900" cy="-950" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="3900" y="-870" font-size="230" text-anchor="middle" fill="#345">B</text>
+<line x1="4800" y1="-700" x2="4800" y2="15500" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="4800" cy="-950" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="4800" y="-870" font-size="230" text-anchor="middle" fill="#345">C</text>
+<line x1="6160" y1="-700" x2="6160" y2="15500" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="6160" cy="-950" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="6160" y="-870" font-size="230" text-anchor="middle" fill="#345">D</text>
+<line x1="7900" y1="-700" x2="7900" y2="15500" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="7900" cy="-950" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="7900" y="-870" font-size="230" text-anchor="middle" fill="#345">E</text>
+<line x1="9500" y1="-700" x2="9500" y2="15500" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="9500" cy="-950" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="9500" y="-870" font-size="230" text-anchor="middle" fill="#345">F</text>
+<line x1="9700" y1="-700" x2="9700" y2="15500" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="9700" cy="-950" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="9700" y="-870" font-size="230" text-anchor="middle" fill="#345">G</text>
+<line x1="10800" y1="-700" x2="10800" y2="15500" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="10800" cy="-950" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="10800" y="-870" font-size="230" text-anchor="middle" fill="#345">H</text>
+<line x1="-1700" y1="0" x2="12500" y2="0" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="-1950" cy="0" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="-1950" y="80" font-size="230" text-anchor="middle" fill="#345">0</text>
+<line x1="-1700" y1="2400" x2="12500" y2="2400" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="-1950" cy="2400" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="-1950" y="2480" font-size="230" text-anchor="middle" fill="#345">1</text>
+<line x1="-1700" y1="6600" x2="12500" y2="6600" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="-1950" cy="6600" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="-1950" y="6680" font-size="230" text-anchor="middle" fill="#345">2</text>
+<line x1="-1700" y1="8300" x2="12500" y2="8300" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="-1950" cy="8300" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="-1950" y="8380" font-size="230" text-anchor="middle" fill="#345">3</text>
+<line x1="-1700" y1="9600" x2="12500" y2="9600" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="-1950" cy="9600" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="-1950" y="9680" font-size="230" text-anchor="middle" fill="#345">4</text>
+<line x1="-1700" y1="12300" x2="12500" y2="12300" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="-1950" cy="12300" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="-1950" y="12380" font-size="230" text-anchor="middle" fill="#345">6</text>
+<line x1="-1700" y1="12700" x2="12500" y2="12700" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="-1950" cy="12700" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="-1950" y="12780" font-size="230" text-anchor="middle" fill="#345">7</text>
+<line x1="-1700" y1="13100" x2="12500" y2="13100" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="-1950" cy="13100" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="-1950" y="13180" font-size="230" text-anchor="middle" fill="#345">8</text>
+<line x1="-1700" y1="13800" x2="12500" y2="13800" stroke="#9ab" stroke-width="12" stroke-dasharray="120 60 20 60"/>
+<circle cx="-1950" cy="13800" r="230" fill="#fff" stroke="#678" stroke-width="15"/><text x="-1950" y="13880" font-size="230" text-anchor="middle" fill="#345">9</text>
+<polygon points="-900,1150 7300,1150 7300,450 11400,450 11400,8500 10900,8500 10900,14300 -900,14300" fill="none" stroke="#c55" stroke-width="18" stroke-dasharray="150 90"/>
+<polygon points="100,2500 3850,2500 3850,6300 100,6300" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="3850,2500 7700,2500 7700,6500 5650,6500 5650,6270 3850,6270" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="8000,2500 10800,2500 10800,6600 8000,6600" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="7900,-500 10900,-500 10900,1600 10200,1600 10200,2400 7900,2400" fill="#eef1e6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="3900,6700 7850,6700 7850,8400 6040,8400 6040,8500 3900,8500" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="2200,6400 3300,6400 3300,7800 3370,7800 3370,9650 3900,9650 3900,10450 2200,10450" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="0,6400 2100,6400 2100,8000 0,8000" fill="#e3ecef" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="0,8100 2100,8100 2100,9400 0,9400" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="100,9400 2100,9400 2100,10400 100,10400" fill="#e3ecef" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="-600,9500 0,9500 0,10200 -600,10200" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="100,10450 3900,10450 3900,13800 100,13800" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="3400,7900 3880,7900 3880,8500 3400,8500" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="3400,8700 3880,8700 3880,9600 3400,9600" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="3900,8700 6040,8700 6040,9600 3900,9600" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="6040,8400 7240,8400 7240,9500 6040,9500" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="8000,6700 10800,6700 10800,8200 8000,8200" fill="#eef1e6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="9600,8400 10800,8400 10800,9500 9600,9500" fill="#f4efe6" stroke="#d8cdbd" stroke-width="10"/>
+<polygon points="4000,9600 12400,9600 12400,14600 4000,14600" fill="#eef1e6" stroke="#d8cdbd" stroke-width="10"/>
+<defs><pattern id="hv" width="200" height="200" patternUnits="userSpaceOnUse"><path d="M0,200 L200,0" stroke="#bbb" stroke-width="10"/></pattern></defs>
+<rect x="6040" y="8100" width="1200" height="300" fill="#fff" stroke="#555" stroke-width="12"/>
+<line x1="6040" y1="8250.0" x2="7240" y2="8250.0" stroke="#777" stroke-width="8"/>
+<text x="6640.0" y="8310.0" font-size="150" text-anchor="middle" fill="#555">+0.40→+0.76</text>
+<rect x="7240" y="8400" width="2340" height="1100" fill="#fff" stroke="#555" stroke-width="12"/>
+<line x1="7474.0" y1="8400" x2="7474.0" y2="9500" stroke="#777" stroke-width="8"/>
+<line x1="7708.0" y1="8400" x2="7708.0" y2="9500" stroke="#777" stroke-width="8"/>
+<line x1="7942.0" y1="8400" x2="7942.0" y2="9500" stroke="#777" stroke-width="8"/>
+<line x1="8176.0" y1="8400" x2="8176.0" y2="9500" stroke="#777" stroke-width="8"/>
+<line x1="8410.0" y1="8400" x2="8410.0" y2="9500" stroke="#777" stroke-width="8"/>
+<line x1="8644.0" y1="8400" x2="8644.0" y2="9500" stroke="#777" stroke-width="8"/>
+<line x1="8878.0" y1="8400" x2="8878.0" y2="9500" stroke="#777" stroke-width="8"/>
+<line x1="9112.0" y1="8400" x2="9112.0" y2="9500" stroke="#777" stroke-width="8"/>
+<line x1="9346.0" y1="8400" x2="9346.0" y2="9500" stroke="#777" stroke-width="8"/>
+<text x="8410.0" y="9010.0" font-size="150" text-anchor="middle" fill="#555">+0.76→+2.56</text>
+<rect x="6040" y="8400" width="1200" height="1100" fill="#f7f7f7" stroke="#555" stroke-width="12"/>
+<text x="6640.0" y="8950.0" font-size="150" text-anchor="middle" fill="#555">+0.76</text>
+<rect x="7300" y="3400" width="400" height="2200" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ผนังทีวีขาว มุมโค้ง + ตู้บน</title></rect>
+<rect x="7250" y="2550" width="450" height="850" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ตู้สูงกระจกลอน</title></rect>
+<rect x="7250" y="5600" width="450" height="850" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ตู้สูงกระจกลอน</title></rect>
+<rect x="200" y="5700" width="2300" height="600" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ตู้ pantry: ตู้สูงไม้ + ตู้บนกระจก + เคาน์เตอร์ขาว</title></rect>
+<rect x="10200" y="2600" width="600" height="2500" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>เคาน์เตอร์ฝั่งเตา (ตู้ล่างไม้ ท็อปควอตซ์)</title></rect>
+<rect x="10450" y="2600" width="350" height="2500" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ตู้บนขาว + บานกระจกลอน</title></rect>
+<rect x="10200" y="5100" width="600" height="1400" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ตู้สูงไม้ + ช่องตู้เย็นดำ</title></rect>
+<rect x="8000" y="2600" width="600" height="2300" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>เคาน์เตอร์ฝั่งซิงก์ (ซิงก์ดำ)</title></rect>
+<rect x="8000" y="2600" width="350" height="2300" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ตู้บนขาว + ชั้นเปิดไฟ LED</title></rect>
+<rect x="8000" y="4900" width="600" height="500" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ช่องเครื่องซักผ้า + ตู้สูงราวแขวน</title></rect>
+<rect x="1300" y="6900" width="800" height="500" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ตู้ลอยไม้ ท็อปหินดำ อ่างวางบน + กระจกกลม</title></rect>
+<rect x="100" y="7700" width="2000" height="250" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>เคาน์เตอร์คอนกรีต ท็อปหินสังเคราะห์</title></rect>
+<rect x="100" y="8100" width="2000" height="350" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>เคาน์เตอร์อ่างล้างมือ</title></rect>
+<rect x="3300" y="10550" width="600" height="1250" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ตู้เสื้อผ้าบานกระจกลอน กรอบดำ</title></rect>
+<rect x="3400" y="11800" width="500" height="1100" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>โต๊ะแป้ง + ตู้บนขาว มุมโค้ง</title></rect>
+<rect x="500" y="13700" width="2000" height="100" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>แผงหัวเตียงไม้</title></rect>
+<rect x="4000" y="6700" width="1600" height="300" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ผนังหิ้งพระไม้ โค้งเว้า ไฟซ่อน</title></rect>
+<rect x="3400" y="7900" width="480" height="600" fill="#d8c3a0" fill-opacity="0.75" stroke="#8a6a3a" stroke-width="10"><title>ชั้นในตู้เก็บของ</title></rect>
+<circle cx="650" cy="7100" r="220" fill="#fff" stroke="#3a6a8a" stroke-width="10"/>
+<circle cx="1700" cy="7150" r="160" fill="#fff" stroke="#3a6a8a" stroke-width="10"/>
+<circle cx="1100" cy="8280" r="160" fill="#fff" stroke="#3a6a8a" stroke-width="10"/>
+<circle cx="600" cy="9950" r="220" fill="#fff" stroke="#3a6a8a" stroke-width="10"/>
+<circle cx="1700" cy="9850" r="160" fill="#fff" stroke="#3a6a8a" stroke-width="10"/>
+<rect x="700" y="3600" width="2000" height="800" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="700" y="4500" width="2000" height="500" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="700" y="3100" width="2000" height="400" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="4300" y="2900" width="700" height="2300" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="5100" y="2900" width="1100" height="700" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="5600" y="3700" width="600" height="1300" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="650" y="11730" width="1700" height="2000" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="600" y="11800" width="400" height="400" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="2350" y="11800" width="400" height="400" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="3000" y="12300" width="800" height="800" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="700" y="10700" width="500" height="500" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="4300" y="10200" width="1800" height="4200" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="6600" y="10200" width="1900" height="4200" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="10000" y="10200" width="1800" height="4200" fill="none" stroke="#3b7d3b" stroke-width="10" stroke-dasharray="60 40" opacity="1"/>
+<rect x="10200" y="1580" width="101" height="920" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="10800" y="1590" width="101" height="690" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="10270" y="1599" width="560" height="99" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="7680" y="2280" width="100" height="3230" fill="#b07cc6" stroke="#222" stroke-width="6"/>
+<rect x="8480" y="2290" width="100" height="200" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="90" y="2300" width="100" height="200" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="7610" y="2300" width="110" height="200" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="10280" y="2390" width="390" height="108" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-100" y="2480" width="200" height="210" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="7901" y="2490" width="98" height="2900" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="10800" y="2490" width="101" height="4000" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="8010" y="5397" width="590" height="101" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-100" y="5580" width="200" height="900" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3800" y="6270" width="1890" height="149" fill="#b07cc6" stroke="#222" stroke-width="6"/>
+<rect x="80" y="6298" width="800" height="99" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="980" y="6298" width="1040" height="99" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="2060" y="6298" width="460" height="99" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="10190" y="6480" width="100" height="220" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="4010" y="6597" width="1600" height="101" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="10300" y="6597" width="380" height="101" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-100" y="6680" width="102" height="230" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="7799" y="6680" width="200" height="230" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="2100" y="7380" width="102" height="1110" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3400" y="7797" width="530" height="102" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3300" y="7890" width="102" height="780" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="300" y="7960" width="225" height="180" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-100" y="8000" width="430" height="99" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="430" y="8000" width="1680" height="99" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-100" y="8080" width="102" height="320" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="8020" y="8197" width="1570" height="200" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-540" y="8299" width="460" height="98" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="10800" y="8400" width="101" height="1090" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3890" y="8480" width="100" height="220" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="5412" y="8480" width="108" height="210" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="4250" y="8490" width="101" height="210" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="5960" y="8490" width="99" height="210" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3380" y="8499" width="540" height="200" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3970" y="8499" width="240" height="200" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="5500" y="8499" width="420" height="200" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="4180" y="8510" width="171" height="190" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="5890" y="8510" width="169" height="190" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="1002" y="9400" width="98" height="1110" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="2100" y="9460" width="102" height="1040" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="7510" y="9480" width="110" height="230" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-500" y="9499" width="390" height="98" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="7740" y="9499" width="1650" height="98" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="9620" y="9499" width="1040" height="98" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-598" y="9580" width="98" height="460" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3390" y="9597" width="380" height="102" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="9400" y="9680" width="200" height="210" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="10701" y="9680" width="200" height="210" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3900" y="9740" width="102" height="2410" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="2" y="9820" width="98" height="890" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-598" y="10020" width="98" height="170" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-100" y="10080" width="130" height="610" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-520" y="10099" width="440" height="98" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="300" y="10250" width="160" height="250" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="80" y="10299" width="250" height="200" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="430" y="10299" width="580" height="200" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="1100" y="10397" width="530" height="102" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="1730" y="10397" width="390" height="102" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3802" y="11580" width="128" height="550" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3802" y="12430" width="200" height="430" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-120" y="12570" width="190" height="120" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-100" y="12670" width="200" height="220" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="-100" y="13280" width="200" height="430" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3802" y="13280" width="200" height="430" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="3710" y="13680" width="120" height="190" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="2910" y="13690" width="100" height="210" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="120" y="13798" width="960" height="98" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="1180" y="13798" width="1730" height="98" fill="#7a6a58" stroke="#222" stroke-width="6"/>
+<rect x="7700" y="400" width="200" height="1900" fill="#c9a36b" stroke="#222" stroke-width="6"/>
+<rect x="-100.0" y="2300.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="3800.0" y="2300.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="7800.0" y="2300.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="10700.0" y="2300.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="-100.0" y="6500.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="3800.0" y="6500.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="7800.0" y="6500.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="10700.0" y="6500.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="7800.0" y="8200.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="9600.0" y="8200.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="10700.0" y="8200.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="3800.0" y="9450.0" width="200" height="300" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="9400.0" y="9500.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="10700.0" y="9500.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="-100.0" y="9500.0" width="200" height="300" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="9400.0" y="12100.0" width="200" height="400" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="3800.0" y="12150.0" width="200" height="300" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="-100.0" y="12900.0" width="200" height="400" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="3800.0" y="12900.0" width="200" height="400" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="-100.0" y="13700.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="3800.0" y="13700.0" width="200" height="200" fill="#d22" stroke="#600" stroke-width="8"/>
+<rect x="7850" y="6750" width="100" height="1500" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<circle cx="7900" cy="8250" r="70" fill="#1f6fd1"/>
+<text x="7900.0" y="7410.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D1</text>
+<rect x="4380" y="8500" width="1000" height="200" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<circle cx="5380" cy="8700" r="70" fill="#1f6fd1"/>
+<text x="4880.0" y="8510.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D2</text>
+<rect x="9800" y="8200" width="900" height="200" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<circle cx="10700" cy="8200" r="70" fill="#1f6fd1"/>
+<text x="10250.0" y="8210.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D3</text>
+<rect x="7900" y="5450" width="100" height="1000" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="7950.0" y="5860.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D4</text>
+<rect x="2200" y="7800" width="1100" height="100" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<circle cx="3300" cy="7850" r="70" fill="#1f6fd1"/>
+<text x="2750.0" y="7760.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D5</text>
+<rect x="2100" y="6420" width="100" height="930" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<circle cx="2200" cy="6420" r="70" fill="#1f6fd1"/>
+<text x="2150.0" y="6795.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D5.1</text>
+<rect x="5650" y="6450" width="2050" height="150" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="6675.0" y="6435.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D6</text>
+<rect x="225" y="2300" width="3500" height="200" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="1975.0" y="2310.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D7</text>
+<rect x="4050" y="2300" width="3500" height="200" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="5800.0" y="2310.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D7</text>
+<rect x="8600" y="2300" width="1600" height="200" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="9400.0" y="2310.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D8</text>
+<rect x="2560" y="6300" width="1200" height="100" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="3160.0" y="6260.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D9</text>
+<rect x="9600" y="9500" width="1100" height="100" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="10150.0" y="9460.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D10</text>
+<rect x="3880" y="8750" width="100" height="800" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="3930.0" y="9060.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D12</text>
+<rect x="-100" y="10700" width="200" height="1900" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="0.0" y="11560.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D14</text>
+<rect x="-100" y="2725" width="200" height="2800" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="0.0" y="4035.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D15</text>
+<rect x="3880" y="7900" width="100" height="600" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="3930.0" y="8110.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D16</text>
+<rect x="2100" y="9450" width="100" height="900" fill="#fff" stroke="#1f6fd1" stroke-width="22"/>
+<text x="2150.0" y="9810.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#1f6fd1" stroke="#fff" stroke-width="30" paint-order="stroke">D11A</text>
+<rect x="6050" y="9450" width="1700" height="100" fill="#fff" stroke="#0aa" stroke-width="22"/>
+<text x="6900.0" y="9410.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#0aa" stroke="#fff" stroke-width="30" paint-order="stroke">W1</text>
+<rect x="2950" y="13800" width="800" height="100" fill="#fff" stroke="#0aa" stroke-width="22"/>
+<text x="3350.0" y="13760.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#0aa" stroke="#fff" stroke-width="30" paint-order="stroke">W2</text>
+<rect x="8050" y="6550" width="2200" height="100" fill="#fff" stroke="#0aa" stroke-width="22"/>
+<text x="9150.0" y="6510.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#0aa" stroke="#fff" stroke-width="30" paint-order="stroke">W3</text>
+<rect x="7990" y="2350" width="500" height="100" fill="#fff" stroke="#0aa" stroke-width="22"/>
+<text x="8240.0" y="2310.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#0aa" stroke="#fff" stroke-width="30" paint-order="stroke">W4</text>
+<rect x="-100" y="6800" width="100" height="1100" fill="#fff" stroke="#0aa" stroke-width="22"/>
+<text x="-50.0" y="7260.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#0aa" stroke="#fff" stroke-width="30" paint-order="stroke">W5</text>
+<rect x="-100" y="8450" width="100" height="1100" fill="#fff" stroke="#0aa" stroke-width="22"/>
+<text x="-50.0" y="8910.0" font-size="170" font-weight="bold" text-anchor="middle" fill="#0aa" stroke="#fff" stroke-width="30" paint-order="stroke">W5</text>
+<text x="1975.0" y="4400.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ทานอาหาร</text>
+<text x="1975.0" y="4630.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.40</text>
+<text x="5733.333333333333" y="5090.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">รับแขก/พักผ่อน</text>
+<text x="5733.333333333333" y="5320.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.40</text>
+<text x="9400.0" y="4550.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ครัว</text>
+<text x="9400.0" y="4780.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.40</text>
+<text x="9666.666666666666" y="1166.6666666666667" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ซักล้าง</text>
+<text x="9666.666666666666" y="1396.6666666666667" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.30</text>
+<text x="5930.0" y="7866.666666666667" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">โถง</text>
+<text x="5930.0" y="8096.666666666667" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.40</text>
+<text x="3192.5" y="8575.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ทางเดินห้องนอน 1</text>
+<text x="3192.5" y="8805.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.40</text>
+<text x="1050.0" y="7200.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ห้องน้ำ 2 (บน)</text>
+<text x="1050.0" y="7430.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.37</text>
+<text x="1050.0" y="8750.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">อ่างล้างมือหน้าห้องน้ำ</text>
+<text x="1050.0" y="8980.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.40</text>
+<text x="1100.0" y="9900.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ห้องน้ำ 1 (ล่าง)</text>
+<text x="1100.0" y="10130.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.37</text>
+<text x="-300.0" y="9850.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ช่องท่อ/ชาฟท์</text>
+<text x="-300.0" y="10080.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.40</text>
+<text x="2000.0" y="12125.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ห้องนอน 1</text>
+<text x="2000.0" y="12355.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.40</text>
+<text x="3640.0" y="8200.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ตู้เก็บของโถง (D16)</text>
+<text x="3640.0" y="8430.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.40</text>
+<text x="3640.0" y="9150.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">เก็บของโรงรถ (D12)</text>
+<text x="3640.0" y="9380.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.33</text>
+<text x="4970.0" y="9150.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ชานหน้าประตู +0.33</text>
+<text x="4970.0" y="9380.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.33</text>
+<text x="6640.0" y="8950.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ชานพักบันได +0.76</text>
+<text x="6640.0" y="9180.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.76</text>
+<text x="9400.0" y="7450.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">ทางลาด/ลานบริการ</text>
+<text x="9400.0" y="7680.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.10</text>
+<text x="10200.0" y="8950.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">เก็บของใต้บันได</text>
+<text x="10200.0" y="9180.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.30</text>
+<text x="8200.0" y="12100.0" font-size="200" text-anchor="middle" fill="#222" stroke="#fff" stroke-width="40" paint-order="stroke">จอดรถ</text>
+<text x="8200.0" y="12330.0" font-size="160" text-anchor="middle" fill="#555" stroke="#fff" stroke-width="30" paint-order="stroke">+0.15</text>
+<text x="-1600" y="15650" font-size="260" fill="#222">FL1 — redrawn from data/house-data.json (หน่วย มม.)</text>
+</svg>

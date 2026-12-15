@@ -1,0 +1,255 @@
+{
+ "cabinet_white_cream": {
+  "hex": "#BCAF9B",
+  "source": "04-fl1-kitchen-01-cooking.jpg",
+  "box": [
+   470,
+   330,
+   510,
+   400
+  ],
+  "note": "บานตู้บนครัว"
+ },
+ "wood_oak_laminate": {
+  "hex": "#D3BC9F",
+  "source": "04-fl1-kitchen-01-cooking.jpg",
+  "box": [
+   600,
+   900,
+   660,
+   980
+  ],
+  "note": "บานตู้ล่างครัว"
+ },
+ "kitchen_top_quartz": {
+  "hex": "#E9DCCA",
+  "source": "05-fl1-kitchen-02-laundry-sink.jpg",
+  "box": [
+   1120,
+   805,
+   1260,
+   825
+  ],
+  "note": "ท็อปครัวฝั่งซิงก์"
+ },
+ "floor_tile_fl1": {
+  "hex": "#E0D6CC",
+  "source": "04-fl1-kitchen-01-cooking.jpg",
+  "box": [
+   560,
+   1120,
+   640,
+   1180
+  ],
+  "note": "พื้นครัว"
+ },
+ "ceiling_white": {
+  "hex": "#B8AB9E",
+  "source": "04-fl1-kitchen-01-cooking.jpg",
+  "box": [
+   760,
+   60,
+   840,
+   100
+  ],
+  "note": "ฝ้าครัว"
+ },
+ "wall_paint_beige_grey": {
+  "hex": "#918371",
+  "source": "08-fl1-bedroom-02.jpg",
+  "box": [
+   960,
+   460,
+   1040,
+   540
+  ],
+  "note": "ผนังห้องนอน 1"
+ },
+ "ceiling_white_b": {
+  "hex": "#988C7A",
+  "source": "08-fl1-bedroom-02.jpg",
+  "box": [
+   860,
+   60,
+   940,
+   100
+  ],
+  "note": "ฝ้าห้องนอน 1"
+ },
+ "bath_wall_tile_grey": {
+  "hex": "#958D7E",
+  "source": "03-fl1-bathroom-01.jpg",
+  "box": [
+   980,
+   200,
+   1060,
+   290
+  ],
+  "note": "กระเบื้องผนังห้องน้ำ"
+ },
+ "bath_floor_tile_dark": {
+  "hex": "#34312D",
+  "source": "03-fl1-bathroom-01.jpg",
+  "box": [
+   680,
+   1120,
+   760,
+   1170
+  ],
+  "note": "กระเบื้องพื้นห้องน้ำ"
+ },
+ "bath_top_black_stone": {
+  "hex": "#2D2926",
+  "source": "03-fl1-bathroom-01.jpg",
+  "box": [
+   780,
+   810,
+   860,
+   830
+  ],
+  "note": "ท็อปหินดำ"
+ },
+ "bath_vanity_wood": {
+  "hex": "#957F65",
+  "source": "03-fl1-bathroom-01.jpg",
+  "box": [
+   500,
+   950,
+   600,
+   1010
+  ],
+  "note": "ตู้ลอยไม้"
+ },
+ "altar_wood": {
+  "hex": "#C6B092",
+  "source": "09-fl1-foyer-altar.jpg",
+  "box": [
+   680,
+   560,
+   712,
+   660
+  ],
+  "note": "ผนังหิ้งพระไม้"
+ },
+ "frame_bronze": {
+  "hex": "#7C705F",
+  "source": "09-fl1-foyer-altar.jpg",
+  "box": [
+   1233,
+   520,
+   1241,
+   700
+  ],
+  "note": "กรอบกระจกบรอนซ์"
+ },
+ "floor_tile_fl1_b": {
+  "hex": "#D2CBC4",
+  "source": "09-fl1-foyer-altar.jpg",
+  "box": [
+   880,
+   1120,
+   960,
+   1180
+  ],
+  "note": "พื้นโถง"
+ },
+ "floor_wood_vinyl_fl2": {
+  "hex": "#D7BC91",
+  "source": "11-fl2-sitting-tv.jpg",
+  "box": [
+   1180,
+   860,
+   1280,
+   940
+  ],
+  "note": "พื้นไม้ชั้น 2"
+ },
+ "tv_wall_white": {
+  "hex": "#BEB099",
+  "source": "11-fl2-sitting-tv.jpg",
+  "box": [
+   500,
+   560,
+   560,
+   660
+  ],
+  "note": "ผนังทีวีขาว"
+ },
+ "curtain_sheer": {
+  "hex": "#AAA192",
+  "source": "11-fl2-sitting-tv.jpg",
+  "box": [
+   310,
+   480,
+   345,
+   560
+  ],
+  "note": "ม่านโปร่ง"
+ },
+ "fluted_glass_tinted": {
+  "hex": "#C2A47B",
+  "source": "15-fl2-walkin-closet-02.jpg",
+  "box": [
+   260,
+   560,
+   310,
+   660
+  ],
+  "note": "กระจกลอนสีชา"
+ },
+ "mezz_wood_floor": {
+  "hex": "#E0D1BC",
+  "source": "10-mezzanine-study.jpg",
+  "box": [
+   900,
+   1120,
+   1000,
+   1180
+  ],
+  "note": "พื้นชั้นลอย"
+ },
+ "ext_wall_beige": {
+  "hex": "#D7B478",
+  "source": "@docs/img/exterior-cover-a01.jpg",
+  "box": [
+   720,
+   730,
+   800,
+   790
+  ],
+  "note": "ผนังภายนอกชั้น 1 (ภาพปก A-01)"
+ },
+ "ext_planter_white": {
+  "hex": "#E1D9CF",
+  "source": "@docs/img/exterior-cover-a01.jpg",
+  "box": [
+   1345,
+   640,
+   1410,
+   680
+  ],
+  "note": "กระบะต้นไม้ชั้น 2 (ภาพปก)"
+ },
+ "ext_soffit_beige": {
+  "hex": "#DEC593",
+  "source": "@docs/img/exterior-cover-a01.jpg",
+  "box": [
+   1100,
+   357,
+   1250,
+   372
+  ],
+  "note": "ฝ้าชายคา/แผงหลังคา (ภาพปก)"
+ },
+ "ext_fence_bronze": {
+  "hex": "#827D62",
+  "source": "@docs/img/exterior-cover-a01.jpg",
+  "box": [
+   660,
+   830,
+   740,
+   870
+  ],
+  "note": "รั้วเหล็กสีบรอนซ์ (ภาพปก)"
+ }
+}
