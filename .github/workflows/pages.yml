@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      # step-3 reports (compare.html, overlays, elevations) served at /docs/
+      - run: mkdir -p dist/docs && cp -r docs/compare.html docs/compare docs/overlay-fl1.png docs/overlay-fl2.png docs/elevations docs/tests dist/docs/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
