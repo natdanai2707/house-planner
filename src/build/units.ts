@@ -1,6 +1,7 @@
 // Built-in units transcribed from the dimensioned drawings (input/builtin-drawings, docs/builtins/*.md).
 // Each element is a box in wall-local coordinates (u along wall, z up, d into room); see BuiltinUnit in types.ts.
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import type { BuiltinUnit, UnitElement, Rect, Room } from '../types';
 import { Builder, M } from '../geom';
 import { mat } from '../materials';
@@ -68,10 +69,12 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
     if (!cur) return; const g = cur.geo;
     cur.geo = g ? [Math.min(g[0], b[0]), Math.max(g[1], b[1]), Math.min(g[2], b[2]), Math.max(g[3], b[3]), Math.min(g[4], b[4]), Math.max(g[5], b[5])] : [...b];
   };
+  let round = 0; // mm: edge radius for fronts and tops (phase C), so edges catch the light
   const box = (m: THREE.Material, b: B3, measure = true) => {
     const [u0, u1, z0, z1, d0, d1] = b; if (u1 - u0 < 0.5 || z1 - z0 < 0.5 || d1 - d0 < 0.5) return;
     if (measure) grow(b);
-    const g = new THREE.BoxGeometry(u1 - u0, z1 - z0, d1 - d0).toNonIndexed();
+    const r = measure && m !== black ? Math.min(round, (u1 - u0) / 2 - 0.1, (z1 - z0) / 2 - 0.1, (d1 - d0) / 2 - 0.1) : 0;
+    const g = (r > 0.3 ? new RoundedBoxGeometry(u1 - u0, z1 - z0, d1 - d0, 2, r) : new THREE.BoxGeometry(u1 - u0, z1 - z0, d1 - d0)).toNonIndexed();
     g.translate((u0 + u1) / 2, (z0 + z1) / 2, (d0 + d1) / 2); g.applyMatrix4(mx); g.deleteAttribute('uv');
     B.add(lay, m, g);
   };
@@ -130,7 +133,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
         if (e.type === 'top') for (const s of sinks) pieces = pieces.flatMap((p) => sub(p, [s[0], s[1], -1e5, 1e5, s[4], s[5]]));
         if (e.radius && pieces.length === 1 && e.round?.startsWith('plan:')) roundedUD(m, b, e.radius, e.round.slice(5));
         else if (e.radius && pieces.length === 1) roundedUZ(m, b, e.radius, e.round ?? 'all');
-        else for (const p of pieces) box(m, p);
+        else { round = e.type === 'top' ? 3 : e.type === 'headboard' ? 15 : 0; for (const p of pieces) box(m, p); round = 0; }
         if (['carcass', 'bed_platform'].includes(e.type) && e.z[0] < 1500)
           colliders.push({ kind: 'builtin', id: `${u.id}:${e.id}`, floor: floorGroup(room.floor), rect: rectOf(b), z0: z0w, z1: z1w });
         break;
@@ -148,6 +151,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
         break;
       }
       case 'door': case 'drawer': case 'glass_door': {
+        round = e.type === 'glass_door' ? 0 : 2;
         const [u0, u1, z0, z1, d0, d1] = b;
         const dm = e.type === 'glass_door' ? finishMat(e.finish ?? 'glass_fluted') : m;
         const g: B3 = [u0 + GAP, u1 - GAP, z0 + GAP, z1 - GAP, d0, d1];
@@ -171,6 +175,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
           if (h === 'bar_vertical') { const zc = Math.min(g[3] - 150, g[2] + (g[3] - g[2]) / 2 + 150); box(metal, [cu - 6, cu + 6, zc - 150, zc + 150, d1, d1 + 25]); }
           if (h === 'bar_horizontal') { const uc = (g[0] + g[1]) / 2, zc = g[3] - 50; box(metal, [uc - 100, uc + 100, zc - 6, zc + 6, d1, d1 + 25]); }
         }
+        round = 0;
         break;
       }
       case 'led': box(mat('led'), b); break;
