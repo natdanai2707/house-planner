@@ -44,7 +44,7 @@ export interface BuiltinUnit {
   z0?: number; elements: UnitElement[]; conf?: string;
 }
 export interface Fixture { id: string; room: string; type: string; at?: XY; box?: Rect; z?: number; zone?: Rect; }
-export interface FurnitureSrc { id: string; room: string; type: string; box: Rect; height: number; enabled?: boolean; count?: number; facing?: string; rot?: number; headboard?: string; note?: string; }
+export interface FurnitureSrc { id: string; room: string; type: string; box: Rect; height: number; enabled?: boolean; count?: number; facing?: string; rot?: number; headboard?: string; note?: string; elev?: number; }
 export interface Fence { id: string; type: string; path: XY[]; height: number; wall_h?: number; colour_key?: string; }
 export interface Dressing { id: string; opening: string; type: 'curtain' | 'blind'; layers?: string[]; colour_key: string; }
 export interface Camera { render: string; room: string; pos: XY; look: XY; eye: number; fov_h: number; mirrored?: boolean; }

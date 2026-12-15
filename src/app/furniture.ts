@@ -11,7 +11,7 @@ import type { XY, Rect } from '../types';
 
 export interface FItem {
   id: string; type: string; room: string; floor: string;
-  x: number; y: number; w: number; d: number; h: number; rot: number; color: string; count?: number; name?: string;
+  x: number; y: number; w: number; d: number; h: number; rot: number; color: string; count?: number; name?: string; z?: number;
 }
 export interface Check { collisions: string[]; doors: string[]; clearance: number; clearWith: string; pair?: [XY, XY] }
 
@@ -40,7 +40,7 @@ export function defaultItems(): FItem[] {
     out.push({
       id: f.id, type: f.type, room: f.room, floor: room.floor,
       x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: side ? y1 - y0 : x1 - x0, d: side ? x1 - x0 : y1 - y0, h: f.height,
-      rot: (quarter + (f.rot ?? 0) + 360) % 360, color: cat.color, count: f.count,
+      rot: (quarter + (f.rot ?? 0) + 360) % 360, color: cat.color, count: f.count, z: f.elev,
     });
   }
   return out;
@@ -74,7 +74,7 @@ export class Furniture {
     this.group.add(this.selBox, this.clearLine, this.clearLabel, this.swingMesh);
   }
 
-  level(it: FItem) { return roomById(it.room)?.level ?? 400; }
+  level(it: FItem) { return (roomById(it.room)?.level ?? 400) + (it.z ?? 0); }
 
   // ---------- state ----------
   load(items: FItem[], record = true) {

@@ -18992,6 +18992,38 @@
    "src": "render 10",
    "conf": "scaled",
    "facing": "west"
+  },
+  {
+   "id": "ff_br3_bedding",
+   "room": "fl2_bedroom3",
+   "type": "bedding",
+   "box": [
+    200,
+    3225,
+    2200,
+    5025
+   ],
+   "height": 350,
+   "src": "render 12, 13 บนฐานเตียงแบบ 08",
+   "conf": "scaled",
+   "headboard": "west",
+   "elev": 350
+  },
+  {
+   "id": "ff_br2_bedding",
+   "room": "fl2_bedroom2",
+   "type": "bedding",
+   "box": [
+    2560,
+    10697,
+    4560,
+    12297
+   ],
+   "height": 350,
+   "src": "render 18, 20 บนฐานเตียงแบบ 12",
+   "conf": "scaled",
+   "headboard": "east",
+   "elev": 350
   }
  ],
  "materials": {
