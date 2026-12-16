@@ -1,0 +1,186 @@
+[
+ {
+  "unit": "bu_01",
+  "room": "fl2_walkin",
+  "w": 1125,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_02",
+  "room": "fl2_walkin",
+  "w": 2100,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_03",
+  "room": "fl2_walkin",
+  "w": 1099,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_04",
+  "room": "fl2_bedroom3",
+  "w": 2750,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_05",
+  "room": "fl2_bedroom3",
+  "w": 2050,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_06_back",
+  "room": "fl2_bedroom3",
+  "w": 1600,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_06_right",
+  "room": "fl2_bedroom3",
+  "w": 1600,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_07",
+  "room": "fl2_bedroom3",
+  "w": 3900,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_08",
+  "room": "fl2_bedroom3",
+  "w": 4000,
+  "hard": [
+   "ทางผ่านประตู D13"
+  ],
+  "window": [
+   "หน้าต่าง W7"
+  ],
+  "shift": -385
+ },
+ {
+  "unit": "bu_09",
+  "room": "fl2_bedroom2",
+  "w": 1050,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_10",
+  "room": "fl2_bedroom2",
+  "w": 1200,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_11",
+  "room": "fl2_bedroom2",
+  "w": 1250,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_12",
+  "room": "fl2_bedroom2",
+  "w": 3600,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_13",
+  "room": "mz_study",
+  "w": 3200,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_14",
+  "room": "fl1_bedroom1",
+  "w": 3500,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_15",
+  "room": "fl1_bedroom1",
+  "w": 2800,
+  "hard": [],
+  "window": [
+   "หน้าต่าง W2"
+  ],
+  "shift": null
+ },
+ {
+  "unit": "bu_16",
+  "room": "fl1_kitchen",
+  "w": 4000,
+  "hard": [
+   "ผนัง fl1_w17"
+  ],
+  "window": [],
+  "shift": -5
+ },
+ {
+  "unit": "bu_17",
+  "room": "fl1_kitchen",
+  "w": 2750,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_18",
+  "room": "fl1_dining",
+  "w": 2500,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_19",
+  "room": "fl1_living",
+  "w": 1900,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_20",
+  "room": "fl1_living",
+  "w": 2750,
+  "hard": [],
+  "window": [],
+  "shift": null
+ },
+ {
+  "unit": "bu_21",
+  "room": "fl1_hall",
+  "w": 1900,
+  "hard": [],
+  "window": [],
+  "shift": null
+ }
+]

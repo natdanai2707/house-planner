@@ -45,16 +45,16 @@ PLACE = {
         wall="ผนังครัวตะวันออก fl1_w10 (หน้า x 10800) จากผนังเหนือ (y 2498) ถึงผนังใต้ fl1_w19 (y 6597)",
         replaces=["bi_kitchen_hob_run", "bi_kitchen_hob_uppers", "bi_kitchen_tall"]),
     "14-fl1-bedroom-wardrobe-dressing": dict(
-        room="fl1_bedroom1", origin=[3802, 10499], right=[0, 1], avail=[0, 3181],
-        wall="ผนังตะวันออกห้องนอน 1 (หน้า x 3802) จากผนังเหนือ (y 10499) ถึงผนังยื่น fl1_w67 (y 13680); ตู้ยาวกว่าช่องผนัง 319",
+        room="fl1_bedroom1", origin=[3802, 10179], right=[0, 1], avail=[0, 3501],
+        wall="ผนังตะวันออกห้องนอน 1 (หน้า x 3802) ถึงผนังยื่น fl1_w67 (y 13680) ยาว 3181 ตู้ 3500 จึงยื่นขึ้นเหนือขอบห้อง 320 เข้าทางเดินหน้าห้อง (เปิดโล่ง กว้าง 1.70) ทางเดินช่วงนั้นเหลือ 1.00",
         replaces=["bi_br1_wardrobe", "bi_br1_dresser"]),
     "15-fl1-bedroom-bed-wall": dict(
         room="fl1_bedroom1", origin=[2910, 13798], right=[-1, 0], avail=[0, 2810],
         wall="ผนังใต้ห้องนอน 1 (หน้า y 13798) จากผนังยื่น fl1_w68 (x 2910) ถึงผนังตะวันตก (x 100)",
         replaces=["bi_br1_headboard"]),
     "21-fl1-foyer-altar": dict(
-        room="fl1_hall", origin=[3860, 6698], right=[1, 0], avail=[150, 1750],
-        wall="ผนังอิฐ fl1_w18 ด้านโถง (หน้า y 6698) x 4010 ถึง 5610 ยาว 1600; หิ้งพระรวมแผงหิน 1900 วางกึ่งกลาง แผงหินยื่นเลยปลายผนังข้างละ 150",
+        room="fl1_hall", origin=[3750, 6698], right=[1, 0], avail=[50, 1900],
+        wall="ผนังอิฐ fl1_w18 + หน้าเสา c05 ด้านโถง (หน้า y 6698) x 3800 ถึง 5610 ยาว 1810; หิ้งพระรวมแผงหิน 1900 ปลายขวาชิดขอบช่องประตู D6 (x 5650) ปลายซ้ายเลยมุมเสา 50",
         replaces=["bi_altar"]),
     "01-fl2-walkin-01-mirror-door": dict(
         room="fl2_walkin", origin=[8620, 4298], right=[1, 0], avail=[0, 1125],
