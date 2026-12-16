@@ -111,6 +111,30 @@ export function buildHouse(): HouseBuild {
         for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) + (roofZ(pos.getZ(i) / M) - roofZ(yN)) * M);
       }
       B.add(`${r.floor}|ceiling`, ceilingMat, g.toNonIndexed());
+      // lowered ceiling zones (cover beams), with a fascia up to the main ceiling on the open edges
+      const drops: { rect: Rect; height: number }[] = (r as any).ceiling_drops ?? [];
+      const yN = Math.min(...r.polygon.map((p) => p[1]));
+      const mainZ = (y: number) => r.level + r.ceiling_height! + ((r as any).ceiling_follows_roof ? roofZ(y) - roofZ(yN) : 0);
+      for (const d of drops) {
+        const [x0, y0, x1, y1] = d.rect, zd = r.level + d.height;
+        const dg = new THREE.ShapeGeometry(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]));
+        dg.rotateX(Math.PI / 2); dg.translate(0, zd * M, 0);
+        B.add(`${r.floor}|ceiling`, ceilingMat, dg.toNonIndexed());
+        // fascia on edges not shared with another drop
+        const edges: [number, number, number, number, number, number][] = [[x0, y1, x1, y1, 0, 1], [x1, y0, x1, y1, 1, 0], [x0, y0, x0, y1, -1, 0], [x0, y0, x1, y0, 0, -1]];
+        for (const [ax, ay, bx, by, nx, ny] of edges) {
+          // fascia only where the room continues past this edge outside every drop zone
+          const px = (ax + bx) / 2 + nx * 50, py = (ay + by) / 2 + ny * 50;
+          const nb = H.rooms.find((o) => o.floor !== 'FL1' && pointInPoly(px, py, o.polygon));
+          if (!nb && !pointInPoly(px, py, r.polygon)) continue;
+          if (nb && nb !== r && nb.ceiling_height && Math.abs(nb.level + nb.ceiling_height - zd) < 30) continue;
+          if (drops.some((o) => px > o.rect[0] && px < o.rect[2] && py > o.rect[1] && py < o.rect[3])) continue;
+          const zt = Math.max(mainZ(ay), mainZ(by));
+          if (zt - zd < 20) continue;
+          const t = 20, rect: Rect = ax === bx ? [ax - t / 2, ay, ax + t / 2, by] : [ax, ay - t / 2, bx, ay + t / 2];
+          B.add(`${r.floor}|ceiling`, ceilingMat, prismFromShape(shapeFromPoly([[rect[0], rect[1]], [rect[2], rect[1]], [rect[2], rect[3]], [rect[0], rect[3]]]), zd, zt));
+        }
+      }
     }
   }
 
