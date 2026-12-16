@@ -105,7 +105,7 @@ export class Furniture {
     const cat = byType(type), r = roomById(room)!;
     let [x, y] = at ?? centroid(r.polygon);
     x = snap(x); y = snap(y);
-    const it: FItem = { id: 'f' + this.seq++, type, room, floor: r.floor, x, y, w: cat.w, d: cat.d, h: cat.h, rot: 0, color: cat.color, count: type === 'chair_row' ? 3 : undefined };
+    const it: FItem = { id: 'f' + this.seq++, type, room, floor: r.floor, x, y, w: cat.w, d: cat.d, h: cat.h, rot: 0, color: cat.color, count: type === 'chair_row' ? 3 : type === 'stepping_stones' || type === 'solar_row' ? 5 : undefined };
     this.items.push(it); this.makeMesh(it); this.selected = it.id; this.commit();
     return it;
   }

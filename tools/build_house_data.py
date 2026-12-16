@@ -12,7 +12,7 @@ Every item carries `src` (sheet) and, where not read from a dimension, `conf` = 
 Coordinates: mm, x from grid A to the right (east on sheet), y from grid 0 downward (toward the street, grid 9).
 Z: mm above road level +-0.00 (FFL values in the drawings are metres above the same datum).
 """
-import json, os
+import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 J = lambda *p: os.path.join(ROOT, *p)
 
@@ -57,7 +57,7 @@ ROOMS = [
       dims_on_drawing={"w": 3100, "d": 2900}, note="กึ่งภายนอก มีหลังคาคลุม ผนังบล็อกช่องลม ALH ด้านตะวันตก, ช่องชาฟท์ 0.70x0.90 มุมตะวันออก"),
     R("fl1_hall", "FL1", "โถง", [[3900, 6700], [7850, 6700], [7850, 8400], [6040, 8400], [6040, 8500], [3900, 8500]], 400, 2230, 3, 2,
       dims_on_drawing={"w": 5600, "d": 1800}, note="ฝ้า 2.23/2.37 ตามรูปตัด ส่วนเหนือบันไดเป็นช่องโล่งสูงถึง +6.25"),
-    R("fl1_corridor", "FL1", "ทางเดินห้องนอน 1", [[2200, 6400], [3300, 6400], [3300, 7800], [3370, 7800], [3370, 9650], [3900, 9650], [3900, 10450], [2200, 10450]], 400, 2600, 3, 2,
+    R("fl1_corridor", "FL1", "ทางเดินห้องนอน 1", [[2200, 6400], [3990, 6400], [3990, 7800], [3370, 7800], [3370, 9650], [3900, 9650], [3900, 10450], [2200, 10450]], 400, 2600, 3, 2,
       conf="scaled", note="กว้าง 1.10 (บน) / 1.70 (ล่าง) ไม่มีป้ายห้อง ใช้วัสดุตามโถง"),
     R("fl1_bath2", "FL1", "ห้องน้ำ 2 (บน)", [[0, 6400], [2100, 6400], [2100, 8000], [0, 8000]], 370, 2600, 5, 3,
       dims_on_drawing={"w": 2100, "d": 1600}, note="ตรงกับรายละเอียด WC-2 (A-37)"),
@@ -79,7 +79,7 @@ ROOMS = [
     R("fl1_carport", "FL1", "จอดรถ", [[4000, 9600], [12400, 9600], [12400, 14600], [4000, 14600]], 150, 2930, 1, 1,
       dims_on_drawing={"w": 8400, "d": 5000}, note="กว้าง 5.40 + 2.80, ฝ้า 2.93/2.43/2.78 ตามตำแหน่ง"),
     # MEZZ
-    R("mz_study", "MEZZ", "ชั้นลอย", [[4900, 9700], [9600, 9700], [9600, 10300], [10700, 10300], [10700, 12300], [4900, 12300]], 3280, 3520, 6, 2,
+    R("mz_study", "MEZZ", "ชั้นลอย", [[4900, 9050], [5400, 9050], [5400, 9700], [9600, 9700], [9600, 10300], [10700, 10300], [10700, 12300], [4900, 12300]], 3280, 3520, 6, 2,
       src="A-13", dims_on_drawing={"w": 5800, "d": 2550}),
     R("mz_balcony", "MEZZ", "ระเบียงชั้นลอย", [[4900, 12350], [10500, 12350], [10500, 13600], [4900, 13600]], 3180, None, 4, 4,
       src="A-13", dims_on_drawing={"w": 5600, "d": 1300}),
@@ -91,7 +91,7 @@ ROOMS = [
       src="A-13, A-39", dims_on_drawing={"w": 2800, "d": 3200}, note="โซนอ่างอาบน้ำ y 900..2400 (+3.95)"),
     R("fl2_walkin", "FL2", "แต่งตัว", [[8000, 4300], [10800, 4300], [10800, 6600], [8000, 6600]], 4000, 2800, 6, 2,
       src="A-13", dims_on_drawing={"w": 2100, "d": 2400}),
-    R("fl2_hall", "FL2", "โถง", [[3900, 6700], [6550, 6700], [6550, 8650], [4800, 8650], [4800, 9300], [3450, 9300], [3450, 8100], [3900, 8100]],
+    R("fl2_hall", "FL2", "โถง", [[3900, 6700], [6550, 6700], [6550, 8650], [5400, 8650], [5400, 9050], [4800, 9050], [4800, 9300], [3450, 9300], [3450, 8100], [3900, 8100]],
       4000, 2800, 6, 2, src="A-13", dims_on_drawing={"w": 3200, "d": 2600}),
     R("fl2_bedroom2", "FL2", "ห้องนอน 2", [[1800, 8100], [3350, 8100], [3350, 9400], [4800, 9400], [4800, 13050], [100, 13050], [100, 11700], [1800, 11700]],
       4000, 2800, 6, 2, src="A-13", dims_on_drawing={"w": 3000, "d": 4900, "w_south": 4600}),
@@ -129,6 +129,10 @@ WALL_FIX = {"fl2_w10": [-100, 2480, 100, 5500], "fl2_w23": [-100, 6100, 100, 650
 for w in WALLS:
     if w["id"] in WALL_FIX:
         w["rect"] = WALL_FIX[w["id"]]; w["thk"] = 200
+# walls drawn on A-13 but missed by the extraction (tools/check/envelope.py): FL2 west wall of bath 3 / bedroom 2
+for i, r in enumerate([[-100, 10197, 100, 10400], [-100, 10900, 100, 12600], [-100, 12800, 100, 12920]]):
+    WALLS.append({"id": f"fl2_wx{i}", "floor": "FL2", "rect": r, "orient": "v", "thk": 200, "base": WALL_BASE["FL2"],
+                  "top": WALL_TOP["FL2"], "type": "brick", "src": "A-13 (เพิ่มจากการตรวจช่องผนัง)", "conf": "scaled"})
 WALLS += [
     {"id": "fl1_breeze", "floor": "FL1", "rect": [7700, 400, 7900, 2300], "orient": "v", "thk": 200, "base": 300, "top": 4000,
      "type": "breeze_block", "finish": "wall-3 บล็อกช่องลม ALH 29x9 หนา 9 ซม.", "src": "A-12, A-03", "conf": "scaled",
@@ -301,6 +305,8 @@ RAILINGS = [
      "src": "A-13, render 10", "conf": "estimate", "note": "render 10 ราวระแนงไม้; เว้นช่องบันได f4 (x 5400-6500) ที่ขึ้นชั้น 2 และตู้ขาวแบบ 13 (x 4901-5501)"},
     {"id": "rail_f4_e", "floor": "MEZZ", "path": [[6500, 9650], [6500, 8650]], "height": 900, "type": "timber_slat",
      "src": "render 10", "conf": "estimate", "note": "ราวข้างบันไดชั้นลอยขึ้นชั้น 2 ด้านช่องโล่ง"},
+    {"id": "rail_f4_w", "floor": "FL2", "path": [[5400, 9050], [5400, 8700]], "height": 900, "type": "steel_flat_bar",
+     "src": "A-13 (ตรวจช่องผนัง)", "conf": "estimate", "note": "ขอบโถงชั้น 2 ส่วนต่อ x 4900-5400 ด้านบันได f4"},
     {"id": "rail_balcony_n", "floor": "FL2", "path": [[50, 1500], [7250, 1500]], "height": 900, "type": "steel_flat_bar",
      "spec": "เหล็กแบน 75x6 / 50x6 @0.12/0.07", "src": "A-42"},
     {"id": "rail_balcony_sw", "floor": "FL2", "path": [[0, 13800], [4750, 13800]], "height": 900, "type": "acrylic_panel",
@@ -752,6 +758,17 @@ def main():
         "builtins": BUILTINS, "builtin_units": units, "fixtures": FIXTURES, "mounting_heights": MOUNTING, "furniture": FURNITURE,
         "materials": MATERIALS, "render_cameras": CAMERAS, "lights": LIGHTS,
     }
+    # close wall junction gaps and floor slits found by the envelope audit
+    sys.path.insert(0, J("tools", "check"))
+    import envelope
+    wf = envelope.wall_fills(data)
+    data["walls"] += wf
+    data["floor_fills"] = envelope.fills(data)
+    # slab under the FL1 stair flights above the landing (ground showed through between the treads)
+    for f in data["stair"]["flights"]:
+        if f["from_level"] >= 760 and f["to_level"] <= 2560:
+            data["floor_fills"].append(dict(id=f"fill_under_{f['id']}", floor="FL1", room="fl1_hall", rect=f["rect"], top=397))
+    print("wall fills", len(wf), "floor fills", len(data["floor_fills"]))
     json.dump(data, open(J("data", "house-data.json"), "w"), ensure_ascii=False, indent=1)
     json.dump(SNAP_LOG, open(J("tools", "extracted", "room-snap-log.json"), "w"), ensure_ascii=False, indent=0)
     print("snapped edges", len(SNAP_LOG))

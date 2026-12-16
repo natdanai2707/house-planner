@@ -15,13 +15,20 @@ export function pointInPoly(x: number, y: number, poly: XY[]): boolean {
   return inside;
 }
 
+/** The garden: the whole plot at ground level. Not in H.rooms (no floor, walls or lights); found last by roomAt on FL1. */
+export const SITE_ROOM: Room = {
+  id: 'site_garden', floor: 'FL1', name: 'สวน/ลานรอบบ้าน', polygon: (H as any).site.boundary, level: 90, // grass top (house.ts SITE layer)
+  ceiling_height: null, floor_finish: null,
+} as unknown as Room;
+
 /** Room containing (x,y). floors: list of floor ids to search, first match wins. */
 export function roomAt(x: number, y: number, floors: string[]): Room | undefined {
   for (const f of floors) for (const r of H.rooms) if (r.floor === f && pointInPoly(x, y, r.polygon)) return r;
+  if (floors.includes('FL1') && pointInPoly(x, y, SITE_ROOM.polygon)) return SITE_ROOM;
   return undefined;
 }
 
-export const roomById = (id: string) => H.rooms.find((r) => r.id === id);
+export const roomById = (id: string) => (id === SITE_ROOM.id ? SITE_ROOM : H.rooms.find((r) => r.id === id));
 
 export function polyBBox(p: XY[]): Rect {
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;

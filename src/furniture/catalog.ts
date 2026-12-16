@@ -252,6 +252,167 @@ const lounge: Builder = (w, d, h, c) => { const g = new THREE.Group(); const f =
 const sideRound: Builder = (w, d, h, c) => roundTable(w, d, h, c);
 const console_: Builder = (w, d, h, c) => cabinet(w, d, h, c);
 
+
+// ---------------- garden (สวน) ----------------
+const rnd = (seed: number) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+const BARK = '#6b5640';
+/** scattered small stones on a thin base (gravel, pebbles, washed stones) */
+function scatter(g: THREE.Group, w: number, d: number, base: string, stone: string, size: number, density: number, seed: number) {
+  box(g, fmat(base, 1), 0, 0.01, 0, w, 0.02, d);
+  const n = Math.min(1500, Math.round((w * d) / (size * size) * density));
+  const geo = new THREE.SphereGeometry(1, 6, 4);
+  const inst = new THREE.InstancedMesh(geo, fmat(stone, 0.9), n);
+  const r = rnd(seed), m = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  for (let i = 0; i < n; i++) {
+    const s = size * (0.6 + r() * 0.8);
+    q.setFromEuler(new THREE.Euler(r() * 3, r() * 3, r() * 3));
+    m.compose(new THREE.Vector3((r() - 0.5) * (w - s), 0.02 + s * 0.3, (r() - 0.5) * (d - s)), q, new THREE.Vector3(s, s * 0.6, s * 0.8));
+    inst.setMatrixAt(i, m); inst.setColorAt(i, col.set(stone).multiplyScalar(0.8 + r() * 0.35));
+  }
+  inst.receiveShadow = true; g.add(inst);
+}
+const gravel: Builder = (w, d, h, c) => { const g = new THREE.Group(); scatter(g, w, d, shade(c, 0.7), c, 0.02, 0.9, 7); return g; };
+const pebbles: Builder = (w, d, h, c) => { const g = new THREE.Group(); scatter(g, w, d, shade(c, 0.8), c, 0.05, 0.75, 11); return g; };
+const steppingStones: Builder = (w, d, h, c, o) => {
+  const g = new THREE.Group(); const n = Math.max(1, Math.round(o?.count ?? 5)); const r = rnd(3); const sd = Math.min(0.45, d / n - 0.12);
+  for (let i = 0; i < n; i++) {
+    const z = -d / 2 + (d * (i + 0.5)) / n;
+    const st = rbox(g, fmat(shade(c, 0.9 + r() * 0.2), 0.9), (r() - 0.5) * 0.06, Math.max(0.02, h) / 2, z, w * (0.85 + r() * 0.15), Math.max(0.02, h), sd, 0.02, 2);
+    if (st) st.rotation.y = (r() - 0.5) * 0.15;
+  }
+  return g;
+};
+const stoneSlab: Builder = (w, d, h, c) => { const g = new THREE.Group(); rbox(g, fmat(c, 0.9), 0, h / 2, 0, w, h, d, 0.015, 2); return g; };
+function canopyBall(g: THREE.Group, leaf: THREE.Material, x: number, y: number, z: number, r: number, sy = 1) {
+  sph(g, leaf, x, y, z, r, sy);
+  const rr = rnd(Math.round((x + 3) * 1000 + (z + 3) * 77));
+  for (let i = 0; i < 6; i++) { const a = rr() * 6.28; sph(g, leaf, x + Math.cos(a) * r * 0.55, y + (rr() - 0.3) * r * 0.5 * sy, z + Math.sin(a) * r * 0.55, r * (0.45 + rr() * 0.2), sy); }
+}
+const treeRound: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const t = Math.max(0.06, w * 0.04);
+  cyl(g, fmat(BARK, 0.9), 0, h * 0.25, 0, t, h * 0.5, t * 0.7, 10);
+  canopyBall(g, fmat(c, 0.9), 0, h * 0.68, 0, Math.min(w, d) / 2 * 0.8, (h * 0.32) / (Math.min(w, d) / 2 * 0.8));
+  return g;
+};
+const treeCone: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const leaf = fmat(c, 0.9);
+  cyl(g, fmat(BARK, 0.9), 0, h * 0.08, 0, w * 0.05, h * 0.16, w * 0.04, 8);
+  for (let i = 0; i < 4; i++) { const y0 = h * (0.12 + i * 0.2), hh = h * (0.4 - i * 0.05); cyl(g, leaf, 0, y0 + hh / 2, 0, (w / 2) * (1 - i * 0.22), hh, 0.01, 16); }
+  return g;
+};
+const treeColumn: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); cyl(g, fmat(BARK, 0.9), 0, h * 0.06, 0, w * 0.06, h * 0.12, w * 0.05, 8);
+  sph(g, fmat(c, 0.9), 0, h * 0.55, 0, w / 2, (h * 0.45) / (w / 2)); return g;
+};
+const treeUmbrella: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const bark = fmat(BARK, 0.9), leaf = fmat(c, 0.9); const r = rnd(5);
+  cyl(g, bark, 0, h * 0.3, 0, w * 0.035, h * 0.6, w * 0.025, 10);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * 6.28 + r(); const bx = Math.cos(a) * w * 0.28, bz = Math.sin(a) * d * 0.28;
+    const br = cyl(g, bark, bx / 2, h * 0.68, bz / 2, w * 0.015, Math.hypot(bx, bz, h * 0.2), w * 0.012, 6);
+    br.lookAt(bx, h * 0.8, bz); br.rotateX(Math.PI / 2);
+    sph(g, leaf, bx, h * 0.84, bz, w * 0.24, 0.45);
+  }
+  sph(g, leaf, 0, h * 0.9, 0, w * 0.3, 0.4); return g;
+};
+const palm: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const t = fmat('#8a7a63', 0.9), leaf = fmat(c, 0.85);
+  for (let i = 0; i < 8; i++) cyl(g, t, Math.sin(i * 0.35) * 0.03, (h * 0.85 * (i + 0.5)) / 8, 0, 0.11 - i * 0.004, (h * 0.85) / 8 + 0.01, 0.1 - i * 0.004, 10);
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * 6.28; const f = new THREE.Group(); f.position.set(0, h * 0.86, 0); f.rotation.y = a;
+    const fr = box(f, leaf, 0, 0, w * 0.25, 0.22, 0.015, w * 0.5)!; fr.rotation.x = 0.35 + (i % 2) * 0.25; fr.position.y = -0.05 - (i % 2) * 0.08;
+    g.add(f);
+  }
+  return g;
+};
+const shrubBall: Builder = (w, d, h, c) => { const g = new THREE.Group(); canopyBall(g, fmat(c, 0.95), 0, h / 2, 0, Math.min(w, d) / 2 * 0.85, h / Math.min(w, d)); return g; };
+const hedge: Builder = (w, d, h, c) => { const g = new THREE.Group(); rbox(g, fmat(c, 0.95), 0, h / 2, 0, w, h, d, 0.12, 3); return g; };
+const grassClump: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const leaf = fmat(c, 0.9); const r = rnd(9);
+  for (let i = 0; i < 14; i++) { const bl = cyl(g, leaf, (r() - 0.5) * w * 0.4, h / 2, (r() - 0.5) * d * 0.4, 0.012, h * (0.7 + r() * 0.3), 0.001, 4); bl.rotation.set((r() - 0.5) * 0.7, 0, (r() - 0.5) * 0.7); }
+  return g;
+};
+function potPlant(g: THREE.Group, top: number, w: number, leafHex = '#5d7a3e') {
+  box(g, fmat('#4a3a2c', 1), 0, top - 0.03, 0, w * 0.82, 0.02, w * 0.82);
+  canopyBall(g, fmat(leafHex, 0.9), 0, top + w * 0.35, 0, w * 0.4, 1.1);
+}
+const potRound: Builder = (w, d, h, c) => { const g = new THREE.Group(); cyl(g, fmat(c, 0.8), 0, h * 0.25, 0, w * 0.38, h * 0.5, w * 0.5, 28); potPlant(g, h * 0.5, w); return g; };
+const potTall: Builder = (w, d, h, c) => { const g = new THREE.Group(); rbox(g, fmat(c, 0.8), 0, h * 0.3, 0, w, h * 0.6, d, 0.02, 2); potPlant(g, h * 0.6, w); return g; };
+const potBowl: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const b = sph(g, fmat(c, 0.8), 0, h * 0.35, 0, w / 2, (h * 0.7) / w)!; b.scale.y = (h * 0.7) / w;
+  cyl(g, fmat(c, 0.8), 0, 0.03, 0, w * 0.18, 0.06, w * 0.2, 20); potPlant(g, h * 0.45, w * 0.8); return g;
+};
+const planterConcrete: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const m = fmat(c, 0.95); const t = 0.1;
+  box(g, m, 0, h / 2, -d / 2 + t / 2, w, h, t); box(g, m, 0, h / 2, d / 2 - t / 2, w, h, t);
+  box(g, m, -w / 2 + t / 2, h / 2, 0, t, h, d - 2 * t); box(g, m, w / 2 - t / 2, h / 2, 0, t, h, d - 2 * t);
+  box(g, fmat('#4a3a2c', 1), 0, h - 0.06, 0, w - 2 * t, 0.02, d - 2 * t);
+  const n = Math.max(1, Math.round(w / 0.45)); const leaf = fmat('#58783c', 0.95);
+  for (let i = 0; i < n; i++) canopyBall(g, leaf, -w / 2 + (w * (i + 0.5)) / n, h + 0.12, 0, Math.min(0.22, (d - 2 * t) / 2), 0.9);
+  return g;
+};
+function solarLamp(g: THREE.Group, x: number, h: number, c: string) {
+  const metal = fmat(c, 0.4, 0.6);
+  cyl(g, metal, x, h * 0.35, 0, 0.012, h * 0.7, 0.008, 8);
+  const glow = new THREE.MeshStandardMaterial({ color: '#fff4dc', emissive: '#ffd58a', emissiveIntensity: 1.2, transparent: true, opacity: 0.9 });
+  glow.clippingPlanes = CLIP.global;
+  cyl(g, glow, x, h * 0.8, 0, 0.045, h * 0.2, 0.045, 16);
+  cyl(g, metal, x, h * 0.93, 0, 0.06, 0.03, 0.06, 16);
+  box(g, fmat('#1b2a44', 0.2, 0.3), x, h * 0.955, 0, 0.08, 0.006, 0.08);
+}
+const solarLight: Builder = (w, d, h, c) => { const g = new THREE.Group(); solarLamp(g, 0, h, c); return g; };
+const solarRow: Builder = (w, d, h, c, o) => {
+  const g = new THREE.Group(); const n = Math.max(1, Math.round(o?.count ?? 5));
+  for (let i = 0; i < n; i++) solarLamp(g, -w / 2 + (w * (i + 0.5)) / n, h, c);
+  return g;
+};
+
+// ---------------- extension planning (ต่อเติม) + laundry (ซักล้าง) ----------------
+const extWall: Builder = (w, d, h, c) => { const g = new THREE.Group(); box(g, fmat(c, 0.95), 0, h / 2, 0, w, h, d); return g; };
+const extBreeze: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const m = fmat(c, 0.95); const cell = 0.2; const nx = Math.max(1, Math.round(w / cell)), ny = Math.max(1, Math.round(h / cell));
+  for (let i = 0; i <= nx; i++) box(g, m, -w / 2 + (w * i) / nx, h / 2, 0, 0.03, h, d);
+  for (let j = 0; j <= ny; j++) box(g, m, 0, (h * j) / ny, 0, w, 0.03, d);
+  return g;
+};
+const extDoor: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const fr = fmat('#3a3631', 0.5, 0.4); const t = 0.05;
+  box(g, fr, -w / 2 + t / 2, h / 2, 0, t, h, d); box(g, fr, w / 2 - t / 2, h / 2, 0, t, h, d); box(g, fr, 0, h - t / 2, 0, w, t, d);
+  box(g, fmat(c, 0.6), 0, (h - t) / 2, 0, w - 2 * t, h - t, 0.04);
+  box(g, fmat('#222', 0.3, 0.8), w / 2 - t - 0.08, h * 0.47, 0.04, 0.02, 0.15, 0.03); return g;
+};
+const extSlide: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const fr = fmat(c, 0.4, 0.5); const t = 0.05;
+  const glass = new THREE.MeshStandardMaterial({ color: '#cfe0dd', transparent: true, opacity: 0.3, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }); glass.clippingPlanes = CLIP.global;
+  box(g, fr, 0, t / 2, 0, w, t, d); box(g, fr, 0, h - t / 2, 0, w, t, d); box(g, fr, -w / 2 + t / 2, h / 2, 0, t, h, d); box(g, fr, w / 2 - t / 2, h / 2, 0, t, h, d);
+  for (const s of [-1, 1]) { box(g, fr, s * 0.002, h / 2, s * 0.02, 0.04, h - 2 * t, 0.03); box(g, glass, s * (w / 4), h / 2, s * 0.02, w / 2 - t, h - 2 * t, 0.008); }
+  return g;
+};
+const extRoof: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const m = fmat(c, 0.5, 0.5); const n = Math.max(2, Math.round(w / 0.25));
+  box(g, m, 0, h - 0.01, 0, w, 0.008, d);
+  for (let i = 0; i < n; i++) box(g, m, -w / 2 + (w * (i + 0.5)) / n, h + 0.012, 0, 0.03, 0.03, d);
+  const purlin = fmat('#5b5d60', 0.5, 0.6);
+  for (const z of [-d / 2 + 0.1, 0, d / 2 - 0.1]) box(g, purlin, 0, h - 0.06, z, w, 0.1, 0.05);
+  return g;
+};
+const extPost: Builder = (w, d, h, c) => { const g = new THREE.Group(); box(g, fmat(c, 0.5, 0.6), 0, h / 2, 0, w, h, d); box(g, fmat(c, 0.5, 0.6), 0, 0.005, 0, w + 0.1, 0.01, d + 0.1); return g; };
+const washerStack: Builder = (w, d, h, c) => { const g = new THREE.Group(); const a = washer(w, d, h / 2, c); const b = washer(w, d, h / 2, c); b.position.y = h / 2; g.add(a, b); return g; };
+const laundrySink: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const m = fmat(c, 0.4); const t = 0.03;
+  box(g, m, 0, h - 0.15, 0, w, 0.3, d); box(g, fmat('#9aa3a8', 0.3, 0.6), 0, h - 0.13, 0, w - 2 * t, 0.26, d - 2 * t);
+  legs(g, fmat('#9aa3a8', 0.4, 0.6), w, d, h - 0.3, 0.035);
+  cyl(g, fmat('#c9ced2', 0.2, 0.9), 0, h + 0.1, -d / 2 + 0.05, 0.012, 0.2); return g;
+};
+const waterTank: Builder = (w, d, h, c) => { const g = new THREE.Group(); cyl(g, fmat(c, 0.6), 0, h / 2, 0, w / 2, h, w / 2, 32); cyl(g, fmat(c, 0.6), 0, h + 0.05, 0, w * 0.15, 0.1, w * 0.2, 16); return g; };
+const pump: Builder = (w, d, h, c) => { const g = new THREE.Group(); box(g, fmat(c, 0.5, 0.3), 0, h * 0.35, 0, w, h * 0.7, d); cyl(g, fmat('#888', 0.4, 0.6), 0, h * 0.85, 0, w * 0.2, h * 0.3, w * 0.2); return g; };
+const dryingRack: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const m = fmat(c, 0.3, 0.8);
+  for (const s of [-1, 1]) { cyl(g, m, s * w / 2, h / 2, 0, 0.012, h); box(g, m, s * w / 2, 0.01, 0, 0.03, 0.02, d); }
+  for (let i = 0; i < 5; i++) box(g, m, 0, h - 0.02, -d / 2 + (d * (i + 0.5)) / 5, w, 0.012, 0.012);
+  return g;
+};
+
 export const CATALOG: CatalogItem[] = [
   { type: 'sofa', category: 'โซฟา', label: 'โซฟา 3 ที่นั่ง', w: 2200, d: 900, h: 800, color: '#E6E0D6', build: sofa },
   { type: 'sofa_2', category: 'โซฟา', label: 'โซฟา 2 ที่นั่ง', w: 1600, d: 880, h: 800, color: '#E6E0D6', build: sofa },
@@ -287,6 +448,37 @@ export const CATALOG: CatalogItem[] = [
   { type: 'plant_small', category: 'ต้นไม้', label: 'ต้นไม้เล็ก', w: 350, d: 350, h: 600, color: '#5d7a3e', build: plant },
   { type: 'tv', category: 'เครื่องใช้ไฟฟ้า', label: 'ทีวี 65"', w: 1450, d: 60, h: 830, color: '#111111', build: tv },
   { type: 'fridge', category: 'เครื่องใช้ไฟฟ้า', label: 'ตู้เย็น', w: 700, d: 700, h: 1800, color: '#2a2a2a', build: fridge },
+  { type: 'tree_round', category: 'สวน: ต้นไม้', label: 'ต้นไม้ทรงพุ่มกลม', w: 2500, d: 2500, h: 4000, color: '#55773a', build: treeRound },
+  { type: 'tree_umbrella', category: 'สวน: ต้นไม้', label: 'ต้นไม้ทรงร่ม (ลีลาวดี/หูกระจง)', w: 3000, d: 3000, h: 3500, color: '#62843f', build: treeUmbrella },
+  { type: 'tree_cone', category: 'สวน: ต้นไม้', label: 'ต้นไม้ทรงกรวย (สนฉัตร)', w: 1200, d: 1200, h: 3000, color: '#3f6232', build: treeCone },
+  { type: 'tree_column', category: 'สวน: ต้นไม้', label: 'ต้นไม้ทรงกระบอกสูง (โมก/สนโคน)', w: 800, d: 800, h: 3000, color: '#4b6e35', build: treeColumn },
+  { type: 'palm', category: 'สวน: ต้นไม้', label: 'ปาล์ม', w: 3000, d: 3000, h: 4500, color: '#5f8a3a', build: palm },
+  { type: 'shrub_ball', category: 'สวน: ต้นไม้', label: 'ไม้พุ่มตัดกลม', w: 800, d: 800, h: 800, color: '#5a7d3c', build: shrubBall },
+  { type: 'hedge', category: 'สวน: ต้นไม้', label: 'แนวไม้พุ่มตัดแต่ง (รั้วต้นไม้)', w: 2000, d: 500, h: 1000, color: '#4f7236', build: hedge },
+  { type: 'grass_clump', category: 'สวน: ต้นไม้', label: 'หญ้าประดับ', w: 500, d: 500, h: 600, color: '#7b9a4a', build: grassClump },
+  { type: 'stepping_stones', category: 'สวน: พื้น/หิน', label: 'ทางเดินหิน (ปรับจำนวนแผ่น)', w: 600, d: 3000, h: 30, color: '#b9b2a6', build: steppingStones },
+  { type: 'stone_slab', category: 'สวน: พื้น/หิน', label: 'แผ่นหินเดี่ยว', w: 600, d: 400, h: 40, color: '#b9b2a6', build: stoneSlab },
+  { type: 'gravel', category: 'สวน: พื้น/หิน', label: 'หินกรวดโรย', w: 2000, d: 1500, h: 30, color: '#9b958b', build: gravel },
+  { type: 'pebbles_white', category: 'สวน: พื้น/หิน', label: 'หินเกล็ด/หินโรยขาว', w: 1500, d: 1000, h: 30, color: '#eceae4', build: pebbles },
+  { type: 'pebbles_river', category: 'สวน: พื้น/หิน', label: 'หินแม่น้ำ', w: 1500, d: 1000, h: 40, color: '#8d8579', build: pebbles },
+  { type: 'pot_round', category: 'สวน: กระถาง', label: 'กระถางกลม + ต้นไม้', w: 500, d: 500, h: 600, color: '#cfc6b8', build: potRound },
+  { type: 'pot_tall', category: 'สวน: กระถาง', label: 'กระถางเหลี่ยมทรงสูง + ต้นไม้', w: 400, d: 400, h: 900, color: '#3d3b38', build: potTall },
+  { type: 'pot_bowl', category: 'สวน: กระถาง', label: 'กระถางทรงชาม + ต้นไม้', w: 700, d: 700, h: 500, color: '#a39a8c', build: potBowl },
+  { type: 'planter_concrete', category: 'สวน: กระถาง', label: 'แนวกระบะต้นไม้ก่อ/คสล.', w: 3000, d: 500, h: 600, color: '#bdb8b0', build: planterConcrete },
+  { type: 'solar_light', category: 'สวน: ไฟ', label: 'ไฟโซล่าเซลล์ปักดิน', w: 120, d: 120, h: 450, color: '#2b2b2b', build: solarLight },
+  { type: 'solar_row', category: 'สวน: ไฟ', label: 'ไฟโซล่าปักดินแนว (ปรับจำนวน)', w: 3000, d: 120, h: 450, color: '#2b2b2b', build: solarRow },
+  { type: 'ext_wall', category: 'ต่อเติม', label: 'ผนังก่ออิฐฉาบ หนา 100', w: 2000, d: 100, h: 2800, color: '#e9e4dc', build: extWall },
+  { type: 'ext_breeze', category: 'ต่อเติม', label: 'ผนังบล็อกช่องลม', w: 2000, d: 100, h: 2800, color: '#ddd6cb', build: extBreeze },
+  { type: 'ext_door', category: 'ต่อเติม', label: 'ประตูบานเปิด', w: 900, d: 100, h: 2100, color: '#cdbfa8', build: extDoor },
+  { type: 'ext_slide', category: 'ต่อเติม', label: 'ประตูบานเลื่อนอลูมิเนียม', w: 1800, d: 100, h: 2100, color: '#4a3f35', build: extSlide },
+  { type: 'ext_roof', category: 'ต่อเติม', label: 'หลังคาเมทัลชีท + แป (ยกระดับได้)', w: 3000, d: 3000, h: 2900, color: '#8e9193', build: extRoof },
+  { type: 'ext_post', category: 'ต่อเติม', label: 'เสาเหล็ก 100x100', w: 100, d: 100, h: 2900, color: '#4b4d50', build: extPost },
+  { type: 'washer_stack', category: 'ซักล้าง', label: 'เครื่องซัก + อบผ้า ซ้อน', w: 600, d: 650, h: 1750, color: '#e8e8e8', build: washerStack },
+  { type: 'dryer', category: 'ซักล้าง', label: 'เครื่องอบผ้า', w: 600, d: 650, h: 850, color: '#e8e8e8', build: washer },
+  { type: 'laundry_sink', category: 'ซักล้าง', label: 'อ่างซักล้างสแตนเลส', w: 600, d: 500, h: 850, color: '#c9ced2', build: laundrySink },
+  { type: 'water_tank', category: 'ซักล้าง', label: 'ถังเก็บน้ำ 1000 ลิตร', w: 1000, d: 1000, h: 1400, color: '#e9e3d4', build: waterTank },
+  { type: 'pump', category: 'ซักล้าง', label: 'ปั๊มน้ำ', w: 450, d: 350, h: 550, color: '#2f5f9a', build: pump },
+  { type: 'drying_rack', category: 'ซักล้าง', label: 'ราวตากผ้า', w: 1500, d: 600, h: 1600, color: '#c9ced2', build: dryingRack },
   { type: 'washer', category: 'เครื่องใช้ไฟฟ้า', label: 'เครื่องซักผ้า', w: 600, d: 600, h: 850, color: '#e8e8e8', build: washer },
   { type: 'aircon', category: 'เครื่องใช้ไฟฟ้า', label: 'แอร์ติดผนัง', w: 900, d: 250, h: 300, color: '#f2f2f2', build: aircon },
   { type: 'car', category: 'รถยนต์', label: 'รถยนต์', w: 1800, d: 4500, h: 1500, color: '#7b8a7a', build: car },

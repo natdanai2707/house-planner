@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { H, roomById, polyBBox, polyArea, polyCentroid, pointInPoly } from './data';
+import { H, roomById, polyBBox, polyArea, polyCentroid, pointInPoly, SITE_ROOM } from './data';
 import { M } from './geom';
 import { CLIP } from './materials';
 import { buildHouse } from './build/house';
@@ -106,10 +106,11 @@ function resize() {
 new ResizeObserver(resize).observe(stage);
 
 // ---------------- state ----------------
+const COUNTED = new Set(['chair_row', 'stepping_stones', 'solar_row']);
 const S = {
   view: 'iso' as View, floor: 'ALL' as FloorMode, cut: 9500, low: false,
   builtins: true, furniture: true, curtains: true, roof: true, site: true,
-  room: 'fl1_living', measure: false, cat: CATEGORIES[0],
+  room: 'fl1_living', measure: false, cat: CATEGORIES[0], iso: false,
 };
 const activeCam = () => (S.view === 'iso' ? isoCam : S.view === 'plan' ? planCam : walk.cam);
 const furnVisible = (it: FItem) => S.furniture && floorShown(it.floor);
@@ -119,8 +120,45 @@ function floorShown(f: string) {
   return true;
 }
 
+// ---------------- isolate one room (clip box around it) ----------------
+const ISO = [0, 1, 2, 3, 4].map(() => new THREE.Plane());
+function isoRect(): [number, number, number, number] | null {
+  if (!S.iso || S.view === 'walk' || S.room === SITE_ROOM.id) return null;
+  const r = roomById(S.room); if (!r) return null;
+  const b = polyBBox(r.polygon), p = 350;
+  return [b[0] - p, b[1] - p, b[2] + p, b[3] + p];
+}
+const inIso = (x: number, y: number) => { const b = isoRect(); return !b || (x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]); };
+/** cut height that opens the isolated room from above: its ceiling, or over a roof/canopy for outdoor rooms */
+function isoCut() {
+  const r = roomById(S.room); if (!r) return S.cut;
+  if (r.id === SITE_ROOM.id) return 9500;
+  return r.ceiling_height ? r.level + r.ceiling_height - 20 : r.level + 3600;
+}
+function setIso(on: boolean) {
+  S.iso = on; $('#btnIso').classList.toggle('on', on);
+  if (on) {
+    const r = roomById(S.room)!;
+    if (S.view === 'walk') setView('iso');
+    flyToRoom(r.id);
+    const fl = floorGroup(r.floor) as FloorMode;
+    setFloor(r.id === SITE_ROOM.id ? 'ALL' : fl);
+    S.cut = isoCut(); ($('#cut') as HTMLInputElement).value = String(S.cut);
+    hint(`แยกเฉพาะ ${r.name} · เลือกห้องอื่นจากรายการได้ · กด I หรือปุ่มอีกครั้งเพื่อกลับ`);
+  } else hint('');
+  applyVisibility();
+}
+
 function applyVisibility() {
   const cut = S.view === 'walk' ? 1e5 : S.cut;
+  const ib = isoRect();
+  CLIP.global.length = 1; CLIP.walls.length = 1;
+  if (ib) {
+    ISO[0].set(new THREE.Vector3(1, 0, 0), -ib[0] * M); ISO[1].set(new THREE.Vector3(-1, 0, 0), ib[2] * M);
+    ISO[2].set(new THREE.Vector3(0, 0, 1), -ib[1] * M); ISO[3].set(new THREE.Vector3(0, 0, -1), ib[3] * M);
+    ISO[4].set(new THREE.Vector3(0, 1, 0), -((roomById(S.room)?.level ?? 0) - 450) * M); // floors below stay hidden
+    CLIP.global.push(...ISO); CLIP.walls.push(...ISO);
+  }
   CLIP.cut.constant = cut * M;
   const lowAt = (S.floor === 'FL1' ? 400 : 4000) + 1000;
   CLIP.low.constant = lowAt * M;
@@ -128,7 +166,7 @@ function applyVisibility() {
   for (const [name, g] of hb.layers) {
     const [fl, cat] = name.split('|');
     let v = floorShown(fl);
-    if (fl === 'ROOF') v = S.view === 'walk' || (S.roof && S.floor === 'ALL' && cut >= 8700);
+    if (fl === 'ROOF') v = S.view === 'walk' || (S.roof && S.floor === 'ALL' && cut >= 8700) || (!!ib && S.roof);
     if (fl === 'SITE') v = S.site || S.view === 'walk';
     if (cat === 'builtins') v &&= S.builtins;
     if (cat === 'dressings') v &&= S.curtains;
@@ -141,11 +179,11 @@ function applyVisibility() {
   hb.planSymbols.visible = S.view === 'plan';
   for (const l of hb.planSymbols.children) l.visible = S.floor === 'FL1' ? l.userData.floor === 'FL1' : l.userData.floor !== 'FL1';
   planLabels.visible = S.view === 'plan';
-  for (const c of planLabels.children) c.visible = S.view === 'plan' && (c.userData.floor === '*' || (S.floor === 'FL1' ? c.userData.floor === 'FL1' : c.userData.floor !== 'FL1'));
+  for (const c of planLabels.children) c.visible = S.view === 'plan' && inIso(c.position.x / M, c.position.z / M) && (c.userData.floor === '*' || (S.floor === 'FL1' ? c.userData.floor === 'FL1' : c.userData.floor !== 'FL1'));
   updatePoche(); updateFurnOutline();
   lights.setFloorFilter((f) => S.view === 'walk' || S.floor === 'ALL' || (f.floor === 'MEZZ' ? 'FL2' : f.floor) === S.floor);
   lights.refreshVisibility(S.view === 'walk' ? 1e5 : S.cut, S.view === 'walk', LS.markers, S.view);
-  review.refresh(LS.review, (f) => S.view === 'walk' || S.floor === 'ALL' || f === S.floor, S.view === 'walk' ? 1e5 : S.cut);
+  review.refresh(LS.review && !ib, (f) => S.view === 'walk' || S.floor === 'ALL' || f === S.floor, S.view === 'walk' ? 1e5 : S.cut);
   lightsDirty = true;
   const out = $('#cutVal') as HTMLOutputElement;
   out.textContent = S.cut >= 9500 ? 'ทั้งหลัง' : `+${(S.cut / 1000).toFixed(2)} ม.`;
@@ -283,7 +321,7 @@ function flyToRoom(id: string) {
   const off = cam.position.clone().sub(ctl.target);
   if (S.view === 'iso') off.setLength(30);
   const aspect = stage.clientWidth / Math.max(1, stage.clientHeight);
-  const z1 = Math.min(ctl.maxZoom, (2 * HALF * Math.min(1, aspect)) / (span * 1.5));
+  const z1 = Math.min(ctl.maxZoom, (2 * HALF * Math.min(1, aspect)) / (span * (S.iso ? 2.2 : 1.5)));
   fly = { t: 0, from: cam.position.clone(), to: toT.clone().add(off), fromT: ctl.target.clone(), toT, z0: cam.zoom, z1, cam, ctl };
   renderRoomPanel();
 }
@@ -383,8 +421,10 @@ for (const f of ['FL1', 'MEZZ', 'FL2']) {
   for (const r of H.rooms.filter((r) => r.floor === f)) { const o = document.createElement('option'); o.value = r.id; o.textContent = r.name; og.appendChild(o); }
   roomSel.appendChild(og);
 }
+{ const og = document.createElement('optgroup'); og.label = 'ภายนอก'; const o = document.createElement('option'); o.value = SITE_ROOM.id; o.textContent = SITE_ROOM.name; og.appendChild(o); roomSel.appendChild(og); }
 roomSel.value = S.room;
-roomSel.addEventListener('change', () => flyToRoom(roomSel.value));
+roomSel.addEventListener('change', () => { if (S.iso) { S.room = roomSel.value; setIso(true); } else flyToRoom(roomSel.value); });
+$('#btnIso').addEventListener('click', () => setIso(!S.iso));
 
 // ---------------- UI: library ----------------
 function renderLib() {
@@ -433,9 +473,14 @@ function renderEditor() {
       <label>ลึก มม.<input type="number" step="10" min="10" data-k="d" value="${it.d}"></label>
       <label>สูง มม.<input type="number" step="10" min="5" data-k="h" value="${it.h}"></label>
     </div>
+    <div class="grid3">
+      <label>X มม.<input type="number" step="10" data-k="x" value="${Math.round(it.x)}"></label>
+      <label>Y มม.<input type="number" step="10" data-k="y" value="${Math.round(it.y)}"></label>
+      <label>ยกจากพื้น มม.<input type="number" step="10" min="0" data-k="z" value="${Math.round(it.z ?? 0)}"></label>
+    </div>
     <div class="row"><span class="fld">สี</span><input type="color" data-k="color" value="${it.color}">
-      ${it.type === 'chair_row' ? `<span class="fld">จำนวน</span><input type="number" min="1" max="8" data-k="count" value="${it.count ?? 3}" style="width:56px">` : ''}
-      <span class="fld" style="margin-left:auto">X ${Math.round(it.x)} · Y ${Math.round(it.y)}</span></div>
+      ${COUNTED.has(it.type) ? `<span class="fld">จำนวน</span><input type="number" min="1" max="40" data-k="count" value="${it.count ?? 3}" style="width:56px">` : ''}
+</div>
     <div class="row"><button data-a="rl">⟲ 90°</button><button data-a="rr">⟳ 90°</button>
       <input type="range" min="0" max="359" step="1" data-k="rot" value="${Math.round(it.rot)}"><span class="fld" id="rotV">${Math.round(it.rot)}°</span></div>
     <div class="row"><button data-a="dup">ทำสำเนา</button><button data-a="del" style="color:var(--warn)">ลบ</button></div>
@@ -444,7 +489,7 @@ function renderEditor() {
 }
 $('#editor').addEventListener('change', (e) => {
   const t = e.target as HTMLInputElement, k = t.dataset.k, it = furn.byId(furn.selected); if (!k || !it) return;
-  const v = k === 'color' ? t.value : Math.max(1, Number(t.value));
+  const v = k === 'color' ? t.value : k === 'x' || k === 'y' ? Number(t.value) : k === 'z' ? Math.max(0, Number(t.value)) : Math.max(1, Number(t.value));
   furn.update(it.id, { [k]: v } as Partial<FItem>); renderRoomPanel();
 });
 $('#editor').addEventListener('input', (e) => {
@@ -455,7 +500,7 @@ $('#editor').addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest('button')?.dataset.a, it = furn.byId(furn.selected); if (!a || !it) return;
   if (a === 'rl' || a === 'rr') rotateSel(a === 'rr' ? 90 : -90);
   if (a === 'del') { furn.remove(it.id); renderRoomPanel(); }
-  if (a === 'dup') { const n = furn.add(it.type, it.room, [it.x + 300, it.y + 300]); furn.update(n.id, { w: it.w, d: it.d, h: it.h, rot: it.rot, color: it.color, count: it.count }); select(n.id); }
+  if (a === 'dup') { const n = furn.add(it.type, it.room, [it.x + 300, it.y + 300]); furn.update(n.id, { w: it.w, d: it.d, h: it.h, rot: it.rot, color: it.color, count: it.count, z: it.z }); select(n.id); }
 });
 function rotateSel(deg: number) {
   const it = furn.byId(furn.selected); if (!it) return;
@@ -519,6 +564,7 @@ window.addEventListener('keydown', (e) => {
   const it = furn.byId(furn.selected);
   if (k === 'escape') { select(null); setMeasure(false); }
   if (k === 'm') setMeasure(!S.measure);
+  if (k === 'i' && !it) { setIso(!S.iso); return; }
   if (!it) return;
   if (k === 'delete' || k === 'backspace') { furn.remove(it.id); renderRoomPanel(); }
   if (k === 'r') rotateSel(e.shiftKey ? -90 : 90);

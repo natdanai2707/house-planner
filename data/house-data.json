@@ -300,16 +300,16 @@
      6397
     ],
     [
-     3300,
+     3990,
      6397
     ],
     [
-     3300,
-     7800
+     3990,
+     7797
     ],
     [
      3300,
-     7800
+     7797
     ],
     [
      3300,
@@ -720,6 +720,14 @@
    "polygon": [
     [
      4900,
+     9050
+    ],
+    [
+     5400,
+     9050
+    ],
+    [
+     5400,
      9700
     ],
     [
@@ -954,8 +962,16 @@
      8650
     ],
     [
-     4701,
+     5400,
      8650
+    ],
+    [
+     5400,
+     9050
+    ],
+    [
+     4701,
+     9050
     ],
     [
      4701,
@@ -3477,6 +3493,57 @@
    "conf": "scaled"
   },
   {
+   "id": "fl2_wx0",
+   "floor": "FL2",
+   "rect": [
+    -100,
+    10197,
+    100,
+    10400
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13 (เพิ่มจากการตรวจช่องผนัง)",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_wx1",
+   "floor": "FL2",
+   "rect": [
+    -100,
+    10900,
+    100,
+    12600
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13 (เพิ่มจากการตรวจช่องผนัง)",
+   "conf": "scaled"
+  },
+  {
+   "id": "fl2_wx2",
+   "floor": "FL2",
+   "rect": [
+    -100,
+    12800,
+    100,
+    12920
+   ],
+   "orient": "v",
+   "thk": 200,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "A-13 (เพิ่มจากการตรวจช่องผนัง)",
+   "conf": "scaled"
+  },
+  {
    "id": "fl1_breeze",
    "floor": "FL1",
    "rect": [
@@ -3494,6 +3561,159 @@
    "src": "A-12, A-03",
    "conf": "scaled",
    "note": "ผนังด้านตะวันตกของซักล้าง ความสูงเต็มชั้น (ประมาณ)"
+  },
+  {
+   "id": "fl1_wf00",
+   "floor": "FL1",
+   "rect": [
+    3990,
+    6417,
+    4090,
+    6617
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "ปิดช่องรอยต่อผนัง (tools/check/envelope.py)",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_wf01",
+   "floor": "FL1",
+   "rect": [
+    3300,
+    9599,
+    3400,
+    9699
+   ],
+   "orient": "h",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "ปิดช่องรอยต่อผนัง (tools/check/envelope.py)",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_wf02",
+   "floor": "FL1",
+   "rect": [
+    -100,
+    7880,
+    0,
+    8000
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "ปิดช่องรอยต่อผนัง (tools/check/envelope.py)",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_wf03",
+   "floor": "FL1",
+   "rect": [
+    1640,
+    10399,
+    1740,
+    10499
+   ],
+   "orient": "h",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "ปิดช่องรอยต่อผนัง (tools/check/envelope.py)",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl1_wf04",
+   "floor": "FL1",
+   "rect": [
+    1062,
+    13800,
+    1182,
+    13900
+   ],
+   "orient": "h",
+   "thk": 100,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "ปิดช่องรอยต่อผนัง (tools/check/envelope.py)",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_wf05",
+   "floor": "FL2",
+   "rect": [
+    8740,
+    800,
+    8860,
+    900
+   ],
+   "orient": "h",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "ปิดช่องรอยต่อผนัง (tools/check/envelope.py)",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_wf06",
+   "floor": "FL2",
+   "rect": [
+    10180,
+    6597,
+    10420,
+    6697
+   ],
+   "orient": "h",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "ปิดช่องรอยต่อผนัง (tools/check/envelope.py)",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_wf07",
+   "floor": "FL2",
+   "rect": [
+    3300,
+    9297,
+    3400,
+    9397
+   ],
+   "orient": "h",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "ปิดช่องรอยต่อผนัง (tools/check/envelope.py)",
+   "conf": "estimate"
+  },
+  {
+   "id": "fl2_wf08",
+   "floor": "FL2",
+   "rect": [
+    0,
+    10089,
+    100,
+    10197
+   ],
+   "orient": "v",
+   "thk": 100,
+   "base": 4000,
+   "top": 7200,
+   "type": "brick",
+   "src": "ปิดช่องรอยต่อผนัง (tools/check/envelope.py)",
+   "conf": "estimate"
   }
  ],
  "columns": [
@@ -5242,6 +5462,25 @@
    "src": "render 10",
    "conf": "estimate",
    "note": "ราวข้างบันไดชั้นลอยขึ้นชั้น 2 ด้านช่องโล่ง"
+  },
+  {
+   "id": "rail_f4_w",
+   "floor": "FL2",
+   "path": [
+    [
+     5400,
+     9050
+    ],
+    [
+     5400,
+     8700
+    ]
+   ],
+   "height": 900,
+   "type": "steel_flat_bar",
+   "src": "A-13 (ตรวจช่องผนัง)",
+   "conf": "estimate",
+   "note": "ขอบโถงชั้น 2 ส่วนต่อ x 4900-5400 ด้านบันได f4"
   },
   {
    "id": "rail_balcony_n",
@@ -20915,6 +21154,632 @@
    "beam": 90,
    "src": "E-15",
    "conf": "scaled"
+  }
+ ],
+ "floor_fills": [
+  {
+   "id": "fill_fl1_00",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "rect": [
+    -160,
+    2640,
+    110,
+    2760
+   ],
+   "top": 397
+  },
+  {
+   "id": "fill_fl1_01",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "rect": [
+    -160,
+    5490,
+    110,
+    5610
+   ],
+   "top": 397
+  },
+  {
+   "id": "fill_fl1_02",
+   "floor": "FL1",
+   "room": "fl1_bath1",
+   "rect": [
+    -60,
+    9790,
+    60,
+    10110
+   ],
+   "top": 367
+  },
+  {
+   "id": "fill_fl1_03",
+   "floor": "FL1",
+   "room": "fl1_bath1",
+   "rect": [
+    -10,
+    9340,
+    110,
+    9510
+   ],
+   "top": 367
+  },
+  {
+   "id": "fill_fl1_04",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "rect": [
+    140,
+    2240,
+    260,
+    2510
+   ],
+   "top": 397
+  },
+  {
+   "id": "fill_fl1_05",
+   "floor": "FL1",
+   "room": "fl1_bath2",
+   "rect": [
+    840,
+    6240,
+    1010,
+    6410
+   ],
+   "top": 367
+  },
+  {
+   "id": "fill_fl1_06",
+   "floor": "FL1",
+   "room": "fl1_bath1",
+   "rect": [
+    1090,
+    10240,
+    2110,
+    10410
+   ],
+   "top": 367
+  },
+  {
+   "id": "fill_fl1_07",
+   "floor": "FL1",
+   "room": "fl1_bath2",
+   "rect": [
+    1990,
+    6240,
+    2110,
+    6410
+   ],
+   "top": 367
+  },
+  {
+   "id": "fill_fl1_08",
+   "floor": "FL1",
+   "room": "fl1_bath2",
+   "rect": [
+    2040,
+    6340,
+    2210,
+    6460
+   ],
+   "top": 367
+  },
+  {
+   "id": "fill_fl1_09",
+   "floor": "FL1",
+   "room": "fl1_bath1",
+   "rect": [
+    2040,
+    8440,
+    2210,
+    9460
+   ],
+   "top": 367
+  },
+  {
+   "id": "fill_fl1_10",
+   "floor": "FL1",
+   "room": "fl1_carport",
+   "rect": [
+    2190,
+    10390,
+    3860,
+    10510
+   ],
+   "top": 147
+  },
+  {
+   "id": "fill_fl1_11",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "rect": [
+    2490,
+    6240,
+    2610,
+    6410
+   ],
+   "top": 397
+  },
+  {
+   "id": "fill_fl1_12",
+   "floor": "FL1",
+   "room": "fl1_garage_store",
+   "rect": [
+    3240,
+    8640,
+    3410,
+    9610
+   ],
+   "top": 327
+  },
+  {
+   "id": "fill_fl1_13",
+   "floor": "FL1",
+   "room": "fl1_corridor",
+   "rect": [
+    3290,
+    7740,
+    3410,
+    7910
+   ],
+   "top": 397
+  },
+  {
+   "id": "fill_fl1_14",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "rect": [
+    3690,
+    2240,
+    3810,
+    2510
+   ],
+   "top": 397
+  },
+  {
+   "id": "fill_fl1_15",
+   "floor": "FL1",
+   "room": "fl1_carport",
+   "rect": [
+    3790,
+    10440,
+    3910,
+    11610
+   ],
+   "top": 147
+  },
+  {
+   "id": "fill_fl1_16",
+   "floor": "FL1",
+   "room": "fl1_hall",
+   "rect": [
+    3890,
+    7740,
+    4010,
+    7910
+   ],
+   "top": 397
+  },
+  {
+   "id": "fill_fl1_17",
+   "floor": "FL1",
+   "room": "fl1_dining",
+   "rect": [
+    4040,
+    6390,
+    5660,
+    6610
+   ],
+   "top": 397
+  },
+  {
+   "id": "fill_fl1_18",
+   "floor": "FL1",
+   "room": "fl1_porch",
+   "rect": [
+    5340,
+    8440,
+    5460,
+    8710
+   ],
+   "top": 327
+  },
+  {
+   "id": "fill_fl1_19",
+   "floor": "FL1",
+   "room": "fl1_ramp",
+   "rect": [
+    5590,
+    6590,
+    7760,
+    6710
+   ],
+   "top": 97
+  },
+  {
+   "id": "fill_fl1_20",
+   "floor": "FL1",
+   "room": "fl1_porch",
+   "rect": [
+    5890,
+    8440,
+    6010,
+    8560
+   ],
+   "top": 327
+  },
+  {
+   "id": "fill_fl1_21",
+   "floor": "FL1",
+   "room": "fl1_living",
+   "rect": [
+    7540,
+    2240,
+    7660,
+    2510
+   ],
+   "top": 397
+  },
+  {
+   "id": "fill_fl1_22",
+   "floor": "FL1",
+   "room": "fl1_ramp",
+   "rect": [
+    7640,
+    2490,
+    8010,
+    6660
+   ],
+   "top": 97
+  },
+  {
+   "id": "fill_fl1_23",
+   "floor": "FL1",
+   "room": "fl1_wash",
+   "rect": [
+    8540,
+    2290,
+    10210,
+    2410
+   ],
+   "top": 297
+  },
+  {
+   "id": "fill_fl1_24",
+   "floor": "FL1",
+   "room": "fl1_wash",
+   "rect": [
+    10340,
+    1640,
+    10660,
+    2410
+   ],
+   "top": 297
+  },
+  {
+   "id": "fill_fl2_25",
+   "floor": "FL2",
+   "room": "fl2_bath3",
+   "rect": [
+    -310,
+    10140,
+    -90,
+    10260
+   ],
+   "top": 3967
+  },
+  {
+   "id": "fill_fl2_26",
+   "floor": "FL2",
+   "room": "fl2_bath3",
+   "rect": [
+    -110,
+    10040,
+    10,
+    10210
+   ],
+   "top": 3967
+  },
+  {
+   "id": "fill_fl2_27",
+   "floor": "FL2",
+   "room": "fl2_balcony_sw",
+   "rect": [
+    -110,
+    13440,
+    10,
+    13560
+   ],
+   "top": 3897
+  },
+  {
+   "id": "fill_fl2_28",
+   "floor": "FL2",
+   "room": "fl2_balcony_sw",
+   "rect": [
+    90,
+    12940,
+    710,
+    13110
+   ],
+   "top": 3897
+  },
+  {
+   "id": "fill_fl2_29",
+   "floor": "FL2",
+   "room": "fl2_bath3",
+   "rect": [
+    490,
+    8590,
+    860,
+    8760
+   ],
+   "top": 3967
+  },
+  {
+   "id": "fill_fl2_30",
+   "floor": "FL2",
+   "room": "fl2_bath3",
+   "rect": [
+    540,
+    11540,
+    710,
+    11710
+   ],
+   "top": 3967
+  },
+  {
+   "id": "fill_fl2_31",
+   "floor": "MEZZ",
+   "room": "mz_balcony",
+   "rect": [
+    790,
+    13090,
+    4760,
+    13210
+   ],
+   "top": 3177
+  },
+  {
+   "id": "fill_fl2_32",
+   "floor": "FL2",
+   "room": "fl2_bath3",
+   "rect": [
+    1590,
+    11540,
+    1710,
+    11710
+   ],
+   "top": 3967
+  },
+  {
+   "id": "fill_fl2_33",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "rect": [
+    2240,
+    7940,
+    2410,
+    8110
+   ],
+   "top": 3997
+  },
+  {
+   "id": "fill_fl2_34",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "rect": [
+    3240,
+    8040,
+    3410,
+    8160
+   ],
+   "top": 3997
+  },
+  {
+   "id": "fill_fl2_35",
+   "floor": "FL2",
+   "room": "fl2_hall",
+   "rect": [
+    3240,
+    9140,
+    3410,
+    9310
+   ],
+   "top": 3997
+  },
+  {
+   "id": "fill_fl2_36",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "rect": [
+    3740,
+    6690,
+    3860,
+    8110
+   ],
+   "top": 3997
+  },
+  {
+   "id": "fill_fl2_37",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "rect": [
+    3990,
+    6540,
+    4260,
+    6710
+   ],
+   "top": 3997
+  },
+  {
+   "id": "fill_fl2_38",
+   "floor": "FL2",
+   "room": "fl2_hall",
+   "rect": [
+    4240,
+    9240,
+    4410,
+    9410
+   ],
+   "top": 3997
+  },
+  {
+   "id": "fill_fl2_39",
+   "floor": "MEZZ",
+   "room": "mz_balcony",
+   "rect": [
+    4690,
+    9690,
+    4860,
+    12160
+   ],
+   "top": 3177
+  },
+  {
+   "id": "fill_fl2_40",
+   "floor": "MEZZ",
+   "room": "mz_study",
+   "rect": [
+    6540,
+    9490,
+    9410,
+    9610
+   ],
+   "top": 3277
+  },
+  {
+   "id": "fill_fl2_41",
+   "floor": "FL2",
+   "room": "fl2_balcony_n",
+   "rect": [
+    7440,
+    1390,
+    7660,
+    2310
+   ],
+   "top": 3897
+  },
+  {
+   "id": "fill_fl2_42",
+   "floor": "FL2",
+   "room": "fl2_bedroom3",
+   "rect": [
+    7640,
+    2440,
+    7760,
+    5510
+   ],
+   "top": 3997
+  },
+  {
+   "id": "fill_fl2_43",
+   "floor": "FL2",
+   "room": "fl2_bath4",
+   "rect": [
+    7740,
+    940,
+    8010,
+    1060
+   ],
+   "top": 3967
+  },
+  {
+   "id": "fill_fl2_44",
+   "floor": "FL2",
+   "room": "fl2_bath4",
+   "rect": [
+    7740,
+    2490,
+    7960,
+    5510
+   ],
+   "top": 3967
+  },
+  {
+   "id": "fill_fl2_45",
+   "floor": "MEZZ",
+   "room": "mz_study",
+   "rect": [
+    9590,
+    9490,
+    10710,
+    9610
+   ],
+   "top": 3277
+  },
+  {
+   "id": "fill_fl2_46",
+   "floor": "FL2",
+   "room": "fl2_bath4",
+   "rect": [
+    9690,
+    4140,
+    10810,
+    4310
+   ],
+   "top": 3967
+  },
+  {
+   "id": "fill_fl2_47",
+   "floor": "MEZZ",
+   "room": "mz_balcony",
+   "rect": [
+    10440,
+    12340,
+    10560,
+    13460
+   ],
+   "top": 3177
+  },
+  {
+   "id": "fill_fl2_48",
+   "floor": "MEZZ",
+   "room": "mz_balcony",
+   "rect": [
+    10490,
+    13390,
+    10610,
+    13610
+   ],
+   "top": 3177
+  },
+  {
+   "id": "fill_fl2_49",
+   "floor": "MEZZ",
+   "room": "mz_balcony",
+   "rect": [
+    10590,
+    12390,
+    10810,
+    13360
+   ],
+   "top": 3177
+  },
+  {
+   "id": "fill_fl2_51",
+   "floor": "MEZZ",
+   "room": "mz_balcony",
+   "rect": [
+    10640,
+    10290,
+    10760,
+    12160
+   ],
+   "top": 3177
+  },
+  {
+   "id": "fill_under_f2",
+   "floor": "FL1",
+   "room": "fl1_hall",
+   "rect": [
+    7240,
+    8400,
+    9580,
+    9500
+   ],
+   "top": 397
   }
  ]
 }

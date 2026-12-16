@@ -84,6 +84,15 @@ export function buildHouse(): HouseBuild {
   const intPaint = mat('paint:' + P.wall_interior.hex, { wall: true });
 
   // ---------- floors & ceilings ----------
+  // slit fillers between room floors and walls (tools/check/envelope.py), 3 mm under the lowest neighbouring floor
+  for (const f of ((H as any).floor_fills ?? []) as { floor: string; room: string; rect: Rect; top: number }[]) {
+    const r = roomById(f.room); const fg = floorGroup(f.floor);
+    let code = r?.floor_finish == null ? 'concrete' : String(r.floor_finish);
+    if (f.floor === 'MEZZ' && code === '6') code = 'mezz';
+    const fm = code === 'concrete' ? mat('concrete:#bdb8b0') : mat('floor:' + code);
+    const [x0, y0, x1, y1] = f.rect;
+    B.add(`${f.floor}|floor`, fm, prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), f.top - (fg === 'FL1' ? 400 : 200), f.top));
+  }
   for (const r of H.rooms) {
     const fg = floorGroup(r.floor);
     const thick = fg === 'FL1' ? 400 : 200;
