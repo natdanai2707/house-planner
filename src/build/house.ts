@@ -30,6 +30,8 @@ function roofZ(y: number) {
 const searchFloors = (f: string) => (floorGroup(f) === 'FL1' ? ['FL1'] : ['FL2', 'MEZZ']);
 const P = H.materials.palette;
 
+/** strip between the stair void and the mezzanine floor: beams there are the mezzanine edge, flush with its floor */
+const MZ_EDGE: { r: Rect; top: number }[] = [{ r: [4800, 9450, 10800, 9710], top: 3280 }, { r: [4800, 12240, 10600, 12420], top: 3180 }];
 function overlap(a0: number, a1: number, b0: number, b1: number) { return Math.min(a1, b1) - Math.max(a0, b0); }
 function subtract(segs: [number, number][], c0: number, c1: number) {
   const out: [number, number][] = [];
@@ -178,7 +180,32 @@ export function buildHouse(): HouseBuild {
     // a beam never runs through glass that is taller than its underside
     if (H.openings.some((o) => floorGroup(o.floor) === b.floor && o.head > b.bottom + 20 && o.sill < b.top &&
       overlap(o.rect[0], o.rect[2], x0, x1) > 1 && overlap(o.rect[1], o.rect[3], y0, y1) > 1)) continue;
-    B.box(`${b.floor}|structure`, mat('paint:' + P.ceiling.hex), x0, y0, b.bottom, x1, y1, b.top);
+    // FL1 beams under the mezzanine (+3.28) sit below its floor, not at the FL2 slab (+3.90): split along the beam
+    // and drop the parts under the mezzanine; parts over the mezzanine stair (+2.56 -> +3.28) are left out.
+    const along = x1 - x0 >= y1 - y0, L = along ? x1 - x0 : y1 - y0;
+    const kind = (s: number): number => {
+      if (b.floor !== 'FL1') return b.top;
+      const cx = along ? x0 + s : (x0 + x1) / 2, cy = along ? (y0 + y1) / 2 : y0 + s;
+      if (H.stair.flights.some((f) => f.from_level >= 2000 && f.to_level <= 3300 && cx > f.rect[0] && cx < f.rect[2] && cy > f.rect[1] && cy < f.rect[3])) return -1;
+      const mz = H.rooms.find((r) => r.floor === 'MEZZ' && pointInPoly(cx, cy, r.polygon));
+      if (mz) return mz.level - 200;
+      const e = MZ_EDGE.find(({ r }) => cx > r[0] && cx < r[2] && cy > r[1] && cy < r[3]);
+      if (e) return e.top;
+      return b.top;
+    };
+    const STEP = 25;
+    let s0 = 0, k0 = kind(STEP / 2);
+    for (let s = STEP; ; s += STEP) {
+      const end = s >= L, k = end ? NaN : kind(s + STEP / 2);
+      if (k === k0) continue;
+      if (k0 > 0) {
+        const top = k0, bot = top - (b.top - b.bottom);
+        if (along) B.box(`${b.floor}|structure`, mat('paint:' + P.ceiling.hex), x0 + s0, y0, bot, x0 + Math.min(s, L), y1, top);
+        else B.box(`${b.floor}|structure`, mat('paint:' + P.ceiling.hex), x0, y0 + s0, bot, x1, y0 + Math.min(s, L), top);
+      }
+      if (end) break;
+      s0 = s; k0 = k;
+    }
   }
 
   // ---------- stair ----------

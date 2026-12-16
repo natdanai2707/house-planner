@@ -437,7 +437,7 @@ FURNITURE = [
     F("ff_br3_desk_chair", "fl2_bedroom3", "chair", [100, 7550, 600, 8070], 800, "render 12, 13 (โต๊ะในซอก แบบ 06)", facing="south"),
     F("ff_br3_stool", "fl2_bedroom3", "stool", [2950, 6170, 3350, 6570], 450, "render 13 (สตูลโต๊ะเครื่องแป้ง แบบ 05)"),
     F("ff_br2_desk_chair", "fl2_bedroom2", "chair", [3750, 9800, 4250, 10320], 800, "render 17, 19 (โต๊ะแบบ 11)", facing="north"),
-    F("ff_mezz_armchair", "mz_study", "armchair", [7000, 10500, 7800, 11300], 800, "render 10", facing="west"),
+    F("ff_mezz_armchair", "mz_study", "armchair_wood", [7350, 10000, 8150, 10720], 800, "render 10 อาร์มแชร์โครงไม้ หันไปทางทิศตะวันออก", facing="east"),
     # bedding on the built-in bed platforms (drawings 08 and 12; platform top +0.35): renders 12, 13, 18 show made beds
     F("ff_br3_bedding", "fl2_bedroom3", "bedding", [200, 3225, 2200, 5025], 350, "render 12, 13 บนฐานเตียงแบบ 08", headboard="west", elev=350),
     F("ff_br2_bedding", "fl2_bedroom2", "bedding", [2560, 10697, 4560, 12297], 350, "render 18, 20 บนฐานเตียงแบบ 12", headboard="east", elev=350),

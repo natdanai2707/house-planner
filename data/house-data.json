@@ -18981,17 +18981,17 @@
   {
    "id": "ff_mezz_armchair",
    "room": "mz_study",
-   "type": "armchair",
+   "type": "armchair_wood",
    "box": [
-    7000,
-    10500,
-    7800,
-    11300
+    7350,
+    10000,
+    8150,
+    10720
    ],
    "height": 800,
-   "src": "render 10",
+   "src": "render 10 อาร์มแชร์โครงไม้ หันไปทางทิศตะวันออก",
    "conf": "scaled",
-   "facing": "west"
+   "facing": "east"
   },
   {
    "id": "ff_br3_bedding",

@@ -106,6 +106,23 @@ const sofaL: Builder = (w, d, h, c) => {
   return g;
 };
 const armchair: Builder = (w, d, h, c) => sofa(w, d, h, c);
+/** Timber-frame lounge armchair with loose seat and back cushions and a scatter cushion (render 10). */
+const armchairWood: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const f = fabric(c), f2 = fabric(shade(c, 1.04)), wd = fmat('#D9C3A0', 0.55);
+  const t = 0.035, armH = 0.58, seatH = 0.40;
+  for (const s of [-1, 1]) {
+    const x = s * (w / 2 - t / 2);
+    rbox(g, wd, x, armH / 2, d / 2 - 0.06, t, armH, t, 0.008);              // front leg
+    rbox(g, wd, x, armH / 2 - 0.04, -d / 2 + 0.08, t, armH - 0.08, t, 0.008); // back leg
+    rbox(g, wd, x, armH + 0.015, 0.03, 0.06, 0.03, d - 0.02, 0.01);          // arm rest
+    rbox(g, wd, x, 0.2, 0, t, 0.04, d - 0.12, 0.008);                         // side rail
+  }
+  for (const z of [d / 2 - 0.06, -d / 2 + 0.08]) rbox(g, wd, 0, 0.24, z, w - 2 * t, 0.04, t, 0.008);
+  rbox(g, f, 0, seatH - 0.07, 0.04, w - 2 * t - 0.02, 0.14, d - 0.2, 0.05, 4);           // seat cushion
+  const b = rbox(g, f2, 0, seatH + 0.25, -d / 2 + 0.16, w - 2 * t - 0.04, 0.5, 0.16, 0.07, 4)!; b.rotation.x = -0.2; // back cushion
+  const p = rbox(g, fabric('#F4F1EC'), -w * 0.08, seatH + 0.2, -d / 2 + 0.3, 0.42, 0.34, 0.12, 0.05, 4)!; p.rotation.set(-0.25, 0.25, 0.08); // scatter cushion
+  void h; return g;
+};
 const armchairRound: Builder = (w, d, h, c) => {
   const g = new THREE.Group(); const f = fmat(c, 1); const r = Math.min(w, d) / 2;
   cyl(g, f, 0, 0.22, 0, r, 0.44); const back = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h - 0.44, 24, 1, true, Math.PI * 0.6, Math.PI * 0.8), f);
@@ -239,6 +256,7 @@ export const CATALOG: CatalogItem[] = [
   { type: 'sofa', category: 'โซฟา', label: 'โซฟา 3 ที่นั่ง', w: 2200, d: 900, h: 800, color: '#E6E0D6', build: sofa },
   { type: 'sofa_2', category: 'โซฟา', label: 'โซฟา 2 ที่นั่ง', w: 1600, d: 880, h: 800, color: '#E6E0D6', build: sofa },
   { type: 'sofa_l', category: 'โซฟา', label: 'โซฟาตัวแอล', w: 2600, d: 1700, h: 800, color: '#E6E0D6', build: sofaL },
+  { type: 'armchair_wood', category: 'โซฟา', label: 'อาร์มแชร์โครงไม้', w: 720, d: 800, h: 800, color: '#F1EDE6', build: armchairWood },
   { type: 'armchair', category: 'โซฟา', label: 'อาร์มแชร์', w: 800, d: 800, h: 800, color: '#DCD4C8', build: armchair },
   { type: 'armchair_round', category: 'โซฟา', label: 'เก้าอี้กลม', w: 750, d: 750, h: 750, color: '#E8E2D8', build: armchairRound },
   { type: 'lounge_chair', category: 'โซฟา', label: 'เก้าอี้พักผ่อน', w: 700, d: 950, h: 800, color: '#D8CDBE', build: lounge },

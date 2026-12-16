@@ -113,6 +113,9 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
   // fronts and panels set into a carcass: carve them out so their faces do not z-fight with the carcass front
   const inset = E.filter((e) => ['door', 'drawer', 'glass_door', 'appliance', 'panel', 'mirror'].includes(e.type)).map(el3);
   const black = mat('black');
+  // clear glass doors show the cabinet inside: hollow the carcass behind them (18 mm sides, top, bottom and back stay)
+  const clear = E.filter((e) => e.type === 'glass_door' && e.finish === 'glass_clear').map(el3);
+  const inClear = (b: B3) => clear.some((c) => b[0] >= c[0] - 20 && b[1] <= c[1] + 20 && b[2] >= c[2] && b[3] <= c[3]);
 
   for (const e of E) {
     const b = el3(e); const m = finishMat(e.finish);
@@ -120,9 +123,12 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
     cur = { id: e.id, unit: u.id, name: e.name, type: e.type, floor: room.floor, rect: rectOf(b), z0: z0w, z1: z1w };
     parts.push(cur);
     switch (e.type) {
-      case 'carcass': case 'panel': case 'top': case 'shelf': case 'toe_kick': case 'bed_platform': case 'headboard': {
+      case 'shelf': if (inClear(b)) { box(m, b); box(mat('led'), [b[0] + 10, b[1] - 10, b[2] - 4, b[2], b[5] - 45, b[5] - 30], false); break; }
+      // eslint-disable-next-line no-fallthrough
+      case 'carcass': case 'panel': case 'top': case 'toe_kick': case 'bed_platform': case 'headboard': {
         let pieces: B3[] = [b];
         if (e.type === 'carcass') for (const n of [...niches, ...inset]) pieces = pieces.flatMap((p) => sub(p, n));
+        if (e.type === 'carcass') for (const c of clear) pieces = pieces.flatMap((p) => sub(p, [c[0] + 15, c[1] - 15, c[2] + 15, c[3] - 15, e.d[0] + 18, c[5] + 1]));
         // a frame panel is opened by smaller fronts inside it, or by a recessed panel directly behind it (e.g. the TV niche)
         if (e.type === 'panel') for (const o of E) {
           if (o === e || !['door', 'drawer', 'glass_door', 'appliance', 'panel', 'mirror'].includes(o.type)) continue;
@@ -150,7 +156,23 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
         if (e.finish && e.finish !== 'dark_wood') box(m, [b[0], b[1], b[2], b[3], b[4], b[4] + 2]);
         break;
       }
-      case 'door': case 'drawer': case 'glass_door': {
+      case 'glass_door': if (e.finish === 'glass_clear') {
+        // light-wood frame (40 mm) around a clear pane, bar handle at the meeting edge
+        const [u0, u1, z0, z1, d0, d1] = b, F = 40, fm = finishMat('light_wood');
+        const g: B3 = [u0 + GAP, u1 - GAP, z0 + GAP, z1 - GAP, d0, d1];
+        round = 2;
+        box(fm, [g[0], g[0] + F, g[2], g[3], d0, d1]); box(fm, [g[1] - F, g[1], g[2], g[3], d0, d1]);
+        box(fm, [g[0] + F, g[1] - F, g[2], g[2] + F, d0, d1]); box(fm, [g[0] + F, g[1] - F, g[3] - F, g[3], d0, d1]);
+        round = 0;
+        box(mat('clearglass'), [g[0] + F, g[1] - F, g[2] + F, g[3] - F, d0 + 6, d0 + 12]);
+        if ((e.handle ?? 'none') === 'bar_vertical') {
+          const cu = e.handle_side === 'left' ? g[0] + 20 : g[1] - 20, zc = (g[2] + g[3]) / 2 - 150;
+          box(black, [cu - 6, cu + 6, zc - 150, zc + 150, d1, d1 + 20]);
+        }
+        break;
+      } // fluted glass falls through to the door code
+      // eslint-disable-next-line no-fallthrough
+      case 'door': case 'drawer': {
         round = e.type === 'glass_door' ? 0 : 2;
         const [u0, u1, z0, z1, d0, d1] = b;
         const dm = e.type === 'glass_door' ? finishMat(e.finish ?? 'glass_fluted') : m;
