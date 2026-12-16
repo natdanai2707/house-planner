@@ -761,12 +761,12 @@ function renderOrtho(o: { pos: number[]; target: number[]; up?: number[]; halfW:
   return url;
 }
 /** Render from an eye point (plan mm) with horizontal FOV, like a render camera. */
-function renderEye(o: { pos: number[]; look: number[]; eye: number; fovH: number; w: number; h: number }) {
+function renderEye(o: { pos: number[]; look: number[]; eye: number; lookEye?: number; fovH: number; w: number; h: number }) {
   review.group.visible = false; // pins never show in exported images
   const a = o.w / o.h;
   const fovV = (2 * Math.atan(Math.tan((o.fovH * Math.PI) / 360) / a) * 180) / Math.PI;
   const cam = new THREE.PerspectiveCamera(fovV, a, 0.05, 200);
-  cam.position.set(o.pos[0] * M, o.eye * M, o.pos[1] * M); cam.lookAt(o.look[0] * M, o.eye * M, o.look[1] * M);
+  cam.position.set(o.pos[0] * M, o.eye * M, o.pos[1] * M); cam.lookAt(o.look[0] * M, (o.lookEye ?? o.eye) * M, o.look[1] * M);
   renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false); post.setSize(o.w, o.h);
   lights.update(cam.position);
   post.render(cam);

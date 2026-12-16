@@ -329,7 +329,7 @@ RAILINGS = [
      "src": "A-13, render 10", "conf": "estimate", "note": "render 10 ราวระแนงไม้; เว้นช่องบันได f4 (x 5400-6500) ที่ขึ้นชั้น 2 และตู้ขาวแบบ 13 (x 4901-5501)"},
     {"id": "rail_f4_e", "floor": "MEZZ", "path": [[6500, 9650], [6500, 8650]], "height": 900, "type": "timber_slat", "base_levels": [3280, 4000],
      "src": "render 10", "conf": "estimate", "note": "ราวข้างบันไดชั้นลอยขึ้นชั้น 2 ด้านช่องโล่ง ไต่ตามความชันบันไดจนสุดบันไดที่ชั้น 2 ต่อกับราวช่องโล่งชั้น 2 (เจ้าของบ้าน เทียบ render 10)"},
-    {"id": "rail_balcony_n", "floor": "FL2", "path": [[50, 1500], [7250, 1500]], "height": 900, "type": "steel_flat_bar",
+    {"id": "rail_balcony_n", "floor": "FL2", "path": [[50, 1500], [7250, 1500], [7250, 2290]], "height": 900, "type": "steel_flat_bar",
      "spec": "เหล็กแบน 75x6 / 50x6 @0.12/0.07", "src": "A-42"},
     {"id": "rail_balcony_sw", "floor": "FL2", "path": [[0, 13800], [4750, 13800]], "height": 900, "type": "acrylic_panel",
      "spec": "อะคริลิก ShinkoLite Noble Green Heat Cut", "src": "A-41"},
@@ -788,7 +788,12 @@ def main():
     import envelope
     wf = envelope.wall_fills(data)
     data["walls"] += wf
-    data["floor_fills"] = envelope.fills(data)
+    # open light well between the rear balcony end (x 7300) and the bath 4 wall (x 7800): A-13 shows it open to below, not a slit
+    OPEN = [("FL2", [7300, 1500, 7800, 2300])]
+    def is_open(f):
+        r = f["rect"]
+        return any(g == f["floor"] and r[0] < o[2] and r[2] > o[0] and r[1] < o[3] and r[3] > o[1] for g, o in OPEN)
+    data["floor_fills"] = [f for f in envelope.fills(data) if not is_open(f)]
     # slab under the FL1 stair flights above the landing (ground showed through between the treads)
     for f in data["stair"]["flights"]:
         if f["from_level"] >= 760 and f["to_level"] <= 2560:
