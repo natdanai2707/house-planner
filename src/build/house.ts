@@ -871,6 +871,26 @@ function buildFixture(B: Builder, f: { id: string; type: string; at?: XY; box?: 
   const white = mat('white');
   if (f.box) {
     const [x0, y0, x1, y1] = f.box;
+    const g = f as any;
+    if (f.type === 'wash_pit') {
+      // floor-level wash basin built up in masonry: marble-clad curbs, tiled back walls, drain and a wall tap
+      const marble = mat('stone:#ecebe8'), tile = mat('plain:#f4f3f0');
+      for (const c of g.curbs ?? []) B.box(lay, marble, c[0], c[1], lv, c[2], c[3], lv + (g.curb_h ?? 250));
+      for (const t of g.tiles ?? []) B.box(lay, tile, t[0], t[1], lv, t[2], t[3], lv + (g.tile_h ?? 1500));
+      B.box(lay, mat('concrete:#b9b4ab'), x0, y0, lv, x1, y1, lv + 8);
+      if (g.drain) B.box(lay, mat('metal:#8d8f91'), g.drain[0] - 75, g.drain[1] - 75, lv + 8, g.drain[0] + 75, g.drain[1] + 75, lv + 12);
+      if (g.tap) { const [tx, ty, tz] = g.tap; B.box(lay, mat('metal:#c9cacc'), tx - 25, ty - 10, lv + tz - 25, tx + 25, ty + 110, lv + tz + 25); B.box(lay, mat('metal:#c9cacc'), tx - 15, ty + 90, lv + tz - 90, tx + 15, ty + 120, lv + tz); }
+      return f.box;
+    }
+    if (f.type === 'drying_rail') {
+      // wall-mounted stainless drying rack: brackets off the wall, round bars along its length
+      const st = mat('metal:#c9cacc'), z = lv + (f.z ?? 1900), alongX = x1 - x0 >= y1 - y0, n = g.bars ?? 4;
+      const L0 = alongX ? x0 : y0, L1 = alongX ? x1 : y1, D0 = alongX ? y0 : x0, D1 = alongX ? y1 : x1;
+      const nb = Math.max(2, Math.round((L1 - L0) / 1200) + 1);
+      for (let i = 0; i < nb; i++) { const a = L0 + ((L1 - L0 - 30) * i) / (nb - 1); if (alongX) B.box(lay, st, a, D0, z - 40, a + 30, D1, z); else B.box(lay, st, D0, a, z - 40, D1, a + 30, z); }
+      for (let k = 0; k < n; k++) { const d = D0 + 80 + ((D1 - D0 - 120) * k) / Math.max(1, n - 1); if (alongX) B.box(lay, st, L0, d - 12, z, L1, d + 12, z + 24); else B.box(lay, st, d - 12, L0, z, d + 12, L1, z + 24); }
+      return null;
+    }
     if (f.type === 'bathtub') {
       B.add(lay, white, prismFromShape(roundedRectShape(x0, y0, x1, y1, 380), lv, lv + 560, 10));
       B.add(lay, mat('plain:#cfe0e3'), prismFromShape(roundedRectShape(x0 + 70, y0 + 70, x1 - 70, y1 - 70, 320), lv + 545, lv + 562, 10));
