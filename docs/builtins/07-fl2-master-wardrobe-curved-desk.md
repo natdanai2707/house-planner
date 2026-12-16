@@ -116,7 +116,8 @@
    "finish": "glass_fluted",
    "handle": "none",
    "note": "กรอบอลูมิเนียม/ไม้สีขาว",
-   "src": "ประมาณ"
+   "src": "ประมาณ",
+   "frame": "white"
   },
   {
    "id": "gc_sh1",
@@ -264,8 +265,10 @@
     600
    ],
    "finish": "light_wood",
-   "handle": "none",
-   "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)"
+   "handle": "groove_side",
+   "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)",
+   "handle_side": "right",
+   "handle_len": 650
   },
   {
    "id": "wd_d2u",
@@ -284,8 +287,10 @@
     600
    ],
    "finish": "light_wood",
-   "handle": "none",
-   "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)"
+   "handle": "groove_side",
+   "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)",
+   "handle_side": "left",
+   "handle_len": 650
   },
   {
    "id": "wd_d1l",

@@ -7929,7 +7929,7 @@
       582.0,
       600.0
      ],
-     "finish": "glass_fluted",
+     "finish": "glass_smoke",
      "handle": "none",
      "src": "แบบ",
      "note": "กรอบอลูมิเนียมสีเงิน/แชมเปญ กว้าง 1020 สูง 2590"
@@ -7950,7 +7950,7 @@
       558.0,
       576.0
      ],
-     "finish": "glass_fluted",
+     "finish": "glass_smoke",
      "handle": "none",
      "src": "คำนวณ",
      "note": "ในภาพถูกเลื่อนไปซ้ายบางส่วน (u≈420-1440)"
@@ -8162,7 +8162,9 @@
      "finish": "light_wood",
      "handle": "groove_side",
      "src": "แบบ",
-     "note": "โปรไฟล์มือจับฝังขอบขวา z 900-1500 ปลายบนโค้ง (ประมาณ)"
+     "note": "โปรไฟล์มือจับฝังขอบขวา z 900-1500 ปลายบนโค้ง (ประมาณ)",
+     "handle_side": "right",
+     "handle_len": 700
     },
     {
      "id": "door_R",
@@ -10199,7 +10201,8 @@
      "finish": "glass_fluted",
      "handle": "none",
      "note": "กรอบอลูมิเนียม/ไม้สีขาว",
-     "src": "ประมาณ"
+     "src": "ประมาณ",
+     "frame": "white"
     },
     {
      "id": "gc_sh1",
@@ -10351,8 +10354,10 @@
       600.0
      ],
      "finish": "light_wood",
-     "handle": "none",
-     "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)"
+     "handle": "groove_side",
+     "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)",
+     "handle_side": "right",
+     "handle_len": 650
     },
     {
      "id": "wd_d2u",
@@ -10371,8 +10376,10 @@
       600.0
      ],
      "finish": "light_wood",
-     "handle": "none",
-     "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)"
+     "handle": "groove_side",
+     "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)",
+     "handle_side": "left",
+     "handle_len": 650
     },
     {
      "id": "wd_d1l",
@@ -11208,6 +11215,25 @@
      ],
      "src": "ประมาณ",
      "name": "sock3"
+    },
+    {
+     "id": "g600_head",
+     "type": "panel",
+     "finish": "light_wood",
+     "u": [
+      900.0,
+      1500.0
+     ],
+     "d": [
+      0.0,
+      20.0
+     ],
+     "z": [
+      2250.0,
+      2700.0
+     ],
+     "note": "ไม้บุเหนือหน้าต่าง W7 (head +2.25) ถึงแผงบน ตาม final render (Sawad Decor) ช่องหน้าต่างบุไม้รอบ",
+     "name": "g600_head"
     }
    ],
    "overall": {
@@ -11372,7 +11398,7 @@
       582.0,
       600.0
      ],
-     "finish": "glass_fluted",
+     "finish": "glass_smoke",
      "handle": "none",
      "note": "กรอบอลูมิเนียมสีดำ",
      "src": "แบบ (467/2590)"
@@ -11393,7 +11419,7 @@
       582.0,
       600.0
      ],
-     "finish": "glass_fluted",
+     "finish": "glass_smoke",
      "handle": "none",
      "note": "กรอบอลูมิเนียมสีดำ",
      "src": "แบบ (467/2590)"
@@ -13910,7 +13936,7 @@
       580.0,
       600.0
      ],
-     "finish": "glass_fluted",
+     "finish": "glass_smoke",
      "handle": "none",
      "note": "สูง 2600 (แบบ); ไม่เห็นมือจับ",
      "src": "แบบ"
@@ -13931,7 +13957,7 @@
       580.0,
       600.0
      ],
-     "finish": "glass_fluted",
+     "finish": "glass_smoke",
      "handle": "none",
      "note": "สูง 2600 (แบบ); ไม่เห็นมือจับ",
      "src": "แบบ"
@@ -13952,7 +13978,7 @@
       580.0,
       600.0
      ],
-     "finish": "glass_fluted",
+     "finish": "glass_smoke",
      "handle": "none",
      "note": "สูง 2600 (แบบ); ไม่เห็นมือจับ",
      "src": "แบบ"
@@ -13973,7 +13999,7 @@
       580.0,
       600.0
      ],
-     "finish": "glass_fluted",
+     "finish": "glass_smoke",
      "handle": "none",
      "note": "สูง 2600 (แบบ); ไม่เห็นมือจับ",
      "src": "แบบ"
@@ -15124,8 +15150,8 @@
       0.0,
       600.0
      ],
-     "finish": "stone_grey",
-     "note": "ลึก 600 (แบบ) หนา ~30 ประมาณ; แบบเป็นสีเทาเข้ม รูปถ่ายยังติดฟิล์มป้องกัน ยืนยันวัสดุไม่ได้",
+     "finish": "stone_dark",
+     "note": "ท็อปเทาเข้ม ตาม final render (Sawad Decor)",
      "src": "แบบ"
     },
     {
@@ -15208,7 +15234,7 @@
       580.0
      ],
      "finish": "dark_wood",
-     "handle": "groove_side",
+     "handle": "none",
      "note": "รูปถ่ายเห็นโปรไฟล์มือจับร่องแนวตั้งที่ขอบบานใต้เตา",
      "src": "แบบ"
     },
@@ -15568,7 +15594,7 @@
       332.0,
       350.0
      ],
-     "finish": "glass_fluted",
+     "finish": "glass_smoke",
      "handle": "none",
      "note": "แบบ: กระจกลอนกรอบไม้; รูปถ่าย: มีกรอบบานแต่ยังไม่ใส่กระจก ภายในไม้เข้มมีไฟส่อง",
      "src": "แบบ"
@@ -15686,8 +15712,10 @@
       600.0
      ],
      "finish": "dark_wood",
-     "handle": "none",
-     "src": "แบบ"
+     "handle": "bar_vertical",
+     "src": "แบบ",
+     "handle_side": "left",
+     "handle_finish": "black"
     },
     {
      "id": "p_d2",
@@ -15847,6 +15875,26 @@
      "finish": "black",
      "note": "แบบแสดง Samsung 2 ประตู+ช่องฟรีซล่าง มีตู้กดน้ำ; ขนาดประมาณ 910x1780x700; รูปถ่ายยังไม่ติดตั้ง",
      "src": "ประมาณ"
+    },
+    {
+     "id": "hood",
+     "type": "appliance",
+     "finish": "black",
+     "u": [
+      960.0,
+      1820.0
+     ],
+     "d": [
+      0.0,
+      500.0
+     ],
+     "z": [
+      1380.0,
+      1500.0
+     ],
+     "note": "เครื่องดูดควันสีดำ ใต้ตู้บนกลาง ตาม final render (Sawad Decor)",
+     "est": true,
+     "name": "hood"
     }
    ],
    "overall": {
@@ -16061,7 +16109,7 @@
       20.0,
       600.0
      ],
-     "finish": "metal",
+     "finish": "charcoal",
      "src": "แบบ",
      "name": "เครื่องล้างจาน built-in",
      "note": "ช่อง 600 ตามแบบ หน้าสแตนเลส แผงปุ่มด้านบน"
@@ -16081,7 +16129,7 @@
       0.0,
       620.0
      ],
-     "finish": "stone_white",
+     "finish": "stone_dark",
      "src": "ประมาณ",
      "note": "ท็อปบาง ~20 ยื่นหน้า 20 ระดับท็อปวัดจากสเกลภาพ ~900",
      "name": "top"
@@ -16101,7 +16149,7 @@
       90.0,
       530.0
      ],
-     "finish": "metal",
+     "finish": "black",
      "src": "ประมาณ",
      "note": "ซิงก์ฝังในช่อง 925 ก๊อกตั้งที่ u~1090 ด้านหลัง",
      "name": "sink"
@@ -16121,7 +16169,7 @@
       0.0,
       10.0
      ],
-     "finish": "cream",
+     "finish": "white",
      "src": "แบบ",
      "note": "ผนังกันเปื้อนสีขาว/ครีม (ภาพถ่ายเป็นแผ่นสีครีม)",
      "name": "backsplash"
@@ -16640,8 +16688,10 @@
      ],
      "finish": "dark_wood",
      "src": "คำนวณ",
-     "handle": "groove_side",
+     "handle": "bar_vertical",
      "note": "มือจับเว้าแนวตั้งทรงแคปซูลชิดขอบขวาของบาน z~880-1140",
+     "handle_side": "right",
+     "handle_finish": "black",
      "name": "tall_lo_l"
     },
     {
@@ -16661,7 +16711,9 @@
      ],
      "finish": "dark_wood",
      "src": "คำนวณ",
-     "handle": "none",
+     "handle": "bar_vertical",
+     "handle_side": "left",
+     "handle_finish": "black",
      "name": "tall_lo_r"
     }
    ],
@@ -17124,6 +17176,7 @@
      "src": "แบบ",
      "handle": "none",
      "note": "บานกรอบไม้อ่อน ไส้กระจกลอนแนวตั้ง สูง ~500 | ปรับตามตัวเลขแบบ (audit 2)",
+     "frame": "light_wood",
      "name": "glass_d1"
     },
     {
@@ -17145,6 +17198,7 @@
      "src": "แบบ",
      "handle": "none",
      "note": "ปรับตามตัวเลขแบบ (audit 2)",
+     "frame": "light_wood",
      "name": "glass_d2"
     },
     {
@@ -17244,6 +17298,7 @@
      "src": "แบบ",
      "handle": "bar_vertical",
      "note": "บานเดี่ยวกรอบดำบาง ไส้กระจกลอนสีเทาเข้ม มือจับดำแนวตั้งชิดขอบซ้าย z~1200-1300 บานพับขวา",
+     "frame": "light_wood",
      "name": "tall_door"
     },
     {
@@ -18823,7 +18878,7 @@
       0.0,
       20.0
      ],
-     "finish": "stone_grey",
+     "finish": "stone_sand",
      "src": "แบบ",
      "note": "แผ่นหินเทาลายเส้นแนวตั้ง กว้าง 350 พื้นถึงฝ้า (ความสูงยืนยันจากภาพถ่าย 01)",
      "name": "stone_l"
@@ -19302,7 +19357,7 @@
       0.0,
       20.0
      ],
-     "finish": "stone_grey",
+     "finish": "stone_sand",
      "src": "แบบ",
      "note": "แผ่นหินเทา กว้าง 350",
      "name": "stone_r"

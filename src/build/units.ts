@@ -26,6 +26,11 @@ export function finishMat(f: string | undefined): THREE.Material {
     case 'cream': return mat('satin:' + P.backsplash_cream.hex);
     case 'stone_grey': return mat('veinstone:' + P.stone_panel.hex);
     case 'stone_white': return mat('stone:#e9e6e0');
+    case 'stone_dark': return mat('stone:#3d3c3f'); // kitchen tops, final renders: charcoal quartz
+    case 'stone_sand': return mat('stone:#8d8782'); // altar side panels, final renders: grey sandstone texture
+    case 'glass_smoke': return mat('fluted:#4a4039'); // final renders: smoked fluted glass in bronze frames (kitchen display, wardrobes 02, 09, 14)
+    case 'charcoal': return mat('satin:#3e3f46');
+    case 'bronze': return mat('metal:#4b433c');
     case 'black': return mat('black');
     case 'glass_clear': return mat('clearglass');
     case 'glass_fluted': return mat('fluted');
@@ -155,7 +160,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
       case 'open_niche': {
         // back panel of the niche in the niche finish (e.g. white back in the altar), carcass is already carved
         grow(b);
-        if (e.finish && e.finish !== 'dark_wood') box(m, [b[0], b[1], b[2], b[3], b[4], b[4] + 2]);
+        if (e.finish) box(m, [b[0], b[1], b[2], b[3], b[4], b[4] + 2]); // dark wood niches too: final renders show wood backs in kitchen cubbies and the altar
         break;
       }
       case 'glass_door': if (e.finish === 'glass_clear') {
@@ -181,6 +186,15 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
         // fluted glass is one thin pane at the door face: a full-thickness transparent box showed two striped layers
         const g: B3 = [u0 + GAP, u1 - GAP, z0 + GAP, z1 - GAP, e.type === 'glass_door' ? d1 - 4 : d0, d1];
         if (e.type !== 'glass_door') box(black, [u0, u1, z0, z1, d0 - 2, d0], false); // dark reveal seen through the 3 mm gaps
+        if (e.type === 'glass_door' && e.frame !== 'none') {
+          // final renders: fluted doors sit in a 30 mm frame (bronze in the wardrobes and kitchen, light wood / white where drawn)
+          const fm = finishMat(e.frame ?? 'bronze'), F = 30;
+          round = 1;
+          box(fm, [g[0], g[0] + F, g[2], g[3], d1 - 20, d1]); box(fm, [g[1] - F, g[1], g[2], g[3], d1 - 20, d1]);
+          box(fm, [g[0] + F, g[1] - F, g[2], g[2] + F, d1 - 20, d1]); box(fm, [g[0] + F, g[1] - F, g[3] - F, g[3], d1 - 20, d1]);
+          round = 0;
+          g[0] += F; g[1] -= F; g[2] += F; g[3] -= F; g[4] = d1 - 14; g[5] = d1 - 10;
+        }
         const h = e.handle ?? 'none';
         if (h === 'groove_top' || h === 'j_pull') {
           box(dm, [g[0], g[1], g[2], g[3] - GROOVE, d0, d1]);
@@ -189,13 +203,16 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
           box(dm, [g[0], g[1], g[2] + GROOVE, g[3], d0, d1]);
           box(black, [g[0], g[1], g[2], g[2] + GROOVE, d0, d1 - 12]);
         } else if (h === 'groove_side') {
+          // handle_len: a finger pull only that long from the bottom of the door (final renders 03, 07), else full height
           const right = (e.handle_side ?? 'right') === 'right';
           const gu0 = right ? g[1] - GROOVE : g[0], gu1 = right ? g[1] : g[0] + GROOVE;
+          const gz1 = e.handle_len ? Math.min(g[3], g[2] + e.handle_len) : g[3];
           box(dm, right ? [g[0], g[1] - GROOVE, g[2], g[3], d0, d1] : [g[0] + GROOVE, g[1], g[2], g[3], d0, d1]);
-          box(black, [gu0, gu1, g[2], g[3], d0, d1 - 12]);
+          if (gz1 < g[3]) box(dm, [gu0, gu1, gz1, g[3], d0, d1]);
+          box(black, [gu0, gu1, g[2], gz1, d0, d1 - 12]);
         } else {
           box(dm, g);
-          const metal = mat('metal:#8d8e8f');
+          const metal = e.handle_finish === 'black' ? black : mat('metal:#8d8e8f');
           const cu = e.handle_side === 'left' ? g[0] + 40 : g[1] - 40;
           if (h === 'bar_vertical') { const zc = Math.min(g[3] - 150, g[2] + (g[3] - g[2]) / 2 + 150); box(metal, [cu - 6, cu + 6, zc - 150, zc + 150, d1, d1 + 25]); }
           if (h === 'bar_horizontal') { const uc = (g[0] + g[1]) / 2, zc = g[3] - 50; box(metal, [uc - 100, uc + 100, zc - 6, zc + 6, d1, d1 + 25]); }
@@ -209,7 +226,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
       case 'mirror': box(mat('mirror'), b); break;
       case 'appliance': box(e.finish ? m : mat('metal:#9a9c9e'), b); break;
       case 'sink': {
-        const metal = mat('metal:#c4c6c8'); const [u0, u1, z0, z1, d0, d1] = b; const t = 2;
+        const metal = e.finish === 'black' ? mat('stone:#2a2a2c') : mat('metal:#c4c6c8'); const [u0, u1, z0, z1, d0, d1] = b; const t = 2;
         box(metal, [u0, u1, z0, z0 + t, d0, d1]); box(metal, [u0, u0 + t, z0, z1, d0, d1]); box(metal, [u1 - t, u1, z0, z1, d0, d1]);
         box(metal, [u0, u1, z0, z1, d0, d0 + t]); box(metal, [u0, u1, z0, z1, d1 - t, d1]);
         break;

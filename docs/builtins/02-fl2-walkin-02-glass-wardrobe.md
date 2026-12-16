@@ -501,7 +501,7 @@
     582,
     600
    ],
-   "finish": "glass_fluted",
+   "finish": "glass_smoke",
    "handle": "none",
    "src": "แบบ",
    "note": "กรอบอลูมิเนียมสีเงิน/แชมเปญ กว้าง 1020 สูง 2590"
@@ -522,7 +522,7 @@
     558,
     576
    ],
-   "finish": "glass_fluted",
+   "finish": "glass_smoke",
    "handle": "none",
    "src": "คำนวณ",
    "note": "ในภาพถูกเลื่อนไปซ้ายบางส่วน (u≈420-1440)"

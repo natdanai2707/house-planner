@@ -19,7 +19,7 @@ PLACE = {
         room="fl1_kitchen", origin=[7999, 5397], right=[0, -1], avail=[0, 2899],
         wall="ผนังครัว fl1_w09 (หน้า x 7999) ชิดผนังสั้น fl1_w11 (y 5397); เหลือ 149 ที่ปลาย y 2498 = ฝั่งทิศใต้จริง (เจ้าของบ้าน; ทิศจริงกลับ 180° จากแผ่นแบบ)",
         replaces=["bi_kitchen_sink_run", "bi_kitchen_sink_uppers", "bi_kitchen_laundry"],
-        finish={"backsplash": "cream"}),
+        finish={}),  # final render: white backsplash (was cream from the site photo)
     "18-fl1-dining-pantry-wall": dict(
         room="fl1_dining", origin=[2600, 6298], right=[-1, 0], avail=[-40, 2500],
         wall="ผนังใต้ห้องทานข้าว fl1_w14-16 (หน้า y 6298) จากขอบประตู D9 (x 2560) ถึงผนังตะวันตก (x 100); ยึดปลายขวาชนผนังตะวันตก",

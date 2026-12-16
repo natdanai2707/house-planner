@@ -82,13 +82,15 @@ export function mat(name: string, o: Opts = {}): THREE.Material {
     case 'clearglass': m = std({ color: '#dfe8e6', transparent: true, opacity: 0.18, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }, 1, o); break;
     case 'mirror': m = std({ color: '#cfd6d8', roughness: 0.02, metalness: 0.95 }, 1, o); break;
     case 'fluted': {
-      const t = T.flutedTexture(P.fluted_glass.hex);
+      const t = T.flutedTexture(arg || P.fluted_glass.hex);
       // colour flutes only: a bump map this fine aliased into moire stripes at a distance
-      m = std({ map: t.map, transparent: true, opacity: P.fluted_glass.opacity ?? 0.55, roughness: 0.25, depthWrite: false }, t.size, o); break;
+      m = std({ map: t.map, transparent: true, opacity: arg ? 0.75 : P.fluted_glass.opacity ?? 0.55, roughness: 0.25, depthWrite: false }, t.size, o); break;
     }
     case 'led': { const mm = new THREE.MeshBasicMaterial({ color: '#ffd9a0' }); mm.clippingPlanes = CLIP.global; mm.userData.uvSize = 1; m = mm; break; }
     case 'laminate': {
-      if (!arg || arg === P.laminate_dark.hex) { const t = photo('laminate_dark', [0.3, 0.42]); m = std({ map: t.map, normalMap: t.normalMap, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.55 }, t.size, o); break; }
+      if (!arg || arg === P.laminate_dark.hex) { const t = photo('laminate_dark', [0.3, 0.42]);
+        // final renders (Sawad Decor): a mid greyish walnut; the site-photo patch alone reads near black, so lift it
+        m = std({ map: t.map, color: new THREE.Color(1.8, 1.78, 1.95), normalMap: t.normalMap, normalScale: new THREE.Vector2(0.4, 0.4), roughness: 0.55 }, t.size, o); break; }
       const t = T.laminateTexture(arg); m = std({ map: t.map, roughness: 0.6 }, t.size, o); break;
     }
     case 'veinstone': {

@@ -231,7 +231,7 @@
     20,
     600
    ],
-   "finish": "metal",
+   "finish": "charcoal",
    "src": "แบบ",
    "name": "เครื่องล้างจาน built-in",
    "note": "ช่อง 600 ตามแบบ หน้าสแตนเลส แผงปุ่มด้านบน"
@@ -251,7 +251,7 @@
     0,
     620
    ],
-   "finish": "stone_white",
+   "finish": "stone_dark",
    "src": "ประมาณ",
    "note": "ท็อปบาง ~20 ยื่นหน้า 20 ระดับท็อปวัดจากสเกลภาพ ~900"
   },
@@ -270,7 +270,7 @@
     90,
     530
    ],
-   "finish": "metal",
+   "finish": "black",
    "src": "ประมาณ",
    "note": "ซิงก์ฝังในช่อง 925 ก๊อกตั้งที่ u~1090 ด้านหลัง"
   },
@@ -785,8 +785,10 @@
    ],
    "finish": "dark_wood",
    "src": "คำนวณ",
-   "handle": "recessed",
-   "note": "มือจับเว้าแนวตั้งทรงแคปซูลชิดขอบขวาของบาน z~880-1140"
+   "handle": "bar_vertical",
+   "note": "มือจับเว้าแนวตั้งทรงแคปซูลชิดขอบขวาของบาน z~880-1140",
+   "handle_side": "right",
+   "handle_finish": "black"
   },
   {
    "id": "tall_lo_r",
@@ -805,7 +807,9 @@
    ],
    "finish": "dark_wood",
    "src": "คำนวณ",
-   "handle": "none"
+   "handle": "bar_vertical",
+   "handle_side": "left",
+   "handle_finish": "black"
   }
  ],
  "issues": [

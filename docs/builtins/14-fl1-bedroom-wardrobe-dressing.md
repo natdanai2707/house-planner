@@ -141,7 +141,7 @@
     580,
     600
    ],
-   "finish": "glass_fluted",
+   "finish": "glass_smoke",
    "handle": "none",
    "note": "สูง 2600 (แบบ); ไม่เห็นมือจับ",
    "src": "แบบ"
@@ -162,7 +162,7 @@
     580,
     600
    ],
-   "finish": "glass_fluted",
+   "finish": "glass_smoke",
    "handle": "none",
    "note": "สูง 2600 (แบบ); ไม่เห็นมือจับ",
    "src": "แบบ"
@@ -183,7 +183,7 @@
     580,
     600
    ],
-   "finish": "glass_fluted",
+   "finish": "glass_smoke",
    "handle": "none",
    "note": "สูง 2600 (แบบ); ไม่เห็นมือจับ",
    "src": "แบบ"
@@ -204,7 +204,7 @@
     580,
     600
    ],
-   "finish": "glass_fluted",
+   "finish": "glass_smoke",
    "handle": "none",
    "note": "สูง 2600 (แบบ); ไม่เห็นมือจับ",
    "src": "แบบ"
