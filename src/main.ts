@@ -345,44 +345,65 @@ function pickAny(): THREE.Intersection | null {
   return hits[0] ?? null;
 }
 
-let drag: { id: string; plane: THREE.Plane; off: THREE.Vector3; moved: boolean } | null = null;
-let down: { x: number; y: number } | null = null;
-canvas.addEventListener('pointerdown', (e) => {
-  down = { x: e.clientX, y: e.clientY };
-  if (S.view === 'walk' || e.button !== 0) return;
-  setNdc(e);
-  if (S.measure) return;
-  const id = S.furniture ? pickFurniture() : null;
-  if (!id) return;
+// Furniture is never dragged: a click selects it. Adding, moving and duplicating all go through a placement
+// mode where the next click on a floor (any storey, or the garden) sets the spot.
+type Place = { kind: 'add'; type: string } | { kind: 'move' | 'dup'; id: string };
+let place: Place | null = null;
+const ghost = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: 0x1b7fd6, depthTest: false }));
+ghost.renderOrder = 12; ghost.visible = false; scene.add(ghost);
+function placeSize(): { w: number; d: number; h: number; rot: number } | null {
+  if (!place) return null;
+  if (place.kind === 'add') { const c = byType(place.type); return { w: c.w, d: c.d, h: c.h, rot: 0 }; }
+  const it = furn.byId(place.id); return it ? { w: it.w, d: it.d, h: it.h, rot: it.rot } : null;
+}
+function startPlace(p: Place) {
+  place = p; setMeasure(false); closePanels();
+  if (!S.furniture) { S.furniture = true; ($('#tFurniture') as HTMLInputElement).checked = true; applyVisibility(); }
+  canvas.style.cursor = 'crosshair';
+  hint(p.kind === 'move' ? 'คลิกตำแหน่งใหม่ในบ้าน · Esc ยกเลิก' : 'คลิกเลือกตำแหน่งที่จะวางในบ้าน (เลือกชั้นที่ต้องการดูก่อนได้) · Esc ยกเลิก');
+}
+function endPlace() { place = null; ghost.visible = false; canvas.style.cursor = ''; hint(''); }
+/** Room under the pointer: the floor the ray hit, so a click on the upper storey lands there, not on the room below. */
+function placeTarget(): { room: Room; x: number; y: number } | null {
+  const h = pickAny(); if (!h) return null;
+  const x = h.point.x / M, y = h.point.z / M, z = h.point.y / M;
+  const cands = [...H.rooms, SITE_ROOM].filter((r) => pointInPoly(x, y, r.polygon) && r.level <= z + 150);
+  if (!cands.length) return null;
+  const room = cands.reduce((a, b) => (b.level > a.level ? b : a));
+  return { room, x, y };
+}
+function placeClick() {
+  const t = placeTarget(), p = place!;
+  if (!t) { hint('วางได้บนพื้นห้องหรือสวนเท่านั้น ลองคลิกที่พื้นอีกครั้ง · Esc ยกเลิก'); return; }
+  let id: string;
+  if (p.kind === 'add') id = furn.add(p.type, t.room.id, [t.x, t.y]).id;
+  else if (p.kind === 'dup') {
+    const o = furn.byId(p.id); if (!o) return endPlace();
+    const n = furn.add(o.type, t.room.id, [t.x, t.y]); id = n.id;
+    furn.update(id, { w: o.w, d: o.d, h: o.h, rot: o.rot, color: o.color, count: o.count, z: o.z, name: o.name }, false);
+  } else { id = p.id; furn.update(id, { room: t.room.id, floor: t.room.floor, x: t.x, y: t.y }, false); }
   const it = furn.byId(id)!;
-  select(id);
-  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -furn.level(it) * M);
-  const hit = new THREE.Vector3();
-  if (!ray.ray.intersectPlane(plane, hit)) return;
-  drag = { id, plane, off: hit.sub(new THREE.Vector3(it.x * M, 0, it.y * M)), moved: false };
-  isoCtl.enabled = planCtl.enabled = false;
-  canvas.setPointerCapture(e.pointerId);
-});
+  const [x, y] = furn.snapPos(it, t.x, t.y); furn.update(id, { x, y }, false); furn.commit();
+  endPlace(); select(id); applyVisibility();
+}
+let down: { x: number; y: number } | null = null;
+canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY }; });
 canvas.addEventListener('pointermove', (e) => {
-  if (!drag) return;
+  if (!place || S.view === 'walk') return;
   setNdc(e);
-  const hit = new THREE.Vector3();
-  if (!ray.ray.intersectPlane(drag.plane, hit)) return;
-  const it = furn.byId(drag.id)!;
-  const [x, y] = furn.snapPos(it, (hit.x - drag.off.x) / M, (hit.z - drag.off.z) / M);
-  if (x !== it.x || y !== it.y) { furn.update(it.id, { x, y }, false); drag.moved = true; renderEditor(); updateFurnOutline(); }
+  const t = placeTarget(), sz = placeSize();
+  if (!t || !sz) { ghost.visible = false; return; }
+  ghost.position.set(t.x * M, (t.room.level + sz.h / 2) * M, t.y * M);
+  ghost.scale.set(sz.w * M, sz.h * M, sz.d * M); ghost.rotation.y = (sz.rot * Math.PI) / 180; ghost.visible = true;
 });
 canvas.addEventListener('pointerup', (e) => {
   const click = down && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 6;
-  if (drag) {
-    if (drag.moved) { furn.commit(); renderRoomPanel(); }
-    drag = null; isoCtl.enabled = S.view === 'iso'; planCtl.enabled = S.view === 'plan';
-  } else if (click && S.view !== 'walk' && e.button === 0) {
-    setNdc(e);
-    if (S.measure) measureClick();
-    else if (!pickFurniture()) select(null);
-  }
   down = null;
+  if (!click || S.view === 'walk' || e.button !== 0) return;
+  setNdc(e);
+  if (place) placeClick();
+  else if (S.measure) measureClick();
+  else select(S.furniture ? pickFurniture() : null);
 });
 
 // ---------------- measure ----------------
@@ -432,18 +453,13 @@ function renderLib() {
   const q = ($('#libSearch') as HTMLInputElement).value.trim().toLowerCase();
   const items = CATALOG.filter((c) => (q ? (c.label + ' ' + c.category + ' ' + c.type).toLowerCase().includes(q) : c.category === S.cat));
   $('#cats').classList.toggle('dim', !!q);
-  $('#lib').innerHTML = items.map((c) => `<button data-type="${c.type}" title="วางใน ${esc(roomById(S.room)?.name ?? '')}">${c.label}<small>${c.w}×${c.d}×${c.h} มม.</small></button>`).join('') || '<div class="empty">ไม่พบ ลองคำอื่น</div>';
+  $('#lib').innerHTML = items.map((c) => `<button data-type="${c.type}" title="คลิกแล้วเลือกตำแหน่งวางในบ้าน">${c.label}<small>${c.w}×${c.d}×${c.h} มม.</small></button>`).join('') || '<div class="empty">ไม่พบ ลองคำอื่น</div>';
 }
 $('#libSearch').addEventListener('input', renderLib);
 $('#cats').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b?.dataset.cat) { S.cat = b.dataset.cat; renderLib(); } });
 $('#lib').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button'); if (!b?.dataset.type) return;
-  const r = roomById(S.room)!;
-  const it = furn.add(b.dataset.type, r.id, interiorPoint(r));
-  const [x, y] = furn.snapPos(it, it.x, it.y); furn.update(it.id, { x, y }, false); furn.commit();
-  if (!S.furniture) { S.furniture = true; ($('#tFurniture') as HTMLInputElement).checked = true; }
-  const fl = floorGroup(r.floor) as FloorMode; if (S.view !== 'walk' && S.floor !== 'ALL' && S.floor !== fl) setFloor(fl);
-  applyVisibility(); closePanels();
+  startPlace({ kind: 'add', type: b.dataset.type });
 });
 renderLib();
 
@@ -458,7 +474,7 @@ function esc(s: string) { return s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 function renderEditor() {
   const it = furn.byId(furn.selected);
   const ed = $('#editor');
-  if (!it) { ed.innerHTML = `<div class="msg info">แตะเฟอร์นิเจอร์เพื่อเลือก ลากเพื่อย้าย (สแนป 50 มม. และชิดผนัง)</div>`; return; }
+  if (!it) { ed.innerHTML = `<div class="msg info">แตะเฟอร์นิเจอร์เพื่อเลือก แล้วกด ย้าย / ทำสำเนา / ลบ · เพิ่มชิ้นใหม่จากคลังแล้วคลิกตำแหน่งวาง (สแนป 50 มม. และชิดผนัง)</div>`; return; }
   const cat = byType(it.type), c = furn.check(it);
   const msgs = [
     ...c.collisions.map((n) => `<div class="msg bad">ชน: ${esc(n)}</div>`),
@@ -483,7 +499,7 @@ function renderEditor() {
 </div>
     <div class="row"><button data-a="rl">⟲ 90°</button><button data-a="rr">⟳ 90°</button>
       <input type="range" min="0" max="359" step="1" data-k="rot" value="${Math.round(it.rot)}"><span class="fld" id="rotV">${Math.round(it.rot)}°</span></div>
-    <div class="row"><button data-a="dup">ทำสำเนา</button><button data-a="del" style="color:var(--warn)">ลบ</button></div>
+    <div class="row"><button data-a="move">ย้าย</button><button data-a="dup">ทำสำเนา</button><button data-a="del" style="color:var(--warn)">ลบ</button></div>
     ${msgs}
   </div>`;
 }
@@ -500,7 +516,8 @@ $('#editor').addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest('button')?.dataset.a, it = furn.byId(furn.selected); if (!a || !it) return;
   if (a === 'rl' || a === 'rr') rotateSel(a === 'rr' ? 90 : -90);
   if (a === 'del') { furn.remove(it.id); renderRoomPanel(); }
-  if (a === 'dup') { const n = furn.add(it.type, it.room, [it.x + 300, it.y + 300]); furn.update(n.id, { w: it.w, d: it.d, h: it.h, rot: it.rot, color: it.color, count: it.count, z: it.z }); select(n.id); }
+  if (a === 'move') startPlace({ kind: 'move', id: it.id });
+  if (a === 'dup') startPlace({ kind: 'dup', id: it.id });
 });
 function rotateSel(deg: number) {
   const it = furn.byId(furn.selected); if (!it) return;
@@ -562,7 +579,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); furn.redo(); renderRoomPanel(); return; }
   if (S.view === 'walk') { if (k === 'escape') setView('iso'); return; }
   const it = furn.byId(furn.selected);
-  if (k === 'escape') { select(null); setMeasure(false); }
+  if (k === 'escape') { if (place) { endPlace(); return; } select(null); setMeasure(false); }
   if (k === 'm') setMeasure(!S.measure);
   if (k === 'i' && !it) { setIso(!S.iso); return; }
   if (!it) return;
