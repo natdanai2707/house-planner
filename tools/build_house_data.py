@@ -275,8 +275,8 @@ STAIR = {
         {"id": "f2", "from_level": 760, "to_level": 2560, "risers": 10, "dir": "+x", "rect": [7240, 8400, 9580, 9500], "width": 1100, "conf": "scaled"},
         {"id": "f3", "from_level": 2560, "to_level": 3280, "risers": 4, "dir": "+y", "rect": [9600, 9600, 10700, 10300], "conf": "scaled",
          "note": "ชานพักขึ้นชั้นลอย ลูกนอน 0.26"},
-        {"id": "f4", "from_level": 3280, "to_level": 4000, "risers": 4, "dir": "-y", "rect": [5500, 8650, 6550, 9650], "width": 1050, "conf": "estimate",
-         "note": "ชั้นลอยขึ้นชั้น 2 ลูกนอน 0.30 (ตำแหน่งจาก A-13)"},
+        {"id": "f4", "from_level": 3280, "to_level": 4000, "risers": 4, "dir": "-y", "rect": [5400, 8650, 6500, 9650], "width": 1100, "conf": "scaled",
+         "note": "ชั้นลอยขึ้นชั้น 2 ลูกนอน 0.30 ตามแบบ A-13 ห่างผนัง 0.50 กว้าง 1.10; ตู้ขาวแบบ 13 (ลึก 600) กินความกว้างบันไดด้านผนัง 100 ช่วง y 9050-9650 ตามที่เจ้าของบ้านตัดสิน"},
     ],
     "landings": [
         {"level": 760, "rect": [6040, 8400, 7240, 9500]},
@@ -292,9 +292,9 @@ VOIDS = [
 ]
 RAILINGS = [
     {"id": "rail_void_w", "floor": "FL2", "path": [[6550, 6700], [6550, 8650]], "height": 900, "type": "steel_flat_bar", "src": "A-13, A-40", "conf": "estimate"},
-    {"id": "rail_mezz_stair", "floor": "MEZZ", "path": [[6550, 9650], [9580, 9650]], "height": 900, "type": "timber_slat",
-     "src": "A-13, render 10", "conf": "estimate", "note": "render 10 ราวระแนงไม้; เว้นช่องบันได f4 (x 5500-6550) ที่ขึ้นชั้น 2 และตู้ขาวแบบ 13 (x 4901-5501)"},
-    {"id": "rail_f4_e", "floor": "MEZZ", "path": [[6550, 9650], [6550, 8650]], "height": 900, "type": "timber_slat",
+    {"id": "rail_mezz_stair", "floor": "MEZZ", "path": [[6500, 9650], [9580, 9650]], "height": 900, "type": "timber_slat",
+     "src": "A-13, render 10", "conf": "estimate", "note": "render 10 ราวระแนงไม้; เว้นช่องบันได f4 (x 5400-6500) ที่ขึ้นชั้น 2 และตู้ขาวแบบ 13 (x 4901-5501)"},
+    {"id": "rail_f4_e", "floor": "MEZZ", "path": [[6500, 9650], [6500, 8650]], "height": 900, "type": "timber_slat",
      "src": "render 10", "conf": "estimate", "note": "ราวข้างบันไดชั้นลอยขึ้นชั้น 2 ด้านช่องโล่ง"},
     {"id": "rail_balcony_n", "floor": "FL2", "path": [[50, 1500], [7250, 1500]], "height": 900, "type": "steel_flat_bar",
      "spec": "เหล็กแบน 75x6 / 50x6 @0.12/0.07", "src": "A-42"},
