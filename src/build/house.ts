@@ -563,13 +563,24 @@ function leanTo(B: Builder, c: any, colliders: Collider[]) {
   };
   const R = (a: number, b: number, c2: number, d: number): XY[] => [[a, b], [c2, b], [c2, d], [a, d]];
   sloped(c.polygon, 100, 112, mat('acrylic'));
+  // frame follows the outline, so an L-shaped sheet stays one continuous plane
+  const poly: XY[] = c.polygon, inside = (x: number, y: number) => pointInPoly(x, y, poly);
+  const spanAt = (x: number): [number, number] | null => {
+    const ys: number[] = [];
+    for (let i = 0; i < poly.length; i++) { const [a, b] = [poly[i], poly[(i + 1) % poly.length]]; if (a[1] === b[1] && x >= Math.min(a[0], b[0]) && x <= Math.max(a[0], b[0])) ys.push(a[1]); }
+    return ys.length ? [Math.min(...ys), Math.max(...ys)] : null;
+  };
+  for (let i = 0; i < poly.length; i++) {
+    const [a, b] = [poly[i], poly[(i + 1) % poly.length]];
+    if (a[1] === b[1]) { const lo = Math.min(a[0], b[0]), hi = Math.max(a[0], b[0]), up = inside((lo + hi) / 2, a[1] - 40); sloped(up ? R(lo, a[1] - 80, hi, a[1]) : R(lo, a[1], hi, a[1] + 80), 0, 100, steel); }
+    else { const lo = Math.min(a[1], b[1]), hi = Math.max(a[1], b[1]), left = inside(a[0] - 25, (lo + hi) / 2); sloped(left ? R(a[0] - 50, lo, a[0], hi) : R(a[0], lo, a[0] + 50, hi), 0, 100, steel); }
+  }
   const n = Math.max(1, Math.round((x1 - x0) / (c.frame?.rafter_step ?? 1000)));
-  for (let i = 0; i <= n; i++) { const x = Math.min(x1 - 50, Math.max(x0, x0 + ((x1 - x0) * i) / n - 25)); sloped(R(x, y0, x + 50, y1), 0, 100, steel); }
-  sloped(R(x0, y0, x1, y0 + 80), 0, 100, steel); sloped(R(x0, y1 - 80, x1, y1), 0, 100, steel);
+  for (let i = 1; i < n; i++) { const x = x0 + ((x1 - x0) * i) / n, sp = spanAt(x); if (sp) sloped(R(x - 25, sp[0], x + 25, sp[1]), 0, 100, steel); }
   // gutter on the low edge (y0 side if that is lower)
   const low = slopeZ({ ...s, max: undefined }, y0) < slopeZ({ ...s, max: undefined }, y1) ? y0 : y1, zl = slopeZ({ ...s, max: undefined }, low);
   const gy0 = low === y0 ? y0 - (c.gutter ?? 120) : y1, gy1 = gy0 + (c.gutter ?? 120), gm = mat('metal:#8d8f91');
-  B.box(lay, gm, x0, gy0, zl - 30, x1, gy0 + 10, zl + 110); B.box(lay, gm, x0, gy1 - 10, zl - 30, x1, gy1, zl + 110); B.box(lay, gm, x0, gy0, zl - 40, x1, gy1, zl - 30);
+  if (c.gutter !== 0) { B.box(lay, gm, x0, gy0, zl - 30, x1, gy0 + 10, zl + 110); B.box(lay, gm, x0, gy1 - 10, zl - 30, x1, gy1, zl + 110); B.box(lay, gm, x0, gy0, zl - 40, x1, gy1, zl - 30); }
   for (const [cx, cy] of c.rain_chain ?? []) for (let z = 320; z < zl - 40; z += 110) B.box(lay, gm, cx - 30, cy - 30, z, cx + 30, cy + 30, z + 70);
   for (const [px, py] of c.frame?.posts ?? []) {
     B.box(lay, steel, px - 50, py - 50, 200, px + 50, py + 50, slopeZ(s, py));
