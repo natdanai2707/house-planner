@@ -89,9 +89,9 @@ PLACE = {
               "up", "up_niche", "up_d1", "up_d2", "up_d3", "up_fill", "up_top"],
         replaces=["bi_br3_wardrobe"]),
     "08-fl2-master-bed-wall": dict(
-        room="fl2_bedroom3", origin=[100, 6800], right=[0, -1], avail=[203, 4300],
-        wall="ผนังตะวันตก fl2_w10 (หน้า x 100) y 6597 ถึง 2500 (กระจก D13); จัดช่องกระจก 600 ตรงหน้าต่าง W7 (y 5300-5900); แผง 900 ซ้ายเกินมุมห้อง 203",
-        finish={"g600_glass": "glass_clear"},
+        room="fl2_bedroom3", origin=[100, 7000], right=[0, -1], avail=[403, 4500],
+        wall="ผนังตะวันตก fl2_w10 (หน้า x 100) y 6597 ถึง 2500 (กระจก D13); ทั้งชุดเลื่อนใต้ 200 เว้นที่ม่านหน้า D13 (ปลายเหนือ y 3000); ช่อง 600 ตรงหน้าต่าง W7 (y 5500-6100 ตามภาพหน้างาน); แผง 900 ซ้ายเกินมุมห้อง 403",
+        drop=["g600_glass", "g600_stile"],  # site photo: the 600 bay is window W7 itself in a wood-lined niche, no cabinet door
         replaces=["bi_br3_bed", "bi_br3_headboard"]),
     "09-fl2-bedroom2-glass-wardrobe": dict(
         room="fl2_bedroom2", origin=[100, 12750], right=[0, -1], avail=[0, 1050],

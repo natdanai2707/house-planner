@@ -165,6 +165,8 @@ export function buildHouse(): HouseBuild {
   }
   for (const p of wallPieces) {
     p.z1 = Math.min(p.z1, underMezzTop(p.fg, p.rect));
+    // FL1 wall tops under an FL2 room sat flush with its floor (+4.00) and z-fought as white streaks: tuck them 10 below
+    if (p.fg === 'FL1' && p.z1 >= 4000 && roomAt((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2, ['FL2', 'MEZZ'])) p.z1 = 3990;
     if (p.z1 - p.z0 < 20) continue;
     const [x0, y0, x1, y1] = p.rect;
     const lay = `${p.fg}|walls`;

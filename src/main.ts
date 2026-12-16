@@ -132,7 +132,7 @@ function applyVisibility() {
     if (fl === 'SITE') v = S.site || S.view === 'walk';
     if (cat === 'builtins') v &&= S.builtins;
     if (cat === 'dressings') v &&= S.curtains;
-    if (cat === 'ceiling') v &&= S.view === 'walk';
+    if (cat === 'ceiling') v &&= S.view !== 'plan'; // faces down only (FrontSide): seen from inside, culled from above
     if (cat === 'exterior' && S.view === 'plan' && fl !== 'FL1') v &&= S.floor !== 'FL1';
     g.visible = v;
   }

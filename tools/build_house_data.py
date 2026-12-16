@@ -124,6 +124,11 @@ WALLS = load_walls("FL1", "walls-fl1-snapped.json") + load_walls("FL2", "walls-f
 # hatch-tracing artefacts: fl2_w48 is the "ขึ้น" arrow crossing a tread line of the mezzanine stair on A-13, not a wall
 DROP_WALLS = {"fl2_w48"}
 WALLS = [w for w in WALLS if w["id"] not in DROP_WALLS]
+# W7 follows the 08 window bay (set shifted 200 S for curtain room at D13, site photo); close the gaps either side of W7
+WALL_FIX = {"fl2_w10": [-100, 2480, 100, 5500], "fl2_w23": [-100, 6100, 100, 6500]}
+for w in WALLS:
+    if w["id"] in WALL_FIX:
+        w["rect"] = WALL_FIX[w["id"]]; w["thk"] = 200
 WALLS += [
     {"id": "fl1_breeze", "floor": "FL1", "rect": [7700, 400, 7900, 2300], "orient": "v", "thk": 200, "base": 300, "top": 4000,
      "type": "breeze_block", "finish": "wall-3 บล็อกช่องลม ALH 29x9 หนา 9 ซม.", "src": "A-12, A-03", "conf": "scaled",
@@ -252,7 +257,7 @@ OPENINGS = [
     # ---- FL2 windows ----
     O("fl2_w6_bath3", "W6", "FL2", [-100, 10400, 100, 10900], 3970 + 1800, 3970 + 2300, "awning", "A-35, A-13",
       width_schedule=500, height_schedule=500, frame=FRAME_ALU, glass="ฝ้า"),
-    O("fl2_w7", "W7", "FL2", [-100, 5300, 100, 5900], 4250, 6250, "awning+fixed", "A-35, A-13",
+    O("fl2_w7", "W7", "FL2", [-100, 5500, 100, 6100], 4250, 6250, "awning+fixed", "A-35, A-13",
       width_schedule=600, height_schedule=2000, frame=FRAME_ALU),
     O("fl2_w8", "W8", "FL2", [7800, 1050, 8000, 2350], 4220, 6220, "awning+fixed", "A-35, A-13",
       width_schedule=1300, height_schedule=2000, frame=FRAME_ALU, glass="ฝ้า", note="ตารางระบุ 'ห้องน้ำ 5' แต่อยู่ห้องน้ำ 4 โซนอ่าง"),
@@ -442,7 +447,7 @@ FURNITURE = [
     F("ff_br2_desk_chair", "fl2_bedroom2", "chair", [3750, 9800, 4250, 10320], 800, "render 17, 19 (โต๊ะแบบ 11)", facing="north"),
     F("ff_mezz_armchair", "mz_study", "armchair_wood", [7350, 10000, 8150, 10720], 800, "render 10 อาร์มแชร์โครงไม้ หันไปทางทิศตะวันออก", facing="east"),
     # bedding on the built-in bed platforms (drawings 08 and 12; platform top +0.35): renders 12, 13, 18 show made beds
-    F("ff_br3_bedding", "fl2_bedroom3", "bedding", [200, 3225, 2200, 5025], 350, "render 12, 13 บนฐานเตียงแบบ 08", headboard="west", elev=350),
+    F("ff_br3_bedding", "fl2_bedroom3", "bedding", [200, 3425, 2200, 5225], 350, "render 12, 13 บนฐานเตียงแบบ 08 (ชุดเลื่อนใต้ 200)", headboard="west", elev=350),
     F("ff_br2_bedding", "fl2_bedroom2", "bedding", [2560, 10697, 4560, 12297], 350, "render 18, 20 บนฐานเตียงแบบ 12", headboard="east", elev=350),
 ]
 
