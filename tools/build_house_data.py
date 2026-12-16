@@ -143,7 +143,7 @@ for i, r in enumerate([[-100, 10197, 100, 10400], [-100, 10900, 100, 12600], [-1
     WALLS.append({"id": f"fl2_wx{i}", "floor": "FL2", "rect": r, "orient": "v", "thk": 200, "base": WALL_BASE["FL2"],
                   "top": WALL_TOP["FL2"], "type": "brick", "src": "A-13 (เพิ่มจากการตรวจช่องผนัง)", "conf": "scaled"})
 WALLS += [
-    {"id": "fl1_w_landing_w", "floor": "FL1", "rect": [5980, 8700, 6060, 9550], "orient": "v", "thk": 80, "base": 400, "top": 4000,
+    {"id": "fl1_w_landing_w", "floor": "FL1", "rect": [5980, 8700, 6060, 9550], "orient": "v", "thk": 80, "base": 400, "top": 3080,
      "type": "brick", "src": "A-12 (เส้นกรอบ W1 รูปตัว L รอบชานพัก)", "conf": "scaled",
      "note": "ด้านชานพักบันไดติดชานหน้าประตู: ผนังล่าง กระจกบน (เจ้าของบ้าน) เดิมไม่มีผนัง เปิดโล่ง"},
     # ---- laundry extension (owner): RC walls on 3 sides, up to the acrylic roof ----
@@ -327,8 +327,8 @@ RAILINGS = [
     {"id": "rail_void_w", "floor": "FL2", "path": [[6550, 6700], [6550, 8650]], "height": 900, "type": "steel_flat_bar", "src": "A-13, A-40", "conf": "estimate"},
     {"id": "rail_mezz_stair", "floor": "MEZZ", "path": [[6500, 9650], [9580, 9650]], "height": 900, "type": "timber_slat",
      "src": "A-13, render 10", "conf": "estimate", "note": "render 10 ราวระแนงไม้; เว้นช่องบันได f4 (x 5400-6500) ที่ขึ้นชั้น 2 และตู้ขาวแบบ 13 (x 4901-5501)"},
-    {"id": "rail_f4_e", "floor": "MEZZ", "path": [[6500, 9650], [6500, 8650]], "height": 900, "type": "timber_slat",
-     "src": "render 10", "conf": "estimate", "note": "ราวข้างบันไดชั้นลอยขึ้นชั้น 2 ด้านช่องโล่ง"},
+    {"id": "rail_f4_e", "floor": "MEZZ", "path": [[6500, 9650], [6500, 8650]], "height": 900, "type": "timber_slat", "base_levels": [3280, 4000],
+     "src": "render 10", "conf": "estimate", "note": "ราวข้างบันไดชั้นลอยขึ้นชั้น 2 ด้านช่องโล่ง ไต่ตามความชันบันไดจนสุดบันไดที่ชั้น 2 ต่อกับราวช่องโล่งชั้น 2 (เจ้าของบ้าน เทียบ render 10)"},
     {"id": "rail_balcony_n", "floor": "FL2", "path": [[50, 1500], [7250, 1500]], "height": 900, "type": "steel_flat_bar",
      "spec": "เหล็กแบน 75x6 / 50x6 @0.12/0.07", "src": "A-42"},
     {"id": "rail_balcony_sw", "floor": "FL2", "path": [[0, 13800], [4750, 13800]], "height": 900, "type": "acrylic_panel",

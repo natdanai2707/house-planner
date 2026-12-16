@@ -110,6 +110,8 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
   const E = u.elements;
   const niches = E.filter((e) => e.type === 'open_niche').map(el3);
   const sinks = E.filter((e) => e.type === 'sink').map(el3);
+  // worktops sit in the carcass volume: carve them out so the top face never z-fights with the carcass top
+  const tops = E.filter((e) => e.type === 'top').map(el3);
   // fronts and panels set into a carcass: carve them out so their faces do not z-fight with the carcass front
   const inset = E.filter((e) => ['door', 'drawer', 'glass_door', 'appliance', 'panel', 'mirror'].includes(e.type)).map(el3);
   const black = mat('black');
@@ -127,7 +129,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
       // eslint-disable-next-line no-fallthrough
       case 'carcass': case 'panel': case 'top': case 'toe_kick': case 'bed_platform': case 'headboard': {
         let pieces: B3[] = [b];
-        if (e.type === 'carcass') for (const n of [...niches, ...inset]) pieces = pieces.flatMap((p) => sub(p, n));
+        if (e.type === 'carcass') for (const n of [...niches, ...inset, ...tops]) pieces = pieces.flatMap((p) => sub(p, n));
         if (e.type === 'carcass') for (const c of clear) pieces = pieces.flatMap((p) => sub(p, [c[0] + 15, c[1] - 15, c[2] + 15, c[3] - 15, e.d[0] + 18, c[5] + 1]));
         // a frame panel is opened by smaller fronts inside it, or by a recessed panel directly behind it (e.g. the TV niche)
         if (e.type === 'panel') for (const o of E) {
@@ -209,6 +211,19 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
         const metal = mat('metal:#c4c6c8'); const [u0, u1, z0, z1, d0, d1] = b; const t = 2;
         box(metal, [u0, u1, z0, z0 + t, d0, d1]); box(metal, [u0, u0 + t, z0, z1, d0, d1]); box(metal, [u1 - t, u1, z0, z1, d0, d1]);
         box(metal, [u0, u1, z0, z1, d0, d0 + t]); box(metal, [u0, u1, z0, z1, d1 - t, d1]);
+        break;
+      }
+      case 'dish_rack': {
+        // stainless wire dish rack across an open niche: frame, cross wires, drip tray
+        const st = mat('metal:#c9cbcd'), [u0, u1, z0, z1, d0, d1] = b;
+        box(st, [u0, u1, z0, z0 + 15, d0, d1]);
+        for (let u = u0 + 20; u < u1 - 10; u += 35) box(st, [u - 2.5, u + 2.5, z0 + 15, z0 + 160, d1 - 6, d1 - 1]);
+        for (let u = u0 + 20; u < u1 - 10; u += 35) box(st, [u - 2.5, u + 2.5, z0 + 15, z0 + 120, d0 + 1, d0 + 6]);
+        for (let dd = d0 + 30; dd < d1 - 20; dd += 30) box(st, [u0, u1, z0 + 15, z0 + 20, dd - 2, dd + 2]);
+        for (const zz of [z0 + 160, z1 - 15]) box(st, [u0, u1, zz - 5, zz, d1 - 8, d1]);
+        box(st, [u0, u0 + 10, z0, z1, d0, d1]); box(st, [u1 - 10, u1, z0, z1, d0, d1]);
+        const z2 = z0 + Math.round((z1 - z0) * 0.6);
+        for (let u = u0 + 25; u < u1 - 10; u += 50) box(st, [u - 2.5, u + 2.5, z2, z2 + 5, d0, d1]);
         break;
       }
       case 'socket': box(mat('plain:#f2f2f0'), b); break;

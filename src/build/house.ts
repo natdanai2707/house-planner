@@ -93,6 +93,16 @@ export function buildHouse(): HouseBuild {
     const [x0, y0, x1, y1] = f.rect;
     B.add(`${f.floor}|floor`, fm, prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), f.top - (fg === 'FL1' ? 400 : 200), f.top));
   }
+  // door thresholds: room floors stop at the wall line, so the floor under a door leaf (wall thickness) was missing
+  // and walk mode found no ground there; fill it at the door's sill level
+  for (const o of H.openings) {
+    if (!/swing|slide|pocket|bifold/.test(o.operation) || o.operation === 'slide_partition') continue;
+    const lvl = Math.min(...H.rooms.filter((r) => r.floor === o.floor || floorGroup(r.floor) === floorGroup(o.floor)).map((r) => Math.abs(r.level - o.sill)));
+    if (lvl > 60) continue; // a window-door with a raised sill
+    const [x0, y0, x1, y1] = o.rect, lay = `${o.floor}|floor`;
+    B.box(lay, mat('stone:#d9d4ca'), x0, y0, o.sill - 150, x1, y1, o.sill);
+    walkLayers.add(lay);
+  }
   for (const r of H.rooms) {
     const fg = floorGroup(r.floor);
     const thick = fg === 'FL1' ? 400 : 200;
@@ -150,7 +160,14 @@ export function buildHouse(): HouseBuild {
   };
   for (const w of H.walls) {
     const fg = floorGroup(w.floor);
-    const base = WALL_BASE[fg], top = capOf(w, fg);
+    let base = WALL_BASE[fg]; const top = capOf(w, fg);
+    // FL2-group walls that enclose the mezzanine start under its slab, not at +3.90 (else a 0.6 m slot opens to outside)
+    if (fg === 'FL2') {
+      const [rx0, ry0, rx1, ry1] = w.rect, cx = (rx0 + rx1) / 2, cy = (ry0 + ry1) / 2, v = w.orient === 'v';
+      const probes: XY[] = v ? [[rx0 - 150, cy], [rx1 + 150, cy]] : [[cx, ry0 - 150], [cx, ry1 + 150]];
+      const mz = H.rooms.filter((r) => r.floor === 'MEZZ' && probes.some(([px, py]) => pointInPoly(px, py, r.polygon)));
+      if (mz.length) base = Math.min(base, ...mz.map((r) => r.level - 200));
+    }
     const [x0, y0, x1, y1] = w.rect;
     const vert = w.orient === 'v';
     const [a0, a1] = vert ? [y0, y1] : [x0, x1];
@@ -226,11 +243,18 @@ export function buildHouse(): HouseBuild {
   }
 
   // ---------- columns & beams ----------
+  // faces of the frame that look outside take the exterior paint (they read as part of the facade, not white bands)
+  const extFaces = (r: Rect, floor: string, inner: THREE.Material) => {
+    const fl = searchFloors(floorGroup(floor)), ext = mat('paint:' + P.ext_wall.hex, { wall: true });
+    const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+    const f = (x: number, y: number) => { const rm = roomAt(x, y, fl); return rm && rm.ceiling_height && H.materials.per_room[rm.id]?.wall !== 'ext_wall' ? inner : ext; };
+    return { px: f(r[2] + 150, cy), nx: f(r[0] - 150, cy), py: f(cx, r[3] + 150), ny: f(cx, r[1] - 150) };
+  };
   for (const c of H.columns) {
     const [x, y] = c.center, [w, d] = c.size;
     const top = c.floor === 'FL1' ? 3900 : 7200;
     const rect: Rect = [x - w / 2, y - d / 2, x + w / 2, y + d / 2];
-    B.box(`${c.floor}|structure`, mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0], rect[1], c.base, rect[2], rect[3], top);
+    B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, mat('paint:' + P.wall_interior.hex, { wall: true })), mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0], rect[1], c.base, rect[2], rect[3], top);
     colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: c.base, z1: top });
   }
   for (const b of H.beams) {
@@ -258,8 +282,11 @@ export function buildHouse(): HouseBuild {
       if (k === k0) continue;
       if (k0 > 0) {
         const top = k0, bot = top - (b.top - b.bottom);
-        if (along) B.box(`${b.floor}|structure`, mat('paint:' + P.ceiling.hex), x0 + s0, y0, bot, x0 + Math.min(s, L), y1, top);
-        else B.box(`${b.floor}|structure`, mat('paint:' + P.ceiling.hex), x0, y0 + s0, bot, x1, y0 + Math.min(s, L), top);
+        const r: Rect = along ? [x0 + s0, y0, x0 + Math.min(s, L), y1] : [x0, y0 + s0, x1, y0 + Math.min(s, L)];
+        const cm = mat('paint:' + P.ceiling.hex), fm = extFaces(r, b.floor, cm);
+        // a beam whose side is outside is a facade band: paint the whole beam (soffit too) the exterior colour
+        const outside = Object.values(fm).some((m) => m !== cm);
+        B.boxM(`${b.floor}|structure`, fm, outside ? mat('paint:' + P.ext_wall.hex, { wall: true }) : cm, r[0], r[1], bot, r[2], r[3], top);
       }
       if (end) break;
       s0 = s; k0 = k;
@@ -302,7 +329,16 @@ export function buildHouse(): HouseBuild {
       const dir: XY = [(p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L];
       const at = (s: number): XY => [p0[0] + dir[0] * s, p0[1] + dir[1] * s];
       const bronze = mat('metal:' + P.frame_bronze.hex);
-      if (r.type === 'timber_slat') {
+      const bl = (r as any).base_levels as [number, number] | undefined;
+      if (r.type === 'timber_slat' && bl) {
+        // raking rail beside a stair: slats stand on the treads' nosing line, top rail follows the pitch
+        const wood = mat('wood:' + P.wood_oak.hex), bz = (s: number) => bl[0] + ((bl[1] - bl[0]) * s) / L;
+        for (let s = 0; s <= L; s += 110) B.bar(lay, wood, at(s), at(Math.min(L, s + 40)), 40, bz(s) - 60, bz(s) + r.height);
+        const dz = bl[1] - bl[0], g = new THREE.BoxGeometry(Math.hypot(L, dz) * M, 0.04, 0.06);
+        g.rotateZ(Math.atan2(dz, L)); g.rotateY(-Math.atan2(dir[1], dir[0]));
+        g.translate(((p0[0] + p1[0]) / 2) * M, ((bl[0] + bl[1]) / 2 + r.height - 20) * M, ((p0[1] + p1[1]) / 2) * M);
+        B.add(lay, wood, g);
+      } else if (r.type === 'timber_slat') {
         for (let s = 0; s <= L; s += 110) B.bar(lay, mat('wood:' + P.wood_oak.hex), at(s), at(Math.min(L, s + 40)), 40, base, z1);
         B.bar(lay, mat('wood:' + P.wood_oak.hex), p0, p1, 60, z1 - 40, z1);
       } else if (r.type === 'acrylic_panel') {
