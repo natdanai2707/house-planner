@@ -141,9 +141,16 @@ export function buildHouse(): HouseBuild {
   // ---------- walls (cut by openings) ----------
   const opsByFloor = (fg: string) => H.openings.filter((o) => floorGroup(o.floor) === fg);
   const wallPieces: { fg: string; rect: Rect; z0: number; z1: number; id: string; type: string }[] = [];
+  // a wall may stop lower than the storey (extension walls under a canopy): its own `top`
+  const capOf = (w: any, fg: string) => Math.min(WALL_TOP[fg], w.top ?? Infinity);
+  const openingCap = (o: Opening) => {
+    const fg = floorGroup(o.floor);
+    const hit = H.walls.filter((w) => floorGroup(w.floor) === fg && overlap(w.rect[0] - 1, w.rect[2] + 1, o.rect[0], o.rect[2]) > 1 && overlap(w.rect[1] - 1, w.rect[3] + 1, o.rect[1], o.rect[3]) > 1);
+    return hit.length ? Math.max(...hit.map((w) => capOf(w, fg))) : WALL_TOP[fg];
+  };
   for (const w of H.walls) {
     const fg = floorGroup(w.floor);
-    const base = WALL_BASE[fg], top = WALL_TOP[fg];
+    const base = WALL_BASE[fg], top = capOf(w, fg);
     const [x0, y0, x1, y1] = w.rect;
     const vert = w.orient === 'v';
     const [a0, a1] = vert ? [y0, y1] : [x0, x1];
@@ -164,7 +171,7 @@ export function buildHouse(): HouseBuild {
   for (const o of H.openings) {
     if (o.operation === 'open' && o.code !== 'OPEN') continue;
     const fg = floorGroup(o.floor);
-    const base = WALL_BASE[fg], top = WALL_TOP[fg];
+    const base = WALL_BASE[fg], top = openingCap(o);
     const [x0, y0, x1, y1] = o.rect;
     const vert = y1 - y0 > x1 - x0;
     const [A0, A1] = vert ? [x0, x1] : [y0, y1], [L0, L1] = vert ? [y0, y1] : [x0, x1];
@@ -195,7 +202,7 @@ export function buildHouse(): HouseBuild {
   for (const o of H.openings) {
     if (o.operation === 'open' && o.code !== 'OPEN') continue;
     const fg = floorGroup(o.floor);
-    const base = WALL_BASE[fg], top = WALL_TOP[fg];
+    const base = WALL_BASE[fg], top = openingCap(o);
     const r: Rect = [...o.rect] as Rect;
     const sillBase = o.floor === 'MEZZ' ? 3180 : base;
     if (o.sill - sillBase > 20) wallPieces.push({ fg, rect: r, z0: sillBase, z1: o.sill, id: o.id + '_sill', type: 'infill' });
@@ -351,7 +358,19 @@ export function buildHouse(): HouseBuild {
     g.computeVertexNormals();
     B.add('FL2|walls', mat('paint:' + P.ext_wall.hex, { wall: true }), g);
   }
-  for (const c of H.canopies) B.add(`ROOF|roof`, mat('roof'), prismFromShape(shapeFromPoly(c.polygon), c.level, c.level + 100));
+  for (const c of H.canopies as any[]) {
+    if (c.material !== 'acrylic') { B.add(`ROOF|roof`, mat('roof'), prismFromShape(shapeFromPoly(c.polygon), c.level, c.level + 100)); continue; }
+    // acrylic sheet on a steel frame: rafters across the depth, edge purlins, posts where no wall carries it
+    const [x0, y0, x1, y1] = polyBBox(c.polygon), z = c.level, steel = mat('metal:#3b3a38'), lay = 'ROOF|roof';
+    B.add(lay, mat('acrylic'), prismFromShape(shapeFromPoly(c.polygon), z + 100, z + 112));
+    B.box(lay, steel, x0, y0, z, x1, y0 + 100, z + 100); B.box(lay, steel, x0, y1 - 100, z, x1, y1, z + 100);
+    const step = c.frame?.rafter_step ?? 1000, n = Math.max(1, Math.round((x1 - x0) / step));
+    for (let i = 0; i <= n; i++) { const x = Math.min(x1 - 50, Math.max(x0, x0 + ((x1 - x0) * i) / n - 25)); B.box(lay, steel, x, y0, z + 20, x + 50, y1, z + 100); }
+    for (const [px, py] of c.frame?.posts ?? []) {
+      B.box(lay, steel, px - 50, py - 50, 200, px + 50, py + 50, z);
+      colliders.push({ kind: 'column', id: c.id + '_post', floor: 'FL1', rect: [px - 50, py - 50, px + 50, py + 50], z0: 200, z1: z });
+    }
+  }
   {
     const r = H.roof;
     const g = prismFromShape(shapeFromPoly(r.outline), 0, 150);

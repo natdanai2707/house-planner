@@ -78,6 +78,7 @@ export function mat(name: string, o: Opts = {}): THREE.Material {
       const g = P.glass_green;
       m = std({ color: g.hex, transparent: true, opacity: g.opacity ?? 0.3, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide }, 1, o); break;
     }
+    case 'acrylic': m = std({ color: '#eef3f2', transparent: true, opacity: 0.35, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide }, 1, o); break;
     case 'clearglass': m = std({ color: '#dfe8e6', transparent: true, opacity: 0.18, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }, 1, o); break;
     case 'mirror': m = std({ color: '#cfd6d8', roughness: 0.02, metalness: 0.95 }, 1, o); break;
     case 'fluted': {
