@@ -57,7 +57,7 @@ function lerpKey(e: number) {
   return { sunI: a.sunI + (b.sunI - a.sunI) * t, hemiI: a.hemiI + (b.hemiI - a.hemiI) * t, sun: col(a.sun, b.sun), sky: col(a.sky, b.sky), gnd: col(a.gnd, b.gnd), bg: col(a.bg, b.bg) };
 }
 
-/** Sun direction for local solar time `h` (hours) on day-of-year `doy`, plan north = -Z. */
+/** Sun direction for local solar time `h` (hours) on day-of-year `doy`, true north = +Z (plan y toward the road; owner: sheet is 180° from compass). */
 export function sunAt(h: number, doy: number) {
   const dec = -23.44 * (Math.PI / 180) * Math.cos(((2 * Math.PI) / 365) * (doy + 10));
   const ha = (15 * (h - 12)) * (Math.PI / 180);
@@ -65,7 +65,7 @@ export function sunAt(h: number, doy: number) {
   const el = Math.asin(se);
   let az = Math.acos(Math.min(1, Math.max(-1, (Math.sin(dec) - se * Math.sin(LAT)) / (Math.cos(el) * Math.cos(LAT)))));
   if (ha > 0) az = 2 * Math.PI - az;
-  const dir = new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
+  const dir = new THREE.Vector3(-Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el));
   return { el: (el * 180) / Math.PI, az: (az * 180) / Math.PI, dir };
 }
 

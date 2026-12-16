@@ -16,8 +16,8 @@ DOCS = os.path.join(ROOT, "docs", "builtins")
 
 PLACE = {
     "17-fl1-kitchen-sink-wall": dict(
-        room="fl1_kitchen", origin=[7999, 5248], right=[0, -1], avail=[0, 2750],
-        wall="ผนังครัวตะวันตก fl1_w09 (หน้า x 7999) ชิดผนังเหนือ (y 2498) เหลือ 149 ฝั่งใต้ติดผนังสั้น fl1_w11 (y 5397) (เจ้าของบ้าน)",
+        room="fl1_kitchen", origin=[7999, 5397], right=[0, -1], avail=[0, 2899],
+        wall="ผนังครัว fl1_w09 (หน้า x 7999) ชิดผนังสั้น fl1_w11 (y 5397); เหลือ 149 ที่ปลาย y 2498 = ฝั่งทิศใต้จริง (เจ้าของบ้าน; ทิศจริงกลับ 180° จากแผ่นแบบ)",
         replaces=["bi_kitchen_sink_run", "bi_kitchen_sink_uppers", "bi_kitchen_laundry"],
         finish={"backsplash": "cream"}),
     "18-fl1-dining-pantry-wall": dict(
@@ -29,8 +29,8 @@ PLACE = {
         wall="ผนังเบา fl1_w13 (หน้า y 6270) x 5690 (ขอบกระจก D6) ถึง x 3800",
         replaces=[]),
     "20-fl1-living-tv-wall": dict(
-        room="fl1_living", origin=[7680, 2500], right=[0, 1], avail=[0, 3010],
-        wall="ผนังเบา fl1_w03 (หน้า x 7680) y 2500 (กระจก D7) ถึง 5510 (ช่องเปิดไปโถง); ชิดฝั่งเหนือ เหลือ 260 ฝั่งใต้ไว้เก็บม่าน (เจ้าของบ้าน)",
+        room="fl1_living", origin=[7680, 2760], right=[0, 1], avail=[-260, 2750],
+        wall="ผนังเบา fl1_w03 (หน้า x 7680) y 2500 (กระจก D7) ถึง 5510 (ช่องเปิดไปโถง); ยึดปลาย y 5510 เหลือ 260 ติดกระจก D7 = ฝั่งทิศใต้จริง ไว้เก็บม่าน (เจ้าของบ้าน)",
         replaces=["bi_tv_wall_living", "bi_fluted_cab_living_n", "bi_fluted_cab_living_s"]),
     "13-mezzanine-study-wall": dict(
         room="mz_study", origin=[4901, 12250], right=[0, -1], avail=[0, 2560],
