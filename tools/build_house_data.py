@@ -310,8 +310,6 @@ RAILINGS = [
      "src": "A-13, render 10", "conf": "estimate", "note": "render 10 ราวระแนงไม้; เว้นช่องบันได f4 (x 5400-6500) ที่ขึ้นชั้น 2 และตู้ขาวแบบ 13 (x 4901-5501)"},
     {"id": "rail_f4_e", "floor": "MEZZ", "path": [[6500, 9650], [6500, 8650]], "height": 900, "type": "timber_slat",
      "src": "render 10", "conf": "estimate", "note": "ราวข้างบันไดชั้นลอยขึ้นชั้น 2 ด้านช่องโล่ง"},
-    {"id": "rail_f4_w", "floor": "FL2", "path": [[5400, 9050], [5400, 8700]], "height": 900, "type": "steel_flat_bar",
-     "src": "A-13 (ตรวจช่องผนัง)", "conf": "estimate", "note": "ขอบโถงชั้น 2 ส่วนต่อ x 4900-5400 ด้านบันได f4"},
     {"id": "rail_balcony_n", "floor": "FL2", "path": [[50, 1500], [7250, 1500]], "height": 900, "type": "steel_flat_bar",
      "spec": "เหล็กแบน 75x6 / 50x6 @0.12/0.07", "src": "A-42"},
     {"id": "rail_balcony_sw", "floor": "FL2", "path": [[0, 13800], [4750, 13800]], "height": 900, "type": "acrylic_panel",
