@@ -90,8 +90,11 @@ PLACE = {
         replaces=["bi_br3_wardrobe"]),
     "08-fl2-master-bed-wall": dict(
         room="fl2_bedroom3", origin=[100, 7000], right=[0, -1], avail=[403, 4500],
-        wall="ผนังตะวันตก fl2_w10 (หน้า x 100) y 6597 ถึง 2500 (กระจก D13); ทั้งชุดเลื่อนใต้ 200 เว้นที่ม่านหน้า D13 (ปลายเหนือ y 3000); ช่อง 600 ตรงหน้าต่าง W7 (y 5500-6100 ตามภาพหน้างาน); แผง 900 ซ้ายเกินมุมห้อง 403",
+        wall="ผนังตะวันตก fl2_w10 (หน้า x 100) y 6597 ถึง 2500 (กระจก D13); ทั้งชุดเลื่อนใต้ 200 เว้นที่ม่านหน้า D13 (ปลายเหนือ y 3000); ช่อง 600 ตรงหน้าต่าง W7 (y 5500-6100 ตามภาพหน้างาน); แผง 900 ซ้ายเกินมุมห้อง 200 (ตัดจาก 403 ให้โต๊ะ 1.20 ในซอกวางได้ ปลายใต้ y 6800)",
         drop=["g600_glass", "g600_stile"],  # site photo: the 600 bay is window W7 itself in a wood-lined niche, no cabinet door
+        # owner: the nook needs a free-standing 1200 desk on the west wall (y 8050 -> 6850, final render "corner desk");
+        # cut the 900 panel's overhang past the room corner from 403 to 200 so it stops at y 6800, slot stays on W7
+        trim={k: [200, 9999] for k in ("p900_ul", "p900_ll")},
         replaces=["bi_br3_bed", "bi_br3_headboard"]),
     "09-fl2-bedroom2-glass-wardrobe": dict(
         room="fl2_bedroom2", origin=[100, 12750], right=[0, -1], avail=[0, 1050],
@@ -154,6 +157,9 @@ def place_one(key, js, pl, src_els, anchor, suffix, wk):
             if e.get("handle") in HANDLE_ALIAS: e["handle"] = HANDLE_ALIAS[e["handle"]]
             if e["id"] in pl.get("finish", {}): e["finish"] = pl["finish"][e["id"]]
             for k in ("u", "z", "d"): e[k] = [float(e[k][0]), float(e[k][1])]
+            tr = pl.get("trim", {}).get(e["id"])
+            if tr:
+                e["u"] = [max(e["u"][0], tr[0]), min(e["u"][1], tr[1])]; e["note"] = (e.get("note") or "") + f" (ตัดเหลือ u {tr[0]}-{tr[1]})"
             if e["id"] in shift.get("ids", []): e["u"] = [e["u"][0] + shift["du"], e["u"][1] + shift["du"]]; e["note"] = (e.get("note") or "") + f" (เลื่อน {shift['du']} พ้นมุมตู้ผนังหลัง)"
             els.append(e)
         return {"id": "bu_" + key[:2] + suffix, "key": key + suffix, "room": pl["room"], "file": js["file"], "title": js["title"] + (f" ({wk})" if wk else ""),
