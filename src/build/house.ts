@@ -106,14 +106,14 @@ export function buildHouse(): HouseBuild {
     if (r.ceiling_height) {
       const g = new THREE.ShapeGeometry(shape); g.rotateX(Math.PI / 2); g.translate(0, (r.level + r.ceiling_height) * M, 0);
       if ((r as any).ceiling_follows_roof) {
-        // ceiling_height is taken at the room's north edge; it rises with the roof sheet toward the south
-        const yN = Math.min(...r.polygon.map((p) => p[1])), pos = g.getAttribute('position');
+        // ceiling_height is taken at the true-north edge (plan max y, the road side; sheet is 180° from compass)
+        const yN = Math.max(...r.polygon.map((p) => p[1])), pos = g.getAttribute('position');
         for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) + (roofZ(pos.getZ(i) / M) - roofZ(yN)) * M);
       }
       B.add(`${r.floor}|ceiling`, ceilingMat, g.toNonIndexed());
       // lowered ceiling zones (cover beams), with a fascia up to the main ceiling on the open edges
       const drops: { rect: Rect; height: number }[] = (r as any).ceiling_drops ?? [];
-      const yN = Math.min(...r.polygon.map((p) => p[1]));
+      const yN = Math.max(...r.polygon.map((p) => p[1]));
       const mainZ = (y: number) => r.level + r.ceiling_height! + ((r as any).ceiling_follows_roof ? roofZ(y) - roofZ(yN) : 0);
       for (const d of drops) {
         const [x0, y0, x1, y1] = d.rect, zd = r.level + d.height;
