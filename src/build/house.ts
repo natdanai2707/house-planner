@@ -96,7 +96,7 @@ export function buildHouse(): HouseBuild {
   // door thresholds: room floors stop at the wall line, so the floor under a door leaf (wall thickness) was missing
   // and walk mode found no ground there; fill it at the door's sill level
   for (const o of H.openings) {
-    if (!/swing|slide|pocket|bifold/.test(o.operation) || o.operation === 'slide_partition') continue;
+    if (!/swing|slide|pocket|bifold|open/.test(o.operation) || o.operation === 'slide_partition') continue;
     const lvl = Math.min(...H.rooms.filter((r) => r.floor === o.floor || floorGroup(r.floor) === floorGroup(o.floor)).map((r) => Math.abs(r.level - o.sill)));
     if (lvl > 60) continue; // a window-door with a raised sill
     const [x0, y0, x1, y1] = o.rect, lay = `${o.floor}|floor`;

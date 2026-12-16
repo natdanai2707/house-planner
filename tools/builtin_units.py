@@ -77,9 +77,9 @@ PLACE = {
         wall="ผนัง fl2_w20 (หน้า x 3590) เริ่ม y 5380 ปลายขวาชนตู้เสื้อผ้าแบบ 07 ที่ y 7397 (ผนังใต้ y 7997 ลบลึกตู้ 600)",
         replaces=["bi_br3_dresser"]),
     "06-fl2-master-corner-desk": dict(
-        room="fl2_bedroom3", walls={"back": {"origin": [1002, 8650], "right": [-1, 0]}, "right": {"origin": [-598, 8650], "right": [0, -1]}},
-        avail=[0, 1600], fit_u=[0, 1600],
-        wall="มุม nook ตะวันตกเฉียงใต้: ผนังหลัง = ผนังใต้ (หน้า y 8650) x 1002 ถึงผนังตะวันตก (x -598); ผนังขวา = ผนังตะวันตก fl2_w29 (หน้า x -598) จากมุม",
+        room="fl2_bedroom3", walls={"back": {"origin": [1699, 8650], "right": [-1, 0]}, "right": {"origin": [-598, 8650], "right": [0, -1]}},
+        avail=[0, 2297], fit_u=[0, 2297],
+        wall="มุม nook ตะวันตกเฉียงใต้: ผนังหลัง = ผนังใต้ (หน้า y 8650) เต็มช่วง x 1699 (ชิดข้างเสา/ผนังซอก) ถึงผนังตะวันตก (x -598) ตามภาพหน้างานห้องนอน 3; ผนังขวา = ผนังตะวันตก fl2_w29 (หน้า x -598) จากมุม",
         shift={"right": {"ids": ["r_upper", "r_band", "r_d1", "r_d2", "r_d3"], "du": 350}},
         replaces=["bi_br3_nook_closet", "bi_br3_desk"]),
     "07-fl2-master-wardrobe-curved-desk": dict(
