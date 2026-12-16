@@ -105,6 +105,11 @@ export function buildHouse(): HouseBuild {
     walkLayers.add(lay);
     if (r.ceiling_height) {
       const g = new THREE.ShapeGeometry(shape); g.rotateX(Math.PI / 2); g.translate(0, (r.level + r.ceiling_height) * M, 0);
+      if ((r as any).ceiling_follows_roof) {
+        // ceiling_height is taken at the room's north edge; it rises with the roof sheet toward the south
+        const yN = Math.min(...r.polygon.map((p) => p[1])), pos = g.getAttribute('position');
+        for (let i = 0; i < pos.count; i++) pos.setY(i, pos.getY(i) + (roofZ(pos.getZ(i) / M) - roofZ(yN)) * M);
+      }
       B.add(`${r.floor}|ceiling`, ceilingMat, g.toNonIndexed());
     }
   }

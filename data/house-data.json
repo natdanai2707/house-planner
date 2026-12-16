@@ -752,15 +752,17 @@
     ]
    ],
    "level": 3280,
-   "ceiling_height": 3520,
+   "ceiling_height": 4620,
    "floor_finish": 6,
    "ceiling_finish": 2,
    "src": "A-13",
    "conf": "scaled",
+   "note": "ฝ้า 4620 ที่ขอบเหนือ (เจ้าของบ้านยืนยัน = ตู้ 13) ลาดขึ้นตามหลังคาไปทางใต้ เดิม 3520",
    "dims_on_drawing": {
     "w": 5800,
     "d": 2550
-   }
+   },
+   "ceiling_follows_roof": true
   },
   {
    "id": "mz_balcony",
