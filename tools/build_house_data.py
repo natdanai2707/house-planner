@@ -141,6 +141,9 @@ for i, r in enumerate([[-100, 10197, 100, 10400], [-100, 10900, 100, 12600], [-1
     WALLS.append({"id": f"fl2_wx{i}", "floor": "FL2", "rect": r, "orient": "v", "thk": 200, "base": WALL_BASE["FL2"],
                   "top": WALL_TOP["FL2"], "type": "brick", "src": "A-13 (เพิ่มจากการตรวจช่องผนัง)", "conf": "scaled"})
 WALLS += [
+    {"id": "fl1_w_landing_w", "floor": "FL1", "rect": [5980, 8700, 6060, 9550], "orient": "v", "thk": 80, "base": 400, "top": 4000,
+     "type": "brick", "src": "A-12 (เส้นกรอบ W1 รูปตัว L รอบชานพัก)", "conf": "scaled",
+     "note": "ด้านชานพักบันไดติดชานหน้าประตู: ผนังล่าง กระจกบน (เจ้าของบ้าน) เดิมไม่มีผนัง เปิดโล่ง"},
     {"id": "fl1_breeze", "floor": "FL1", "rect": [7700, 400, 7900, 2300], "orient": "v", "thk": 200, "base": 300, "top": 4000,
      "type": "breeze_block", "finish": "wall-3 บล็อกช่องลม ALH 29x9 หนา 9 ซม.", "src": "A-12, A-03", "conf": "scaled",
      "note": "ผนังด้านตะวันตกของซักล้าง ความสูงเต็มชั้น (ประมาณ)"},
@@ -229,6 +232,8 @@ OPENINGS = [
     # ---- FL1 windows ----
     O("fl1_w1", "W1", "FL1", [6050, 9450, 7750, 9550], 760 + 900, 760 + 900 + 1230, "fixed", "A-33, A-12",
       width_schedule=1700, height_schedule=1230, frame=FRAME_ALU, glass="กระจกฝ้า", note="วัดสูงจากชานพัก +0.76"),
+    O("fl1_w1b", "W1", "FL1", [5980, 8750, 6060, 9450], 760 + 900, 760 + 900 + 1230, "fixed", "A-33, A-12",
+      width_schedule=700, height_schedule=1230, frame=FRAME_ALU, glass="กระจกฝ้า", note="W1 ด้านที่สอง (มุมตัว L) ฝั่งชานหน้าประตู วัดสูงจากชานพัก +0.76"),
     O("fl1_w2", "W2", "FL1", [2950, 13800, 3750, 13900], 650, 2650, "awning+fixed", "A-33, A-12",
       width_schedule=800, height_schedule=2000, frame=FRAME_ALU),
     O("fl1_w3", "W3", "FL1", [8050, 6550, 10250, 6650], 650, 2650, "fixed+awning", "A-33, A-12",

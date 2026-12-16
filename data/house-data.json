@@ -564,11 +564,11 @@
      8700
     ],
     [
-     6040,
+     5960,
      8700
     ],
     [
-     6040,
+     5960,
      9600
     ],
     [
@@ -589,7 +589,7 @@
    "name": "ชานพักบันได +0.76",
    "polygon": [
     [
-     6040,
+     6060,
      8400
     ],
     [
@@ -601,7 +601,7 @@
      9500
     ],
     [
-     6040,
+     6060,
      9500
     ]
    ],
@@ -3620,6 +3620,24 @@
    "conf": "scaled"
   },
   {
+   "id": "fl1_w_landing_w",
+   "floor": "FL1",
+   "rect": [
+    5980,
+    8700,
+    6060,
+    9550
+   ],
+   "orient": "v",
+   "thk": 80,
+   "base": 400,
+   "top": 4000,
+   "type": "brick",
+   "src": "A-12 (เส้นกรอบ W1 รูปตัว L รอบชานพัก)",
+   "conf": "scaled",
+   "note": "ด้านชานพักบันไดติดชานหน้าประตู: ผนังล่าง กระจกบน (เจ้าของบ้าน) เดิมไม่มีผนัง เปิดโล่ง"
+  },
+  {
    "id": "fl1_breeze",
    "floor": "FL1",
    "rect": [
@@ -4874,6 +4892,27 @@
    "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
    "glass": "กระจกฝ้า",
    "note": "วัดสูงจากชานพัก +0.76"
+  },
+  {
+   "id": "fl1_w1b",
+   "code": "W1",
+   "floor": "FL1",
+   "rect": [
+    5960,
+    8750,
+    6059,
+    9450
+   ],
+   "sill": 1660,
+   "head": 2890,
+   "operation": "fixed",
+   "src": "A-33, A-12",
+   "conf": "scaled",
+   "width_schedule": 700,
+   "height_schedule": 1230,
+   "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
+   "glass": "กระจกฝ้า",
+   "note": "W1 ด้านที่สอง (มุมตัว L) ฝั่งชานหน้าประตู วัดสูงจากชานพัก +0.76"
   },
   {
    "id": "fl1_w2",
@@ -8026,9 +8065,9 @@
       0.0,
       500.0
      ],
-     "finish": "dark_wood",
+     "finish": "light_wood",
      "src": "ประมาณ",
-     "note": "มุมหน้าขวาโค้ง r~187; ขอบหน้าไม้อ่อน"
+     "note": "มุมหน้าขวาโค้ง r~187; ขอบหน้าไม้อ่อน | ไม่ใช่สีดำ (เจ้าของบ้าน)"
     },
     {
      "id": "base_end",
@@ -8485,9 +8524,9 @@
       0.0,
       550.0
      ],
-     "finish": "dark_wood",
+     "finish": "white",
      "src": "แบบ",
-     "note": "ด้านข้างไม้เข้ม หน้าขาว"
+     "note": "ด้านข้างไม้เข้ม หน้าขาว | ไม่ใช่สีดำ (เจ้าของบ้าน)"
     },
     {
      "id": "ped_l_plinth",
@@ -8661,8 +8700,9 @@
       0.0,
       550.0
      ],
-     "finish": "dark_wood",
-     "src": "แบบ"
+     "finish": "white",
+     "src": "แบบ",
+     "note": "ไม่ใช่สีดำ (เจ้าของบ้าน)"
     },
     {
      "id": "ped_r_plinth",
@@ -8758,9 +8798,9 @@
       0.0,
       550.0
      ],
-     "finish": "dark_wood",
+     "finish": "light_wood",
      "src": "คำนวณ",
-     "note": "มุมหน้าซ้ายโค้ง r~150; ขอบไม้อ่อน"
+     "note": "มุมหน้าซ้ายโค้ง r~150; ขอบไม้อ่อน | ไม่ใช่สีดำ (เจ้าของบ้าน)"
     },
     {
      "id": "tray",
@@ -9187,9 +9227,9 @@
       0.0,
       600.0
      ],
-     "finish": "dark_wood",
+     "finish": "light_wood",
      "src": "แบบ",
-     "note": "ขอบไม้อ่อน; ลึก 600 มาตรฐาน"
+     "note": "ขอบไม้อ่อน; ลึก 600 มาตรฐาน | ไม่ใช่สีดำ (เจ้าของบ้าน)"
     },
     {
      "id": "b_dr1",
@@ -13996,7 +14036,7 @@
     },
     {
      "id": "ds_top",
-     "name": "ท็อปโต๊ะเครื่องแป้งสีเข้ม ปลายขวาโค้ง",
+     "name": "ท็อปโต๊ะเครื่องแป้ง ปลายขวาโค้ง",
      "type": "top",
      "u": [
       1900.0,
@@ -14010,8 +14050,8 @@
       0.0,
       500.0
      ],
-     "finish": "dark_wood",
-     "note": "สูง 800 (แบบ); หนา ~25 ประมาณ; ปลายขวามน R~150",
+     "finish": "light_wood",
+     "note": "สูง 800 (แบบ); หนา ~25 ประมาณ; ปลายขวามน R~150 | ไม่ใช่สีดำ (เจ้าของบ้าน)",
      "src": "แบบ"
     },
     {
@@ -14304,7 +14344,7 @@
     },
     {
      "id": "oh_ledge",
-     "name": "แผ่นรองใต้ตู้แขวนสีเข้ม ปลายโค้ง",
+     "name": "แผ่นรองใต้ตู้แขวน ปลายโค้ง",
      "type": "top",
      "u": [
       2375.0,
@@ -14318,8 +14358,9 @@
       0.0,
       350.0
      ],
-     "finish": "dark_wood",
-     "src": "ประมาณ"
+     "finish": "light_wood",
+     "src": "ประมาณ",
+     "note": "ไม่ใช่สีดำ (เจ้าของบ้าน)"
     },
     {
      "id": "oh_c",
@@ -21521,6 +21562,18 @@
   {
    "id": "fill_fl1_21",
    "floor": "FL1",
+   "room": "fl1_porch",
+   "rect": [
+    5990,
+    8390,
+    6110,
+    8510
+   ],
+   "top": 327
+  },
+  {
+   "id": "fill_fl1_22",
+   "floor": "FL1",
    "room": "fl1_living",
    "rect": [
     7540,
@@ -21531,7 +21584,7 @@
    "top": 397
   },
   {
-   "id": "fill_fl1_22",
+   "id": "fill_fl1_23",
    "floor": "FL1",
    "room": "fl1_ramp",
    "rect": [
@@ -21543,7 +21596,7 @@
    "top": 97
   },
   {
-   "id": "fill_fl1_23",
+   "id": "fill_fl1_24",
    "floor": "FL1",
    "room": "fl1_wash",
    "rect": [
@@ -21555,7 +21608,7 @@
    "top": 297
   },
   {
-   "id": "fill_fl1_24",
+   "id": "fill_fl1_25",
    "floor": "FL1",
    "room": "fl1_wash",
    "rect": [
@@ -21567,7 +21620,7 @@
    "top": 297
   },
   {
-   "id": "fill_fl2_25",
+   "id": "fill_fl2_26",
    "floor": "FL2",
    "room": "fl2_bath3",
    "rect": [
@@ -21579,7 +21632,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_26",
+   "id": "fill_fl2_27",
    "floor": "FL2",
    "room": "fl2_bath3",
    "rect": [
@@ -21591,7 +21644,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_27",
+   "id": "fill_fl2_28",
    "floor": "FL2",
    "room": "fl2_balcony_sw",
    "rect": [
@@ -21603,7 +21656,7 @@
    "top": 3897
   },
   {
-   "id": "fill_fl2_28",
+   "id": "fill_fl2_29",
    "floor": "FL2",
    "room": "fl2_balcony_sw",
    "rect": [
@@ -21615,7 +21668,7 @@
    "top": 3897
   },
   {
-   "id": "fill_fl2_29",
+   "id": "fill_fl2_30",
    "floor": "FL2",
    "room": "fl2_bath3",
    "rect": [
@@ -21627,7 +21680,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_30",
+   "id": "fill_fl2_31",
    "floor": "FL2",
    "room": "fl2_bath3",
    "rect": [
@@ -21639,7 +21692,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_31",
+   "id": "fill_fl2_32",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
@@ -21651,7 +21704,7 @@
    "top": 3177
   },
   {
-   "id": "fill_fl2_32",
+   "id": "fill_fl2_33",
    "floor": "FL2",
    "room": "fl2_bath3",
    "rect": [
@@ -21663,7 +21716,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_33",
+   "id": "fill_fl2_34",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -21675,7 +21728,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_34",
+   "id": "fill_fl2_35",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -21687,7 +21740,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_35",
+   "id": "fill_fl2_36",
    "floor": "FL2",
    "room": "fl2_hall",
    "rect": [
@@ -21699,7 +21752,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_36",
+   "id": "fill_fl2_37",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -21711,7 +21764,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_37",
+   "id": "fill_fl2_38",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -21723,7 +21776,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_38",
+   "id": "fill_fl2_39",
    "floor": "FL2",
    "room": "fl2_hall",
    "rect": [
@@ -21735,7 +21788,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_39",
+   "id": "fill_fl2_40",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
@@ -21747,7 +21800,7 @@
    "top": 3177
   },
   {
-   "id": "fill_fl2_40",
+   "id": "fill_fl2_41",
    "floor": "MEZZ",
    "room": "mz_study",
    "rect": [
@@ -21759,7 +21812,7 @@
    "top": 3277
   },
   {
-   "id": "fill_fl2_41",
+   "id": "fill_fl2_42",
    "floor": "FL2",
    "room": "fl2_balcony_n",
    "rect": [
@@ -21771,7 +21824,7 @@
    "top": 3897
   },
   {
-   "id": "fill_fl2_42",
+   "id": "fill_fl2_43",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -21783,7 +21836,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_43",
+   "id": "fill_fl2_44",
    "floor": "FL2",
    "room": "fl2_bath4",
    "rect": [
@@ -21795,7 +21848,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_44",
+   "id": "fill_fl2_45",
    "floor": "FL2",
    "room": "fl2_bath4",
    "rect": [
@@ -21807,7 +21860,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_45",
+   "id": "fill_fl2_46",
    "floor": "MEZZ",
    "room": "mz_study",
    "rect": [
@@ -21819,7 +21872,7 @@
    "top": 3277
   },
   {
-   "id": "fill_fl2_46",
+   "id": "fill_fl2_47",
    "floor": "FL2",
    "room": "fl2_bath4",
    "rect": [
@@ -21831,7 +21884,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_47",
+   "id": "fill_fl2_48",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
@@ -21843,7 +21896,7 @@
    "top": 3177
   },
   {
-   "id": "fill_fl2_48",
+   "id": "fill_fl2_49",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
@@ -21855,7 +21908,7 @@
    "top": 3177
   },
   {
-   "id": "fill_fl2_49",
+   "id": "fill_fl2_50",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
@@ -21867,7 +21920,7 @@
    "top": 3177
   },
   {
-   "id": "fill_fl2_51",
+   "id": "fill_fl2_52",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
