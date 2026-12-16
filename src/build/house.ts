@@ -150,13 +150,17 @@ export function buildHouse(): HouseBuild {
 
   // ---------- walls (cut by openings) ----------
   const opsByFloor = (fg: string) => H.openings.filter((o) => floorGroup(o.floor) === fg);
-  const wallPieces: { fg: string; rect: Rect; z0: number; z1: number; id: string; type: string }[] = [];
+  const wallPieces: { fg: string; rect: Rect; z0: number; z1: number; id: string; type: string; slope?: Slope }[] = [];
   // a wall may stop lower than the storey (extension walls under a canopy): its own `top`
   const capOf = (w: any, fg: string) => Math.min(WALL_TOP[fg], w.top ?? Infinity);
   const openingCap = (o: Opening) => {
     const fg = floorGroup(o.floor);
     const hit = H.walls.filter((w) => floorGroup(w.floor) === fg && overlap(w.rect[0] - 1, w.rect[2] + 1, o.rect[0], o.rect[2]) > 1 && overlap(w.rect[1] - 1, w.rect[3] + 1, o.rect[1], o.rect[3]) > 1);
     return hit.length ? Math.max(...hit.map((w) => capOf(w, fg))) : WALL_TOP[fg];
+  };
+  const openingSlope = (o: Opening): Slope | undefined => {
+    const fg = floorGroup(o.floor);
+    return (H.walls.find((w) => floorGroup(w.floor) === fg && (w as any).top_slope && overlap(w.rect[0] - 1, w.rect[2] + 1, o.rect[0], o.rect[2]) > 1 && overlap(w.rect[1] - 1, w.rect[3] + 1, o.rect[1], o.rect[3]) > 1) as any)?.top_slope;
   };
   for (const w of H.walls) {
     const fg = floorGroup(w.floor);
@@ -180,7 +184,7 @@ export function buildHouse(): HouseBuild {
     }
     for (const [s0, s1] of segs) {
       const r: Rect = vert ? [x0, s0, x1, s1] : [s0, y0, s1, y1];
-      wallPieces.push({ fg, rect: r, z0: base, z1: top, id: w.id, type: w.type });
+      wallPieces.push({ fg, rect: r, z0: base, z1: top, id: w.id, type: w.type, slope: (w as any).top_slope });
     }
   }
   // jambs: close small gaps (< 400 mm) between an opening and the wall/column it sits in
@@ -211,7 +215,7 @@ export function buildHouse(): HouseBuild {
     const e0 = before.length ? Math.min(...before) : -Infinity, e1 = after.length ? Math.max(...after) : Infinity;
     const add = (s0: number, s1: number) => {
       if (s1 - s0 < 3 || s1 - s0 > 400 || !free(s0, s1)) return;
-      wallPieces.push({ fg, rect: vert ? [A0, s0, A1, s1] : [s0, A0, s1, A1], z0: o.floor === 'MEZZ' ? 3180 : base, z1: top, id: o.id + '_jamb', type: 'jamb' });
+      wallPieces.push({ fg, rect: vert ? [A0, s0, A1, s1] : [s0, A0, s1, A1], z0: o.floor === 'MEZZ' ? 3180 : base, z1: top, id: o.id + '_jamb', type: 'jamb', slope: openingSlope(o) });
     };
     add(e0, L0); add(L1, e1);
   }
@@ -223,7 +227,7 @@ export function buildHouse(): HouseBuild {
     const r: Rect = [...o.rect] as Rect;
     const sillBase = o.floor === 'MEZZ' ? 3180 : base;
     if (o.sill - sillBase > 20) wallPieces.push({ fg, rect: r, z0: sillBase, z1: o.sill, id: o.id + '_sill', type: 'infill' });
-    if (top - o.head > 20) wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill' });
+    if (top - o.head > 20) wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill', slope: openingSlope(o) });
   }
   for (const p of wallPieces) {
     p.z1 = Math.min(p.z1, underMezzTop(p.fg, p.rect));
@@ -233,6 +237,16 @@ export function buildHouse(): HouseBuild {
     const [x0, y0, x1, y1] = p.rect;
     const lay = `${p.fg}|walls`;
     if (p.type === 'breeze_block') { breeze(B, lay, p.rect, 300, p.z1); colliders.push({ kind: 'wall', id: p.id, floor: p.fg, rect: p.rect, z0: 300, z1: p.z1 }); continue; }
+    if (p.slope) {
+      // wall under a lean-to roof: its top follows the roof pitch (clamped under the slab above)
+      const g = prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), p.z0, p.z0 + 100);
+      const pos = g.getAttribute('position');
+      for (let i = 0; i < pos.count; i++) if (pos.getY(i) > (p.z0 + 50) * M) pos.setY(i, slopeZ(p.slope, pos.getZ(i) / M) * M);
+      g.computeVertexNormals();
+      B.add(lay, mat('paint:' + P.ext_wall.hex, { wall: true }), g);
+      colliders.push({ kind: 'wall', id: p.id, floor: p.fg, rect: p.rect, z0: p.z0, z1: p.z1 });
+      continue;
+    }
     const fl = searchFloors(p.fg);
     const side = (x: number, y: number) => { const r = roomAt(x, y, fl); return r && r.ceiling_height ? wallMatForRoom(r.id) : r ? wallMatForRoom(null) : wallMatForRoom(null); };
     const cy = (y0 + y1) / 2, cx = (x0 + x1) / 2;
@@ -397,6 +411,7 @@ export function buildHouse(): HouseBuild {
   for (const c of H.canopies as any[]) {
     if (c.material !== 'acrylic') { B.add(`ROOF|roof`, mat('roof'), prismFromShape(shapeFromPoly(c.polygon), c.level, c.level + 100)); continue; }
     // acrylic sheet on a steel frame: rafters across the depth, edge purlins, posts where no wall carries it
+    if (c.slope) { leanTo(B, c, colliders); continue; }
     const [x0, y0, x1, y1] = polyBBox(c.polygon), z = c.level, steel = mat('metal:#3b3a38'), lay = 'ROOF|roof';
     B.add(lay, mat('acrylic'), prismFromShape(shapeFromPoly(c.polygon), z + 100, z + 112));
     B.box(lay, steel, x0, y0, z, x1, y0 + 100, z + 100); B.box(lay, steel, x0, y1 - 100, z, x1, y1, z + 100);
@@ -527,6 +542,38 @@ function breeze(B: Builder, lay: string, r: Rect, z0: number, z1: number) {
   const L0 = vert ? y0 : x0, L1 = vert ? y1 : x1;
   for (let s = L0; s <= L1; s += 290) {
     if (vert) B.box(lay, m, x0, s, z0, x1, s + 40, z1); else B.box(lay, m, s, y0, z0, s + 40, y1, z1);
+  }
+}
+
+// ---------------- lean-to roof ----------------
+type Slope = { y0: number; z0: number; y1: number; z1: number; max?: number };
+/** frame underside of a lean-to roof at plan y (linear between two plan-y lines, clamped by max) */
+function slopeZ(s: Slope, y: number) {
+  const z = s.z0 + ((s.z1 - s.z0) * (y - s.y0)) / (s.y1 - s.y0);
+  return Math.min(s.max ?? Infinity, z);
+}
+/** acrylic lean-to: sheet on steel rafters, eave purlins, gutter with rain chain, posts set against the boundary wall */
+function leanTo(B: Builder, c: any, colliders: Collider[]) {
+  const s: Slope = c.slope, [x0, y0, x1, y1] = polyBBox(c.polygon), steel = mat('metal:#3b3a38'), lay = 'ROOF|roof';
+  const sloped = (poly: XY[], t0: number, t1: number, m: THREE.Material) => {
+    const g = prismFromShape(shapeFromPoly(poly), 0, 1);
+    const pos = g.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) pos.setY(i, (slopeZ({ ...s, max: undefined }, pos.getZ(i) / M) + (pos.getY(i) > 0.0005 ? t1 : t0)) * M);
+    g.computeVertexNormals(); B.add(lay, m, g);
+  };
+  const R = (a: number, b: number, c2: number, d: number): XY[] => [[a, b], [c2, b], [c2, d], [a, d]];
+  sloped(c.polygon, 100, 112, mat('acrylic'));
+  const n = Math.max(1, Math.round((x1 - x0) / (c.frame?.rafter_step ?? 1000)));
+  for (let i = 0; i <= n; i++) { const x = Math.min(x1 - 50, Math.max(x0, x0 + ((x1 - x0) * i) / n - 25)); sloped(R(x, y0, x + 50, y1), 0, 100, steel); }
+  sloped(R(x0, y0, x1, y0 + 80), 0, 100, steel); sloped(R(x0, y1 - 80, x1, y1), 0, 100, steel);
+  // gutter on the low edge (y0 side if that is lower)
+  const low = slopeZ({ ...s, max: undefined }, y0) < slopeZ({ ...s, max: undefined }, y1) ? y0 : y1, zl = slopeZ({ ...s, max: undefined }, low);
+  const gy0 = low === y0 ? y0 - (c.gutter ?? 120) : y1, gy1 = gy0 + (c.gutter ?? 120), gm = mat('metal:#8d8f91');
+  B.box(lay, gm, x0, gy0, zl - 30, x1, gy0 + 10, zl + 110); B.box(lay, gm, x0, gy1 - 10, zl - 30, x1, gy1, zl + 110); B.box(lay, gm, x0, gy0, zl - 40, x1, gy1, zl - 30);
+  for (const [cx, cy] of c.rain_chain ?? []) for (let z = 320; z < zl - 40; z += 110) B.box(lay, gm, cx - 30, cy - 30, z, cx + 30, cy + 30, z + 70);
+  for (const [px, py] of c.frame?.posts ?? []) {
+    B.box(lay, steel, px - 50, py - 50, 200, px + 50, py + 50, slopeZ(s, py));
+    colliders.push({ kind: 'column', id: c.id + '_post', floor: 'FL1', rect: [px - 50, py - 50, px + 50, py + 50], z0: 200, z1: slopeZ(s, py) });
   }
 }
 
