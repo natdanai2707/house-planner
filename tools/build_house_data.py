@@ -200,6 +200,11 @@ COLS = cols("FL1", [
     (4800, 12300, *C2), (10800, 12300, *C2), (0, 12700, *C1), (10800, 13050, *C2), (0, 13060, 200, 280), (4800, 13720, 200, 350),
 ], "A-13, S-03")
 
+# C15 at the mezzanine glass wall: stops under the mezzanine floor, the double-height glass (D17) runs clear above it (owner)
+for c in COLS:
+    if c["id"] == "fl1_c15":
+        c["top"] = 3080; c["note"] = "หยุดใต้พื้นชั้นลอย ไม่โผล่หน้ากระจกสูงสองชั้น (เจ้าของบ้าน)"
+
 # ---------------- openings ----------------
 FRAME_ALU = "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง"
 def O(id, code, floor, rect, sill, head, op, src, conf="scaled", **kw):
@@ -327,7 +332,7 @@ STAIR = {
     ],
     "landings": [
         {"level": 760, "rect": [6040, 8400, 7240, 9500]},
-        {"level": 2560, "rect": [9580, 8400, 10700, 9500], "note": "A-13 เขียน +2.46 ดู issues"},
+        {"level": 2560, "rect": [9580, 8400, 10700, 9600], "note": "A-13 เขียน +2.46 ดู issues; ต่อถึง y 9.60 ชนขั้นแรกบันไดขึ้นชั้นลอย ให้เดินต่อเนื่อง"},
     ],
     "handrail": {"material": "ไม้จริงสีธรรมชาติ 1\"x2\" / 1.5\"", "height": 900},
     "balusters": {"material": "เหล็กแบน 12 มม. @0.10 ทาสีบรอนซ์", "height": 900},

@@ -83,7 +83,8 @@ export function mat(name: string, o: Opts = {}): THREE.Material {
     case 'mirror': m = std({ color: '#cfd6d8', roughness: 0.02, metalness: 0.95 }, 1, o); break;
     case 'fluted': {
       const t = T.flutedTexture(P.fluted_glass.hex);
-      m = std({ map: t.map, bumpMap: t.bump, bumpScale: 2, transparent: true, opacity: P.fluted_glass.opacity ?? 0.55, roughness: 0.25, depthWrite: false }, t.size, o); break;
+      // colour flutes only: a bump map this fine aliased into moire stripes at a distance
+      m = std({ map: t.map, transparent: true, opacity: P.fluted_glass.opacity ?? 0.55, roughness: 0.25, depthWrite: false }, t.size, o); break;
     }
     case 'led': { const mm = new THREE.MeshBasicMaterial({ color: '#ffd9a0' }); mm.clippingPlanes = CLIP.global; mm.userData.uvSize = 1; m = mm; break; }
     case 'laminate': {

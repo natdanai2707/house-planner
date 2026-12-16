@@ -76,7 +76,7 @@ export function grassTexture(seed = 5) {
 /** Fluted (reeded) glass: alpha + bump stripes. Flutes are vertical, ~20 mm pitch. */
 export function flutedTexture(hex: string) {
   const [c, g] = canvas(256);
-  const flutes = 16; const w = 256 / flutes; // texture = 0.32 m wide
+  const flutes = 16; const w = 256 / flutes; // texture = 0.40 m wide, 25 mm flutes
   for (let i = 0; i < flutes; i++) {
     const grd = g.createLinearGradient(i * w, 0, (i + 1) * w, 0);
     grd.addColorStop(0, shade(hex, 0.78)); grd.addColorStop(0.5, shade(hex, 1.12)); grd.addColorStop(1, shade(hex, 0.78));
@@ -88,7 +88,7 @@ export function flutedTexture(hex: string) {
     grd.addColorStop(0, '#000'); grd.addColorStop(0.5, '#fff'); grd.addColorStop(1, '#000');
     gb.fillStyle = grd; gb.fillRect(i * w, 0, w, 256);
   }
-  return { map: tex(c), bump: tex(cb, false), size: 0.32 };
+  return { map: tex(c), bump: tex(cb, false), size: 0.4 };
 }
 
 /** Wall paint with slight trowel texture (renders show textured paint). */

@@ -178,8 +178,9 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
         round = e.type === 'glass_door' ? 0 : 2;
         const [u0, u1, z0, z1, d0, d1] = b;
         const dm = e.type === 'glass_door' ? finishMat(e.finish ?? 'glass_fluted') : m;
-        const g: B3 = [u0 + GAP, u1 - GAP, z0 + GAP, z1 - GAP, d0, d1];
-        box(black, [u0, u1, z0, z1, d0 - 2, d0], false); // dark reveal seen through the 3 mm gaps
+        // fluted glass is one thin pane at the door face: a full-thickness transparent box showed two striped layers
+        const g: B3 = [u0 + GAP, u1 - GAP, z0 + GAP, z1 - GAP, e.type === 'glass_door' ? d1 - 4 : d0, d1];
+        if (e.type !== 'glass_door') box(black, [u0, u1, z0, z1, d0 - 2, d0], false); // dark reveal seen through the 3 mm gaps
         const h = e.handle ?? 'none';
         if (h === 'groove_top' || h === 'j_pull') {
           box(dm, [g[0], g[1], g[2], g[3] - GROOVE, d0, d1]);

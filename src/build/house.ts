@@ -277,7 +277,7 @@ export function buildHouse(): HouseBuild {
   };
   for (const c of H.columns) {
     const [x, y] = c.center, [w, d] = c.size;
-    const top = c.floor === 'FL1' ? 3900 : 7200;
+    const top = (c as any).top != null && (c as any).top < (c.floor === 'FL1' ? 3900 : 7200) ? (c as any).top : c.floor === 'FL1' ? 3900 : 7200;
     const rect: Rect = [x - w / 2, y - d / 2, x + w / 2, y + d / 2];
     B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, mat('paint:' + P.wall_interior.hex, { wall: true })), mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0], rect[1], c.base, rect[2], rect[3], top);
     colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: c.base, z1: top });
@@ -298,6 +298,9 @@ export function buildHouse(): HouseBuild {
       if (H.stair.landings.some((l) => l.level >= 2000 && l.level < 3280 && inR(l.rect, 0))) return -1;
       const mz = H.rooms.find((r) => r.floor === 'MEZZ' && pointInPoly(cx, cy, r.polygon));
       if (mz) return mz.level - 200;
+      // on the slab edge between mezzanine rooms (e.g. under the mezzanine glass wall) the beam stays under the mezzanine floor
+      const near = H.rooms.filter((r) => r.floor === 'MEZZ' && [[150, 0], [-150, 0], [0, 150], [0, -150]].some(([dx, dy]) => pointInPoly(cx + dx, cy + dy, r.polygon)));
+      if (near.length) return Math.min(...near.map((r) => r.level)) - 200;
       const e = MZ_EDGE.find(({ r }) => cx > r[0] && cx < r[2] && cy > r[1] && cy < r[3]);
       if (e) return e.top;
       return b.top;
