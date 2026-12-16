@@ -58,6 +58,7 @@ ROOMS = [
     R("fl1_patio", "FL1", "ลานหลังบ้าน (ต่อเติม)", [[3900, -425], [7750, -425], [7750, 2300], [3900, 2300]], 300, None, 4, 4,
       conf="estimate", note="ลานใต้หลังคาอะคริลิคหน้ากระจกห้องรับแขก ยาวจากห้องซักล้างถึงแนวเสากลางห้องนั่งเล่น (เสา x 3.90) ลึกถึงแนวกำแพงรั้วหลัง (เจ้าของบ้าน)"),
     R("fl1_hall", "FL1", "โถง", [[3900, 6700], [7850, 6700], [7850, 8400], [6040, 8400], [6040, 8500], [3900, 8500]], 400, 2900, 3, 2,
+      ceiling_poly=[[3900, 6700], [6550, 6700], [6550, 8500], [3900, 8500]], ceiling_edge_top=3800,
       dims_on_drawing={"w": 5600, "d": 1800}, note="ฝ้า 2900 ยืนยันโดยเจ้าของบ้าน (แบบบิวท์อิน 20 ระบุ 2900 ถึงฝ้า, หิ้งพระ 21 + ภาพหน้างาน 01 ชนฝ้า) ค่าเดิม 2.23 อ่านผิดจากรูปตัดตอนขั้นที่ 1 ส่วนเหนือบันไดเป็นช่องโล่งสูงถึง +6.25"),
     R("fl1_corridor", "FL1", "ทางเดินห้องนอน 1", [[2200, 6400], [3990, 6400], [3990, 7800], [3370, 7800], [3370, 9650], [3900, 9650], [3900, 10450], [2200, 10450]], 400, 2600, 3, 2,
       conf="scaled", note="กว้าง 1.10 (บน) / 1.70 (ล่าง) ไม่มีป้ายห้อง ใช้วัสดุตามโถง"),
@@ -71,13 +72,15 @@ ROOMS = [
     R("fl1_bedroom1", "FL1", "ห้องนอน 1", [[100, 10450], [3900, 10450], [3900, 13800], [100, 13800]], 400, 2900, 6, 2,
       dims_on_drawing={"w": 3900, "d": 3300}),
     R("fl1_closet_hall", "FL1", "ตู้เก็บของโถง (D16)", [[3400, 7900], [3880, 7900], [3880, 8500], [3400, 8500]], 400, 2900, 3, 2, conf="scaled"),
-    R("fl1_garage_store", "FL1", "เก็บของโรงรถ (D12)", [[3400, 8700], [3880, 8700], [3880, 9600], [3400, 9600]], 330, 2900, 4, 1, conf="scaled"),
+    R("fl1_garage_store", "FL1", "ห้องไฟ (เข้าจากหน้าบ้าน D12)", [[3400, 8700], [3880, 8700], [3880, 9600], [3400, 9600]], 330, 2900, 4, 1, conf="scaled"),
     R("fl1_porch", "FL1", "ชานหน้าประตู +0.33", [[3900, 8700], [6040, 8700], [6040, 9600], [3900, 9600]], 330, 2930, 1, 1, conf="scaled"),
     R("fl1_landing", "FL1", "ชานพักบันได +0.76", [[6040, 8400], [7240, 8400], [7240, 9500], [6040, 9500]], 760, None, 2, 2,
       dims_on_drawing={"w": 1200, "d": 1100}),
     R("fl1_ramp", "FL1", "ทางลาด/ลานบริการ", [[8000, 6700], [10800, 6700], [10800, 8200], [8000, 8200]], 100, None, 1, 4,
       dims_on_drawing={"w": 2400, "d": 1500}, note="ภายนอก A-12 เขียน 'ทางลาด' ดู issues"),
     R("fl1_store", "FL1", "เก็บของใต้บันได", [[9600, 8400], [10800, 8400], [10800, 9500], [9600, 9500]], 300, 2030, 4, 1),
+    R("fl1_car_store", "FL1", "ห้องเก็บอุปกรณ์รถ (ใต้บันได)", [[9600, 9600], [10700, 9600], [10700, 10250], [9600, 10250]], 150, None, 1, 1,
+      src="เจ้าของบ้าน", conf="design", note="ห้องเล็กใต้บันไดขึ้นชั้นลอย ผนังทึบ ประตูบานเปิดด้านหน้า เข้าจากโรงรถ ห้องเก็บของใต้บันไดหลัง (fl1_store) เข้าจากประตูหลัง D3 เท่านั้น"),
     R("fl1_carport", "FL1", "จอดรถ", [[4000, 9600], [12400, 9600], [12400, 14600], [4000, 14600]], 150, 2930, 1, 1,
       dims_on_drawing={"w": 8400, "d": 5000}, note="กว้าง 5.40 + 2.80, ฝ้า 2.93/2.43/2.78 ตามตำแหน่ง"),
     # MEZZ
@@ -138,6 +141,9 @@ WALL_FIX = {"fl2_w10": [-100, 2480, 100, 5500], "fl2_w23": [-100, 6100, 100, 650
 for w in WALLS:
     if w["id"] in WALL_FIX:
         w["rect"] = WALL_FIX[w["id"]]; w["thk"] = 200
+    # wall between the +2.56 landing and the flight up to the mezzanine: stops at landing level, so the stair runs through
+    if w["id"] == "fl1_w46":
+        w["top"] = 2560; w["note"] = "ผนังใต้ชานพัก +2.56 หยุดที่ระดับชานพัก บันไดขึ้นชั้นลอยเดินผ่านได้ (เจ้าของบ้าน)"
 # walls drawn on A-13 but missed by the extraction (tools/check/envelope.py): FL2 west wall of bath 3 / bedroom 2
 for i, r in enumerate([[-100, 10197, 100, 10400], [-100, 10900, 100, 12600], [-100, 12800, 100, 12920]]):
     WALLS.append({"id": f"fl2_wx{i}", "floor": "FL2", "rect": r, "orient": "v", "thk": 200, "base": WALL_BASE["FL2"],
@@ -147,6 +153,14 @@ WALLS += [
      "type": "brick", "src": "A-12 (เส้นกรอบ W1 รูปตัว L รอบชานพัก)", "conf": "scaled",
      "note": "ด้านชานพักบันไดติดชานหน้าประตู: ผนังล่าง กระจกบน (เจ้าของบ้าน) เดิมไม่มีผนัง เปิดโล่ง"},
     # ---- laundry extension (owner): RC walls on 3 sides, up to the acrylic roof ----
+    # corner at column C13 beside the +2.56 landing: beams/walls met with a gap at slab level (hole seen from the mezzanine stair)
+    {"id": "fl1_wf_c13", "floor": "FL1", "rect": [10700, 9480, 10901, 9700], "orient": "v", "thk": 200, "base": 2560, "top": 4000, "type": "brick", "src": "ตรวจรูผนัง", "conf": "design"},
+    # electrical room behind D12: opens only to the front, closed off from the corridor (owner)
+    {"id": "fl1_elec_w", "floor": "FL1", "rect": [3300, 8670, 3400, 9600], "orient": "v", "thk": 100, "base": 400, "top": 4000, "type": "brick", "src": "เจ้าของบ้าน", "conf": "design"},
+    # under-stair car-equipment room (owner): solid side walls follow the flight, front wall up to the soffit
+    {"id": "fl1_cs_e", "floor": "FL1", "rect": [9450, 9600, 9600, 10350], "orient": "v", "thk": 150, "base": 150, "top": 3260, "type": "brick", "top_slope": {"y0": 9600, "z0": 2540, "y1": 10300, "z1": 3260}, "src": "เจ้าของบ้าน", "conf": "design"},
+    {"id": "fl1_cs_w", "floor": "FL1", "rect": [10700, 9600, 10850, 10350], "orient": "v", "thk": 150, "base": 150, "top": 3260, "type": "brick", "top_slope": {"y0": 9600, "z0": 2540, "y1": 10300, "z1": 3260}, "src": "เจ้าของบ้าน", "conf": "design"},
+    {"id": "fl1_cs_n", "floor": "FL1", "rect": [9600, 10250, 10700, 10350], "orient": "h", "thk": 100, "base": 150, "top": 2880, "type": "brick", "src": "เจ้าของบ้าน", "conf": "design"},
     {"id": "fl1_wash_we", "floor": "FL1", "rect": [7750, -425, 7900, 2300], "orient": "v", "thk": 150, "base": 300, "top": 3790, "top_slope": {"y0": -300, "z0": 3410, "y1": 1500, "z1": 3680, "max": 3790},
      "type": "concrete", "src": "ต่อเติม (เจ้าของบ้าน)", "conf": "design", "note": "ผนัง คสล. ด้านตะวันออก แทนบล็อกช่องลมเดิม มีประตูสวิงออกลานหลังบ้าน"},
     {"id": "fl1_wash_wn", "floor": "FL1", "rect": [7900, -425, 10800, -275], "orient": "h", "thk": 150, "base": 300, "top": 3790, "top_slope": {"y0": -300, "z0": 3410, "y1": 1500, "z1": 3680, "max": 3790},
@@ -228,9 +242,9 @@ OPENINGS = [
       width_schedule=1600, height_schedule=2250, panels=2, frame=FRAME_ALU, note="ครัว-ซักล้าง"),
     O("fl1_d9", "D9", "FL1", [2560, 6300, 3760, 6400], 400, 2650, "pocket_slide", "A-28, A-12", conf="scaled",
       width_schedule=1200, height_schedule=2250, panels=1, frame="ไม้", note="ความสูงไม่ได้ระบุชัด ใช้ 2.25"),
-    O("fl1_d10", "D10", "FL1", [9600, 9500, 10700, 9600], 150, 2450, "double_swing", "A-28, A-12",
-      width_schedule=1100, height_schedule=2300, swing={"dir": "out", "into": "fl1_carport"}, frame=FRAME_ALU,
-      note="บน 2.00 + เกล็ด 0.30"),
+    O("fl1_d10", "D10", "FL1", [9750, 10250, 10550, 10350], 150, 2250, "swing", "เจ้าของบ้าน",
+      width_schedule=800, height_schedule=2100, swing={"hinge": [10550, 10350], "dir": "out", "into": "fl1_carport"}, frame="ไม้",
+      conf="design", note="ประตูบานเปิดห้องเก็บอุปกรณ์รถใต้บันได (แทนประตูกระจกคู่เดิม ผนังด้านห้องเก็บของหลังเป็นผนังทึบ)"),
     O("fl1_d12", "D12", "FL1", [3880, 8750, 3980, 9550], 330, 3230, "bifold", "A-29, A-12",
       width_schedule=750, height_schedule=2900, frame="อลูมิเนียม", note="บาน 2.00 + เกล็ด 0.90"),
     O("fl1_d14", "D14", "FL1", [-100, 10700, 100, 12600], 400, 2650, "slide", "A-30, A-12",
@@ -793,7 +807,10 @@ def main():
     def is_open(f):
         r = f["rect"]
         return any(g == f["floor"] and r[0] < o[2] and r[2] > o[0] and r[1] < o[3] and r[3] > o[1] for g, o in OPEN)
-    data["floor_fills"] = [f for f in envelope.fills(data) if not is_open(f)]
+    def on_stair(f):
+        r = f["rect"]; st = [fl["rect"] for fl in data["stair"]["flights"]] + [l["rect"] for l in data["stair"]["landings"]]
+        return any(r[0] < a[2] and r[2] > a[0] and r[1] < a[3] and r[3] > a[1] for a in st)
+    data["floor_fills"] = [f for f in envelope.fills(data) if not is_open(f) and not (f["floor"] in ("MEZZ", "FL2") and on_stair(f))]
     # slab under the FL1 stair flights above the landing (ground showed through between the treads)
     for f in data["stair"]["flights"]:
         if f["from_level"] >= 760 and f["to_level"] <= 2560:

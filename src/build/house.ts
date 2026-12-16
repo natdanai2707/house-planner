@@ -114,7 +114,18 @@ export function buildHouse(): HouseBuild {
     B.add(lay, fm, prismFromShape(shape, r.level - thick, r.level));
     walkLayers.add(lay);
     if (r.ceiling_height) {
-      const g = new THREE.ShapeGeometry(shape); g.rotateX(Math.PI / 2); g.translate(0, (r.level + r.ceiling_height) * M, 0);
+      // ceiling_poly: the ceiling covers only part of the room (the rest is open to a double-height void)
+      const cpoly: XY[] | undefined = (r as any).ceiling_poly;
+      const g = new THREE.ShapeGeometry(cpoly ? shapeFromPoly(cpoly) : shape); g.rotateX(Math.PI / 2); g.translate(0, (r.level + r.ceiling_height) * M, 0);
+      if (cpoly) {
+        const zc = r.level + r.ceiling_height, zt = (r as any).ceiling_edge_top ?? 3800;
+        for (let i = 0; i < cpoly.length; i++) {
+          const [a, b] = [cpoly[i], cpoly[(i + 1) % cpoly.length]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, v = a[0] === b[0];
+          if (!(pointInPoly(mx + (v ? 60 : 0), my + (v ? 0 : 60), r.polygon) && pointInPoly(mx - (v ? 60 : 0), my - (v ? 0 : 60), r.polygon))) continue;
+          const rect: Rect = v ? [a[0] - 10, Math.min(a[1], b[1]), a[0] + 10, Math.max(a[1], b[1])] : [Math.min(a[0], b[0]), a[1] - 10, Math.max(a[0], b[0]), a[1] + 10];
+          B.add(`${r.floor}|ceiling`, ceilingMat, prismFromShape(shapeFromPoly([[rect[0], rect[1]], [rect[2], rect[1]], [rect[2], rect[3]], [rect[0], rect[3]]]), zc, zt));
+        }
+      }
       if ((r as any).ceiling_follows_roof) {
         // ceiling_height is taken at the true-north edge (plan max y, the road side; sheet is 180° from compass)
         const yN = Math.max(...r.polygon.map((p) => p[1])), pos = g.getAttribute('position');
@@ -282,7 +293,9 @@ export function buildHouse(): HouseBuild {
     const kind = (s: number): number => {
       if (b.floor !== 'FL1') return b.top;
       const cx = along ? x0 + s : (x0 + x1) / 2, cy = along ? (y0 + y1) / 2 : y0 + s;
-      if (H.stair.flights.some((f) => f.from_level >= 2000 && f.to_level <= 3300 && cx > f.rect[0] && cx < f.rect[2] && cy > f.rect[1] && cy < f.rect[3])) return -1;
+      const inR = (r: number[], m: number) => cx > r[0] - m && cx < r[2] + m && cy > r[1] - m && cy < r[3] + m;
+      if (H.stair.flights.some((f) => f.from_level >= 2000 && f.to_level <= 3300 && inR(f.rect, 150))) return -1;
+      if (H.stair.landings.some((l) => l.level >= 2000 && l.level < 3280 && inR(l.rect, 0))) return -1;
       const mz = H.rooms.find((r) => r.floor === 'MEZZ' && pointInPoly(cx, cy, r.polygon));
       if (mz) return mz.level - 200;
       const e = MZ_EDGE.find(({ r }) => cx > r[0] && cx < r[2] && cy > r[1] && cy < r[3]);
@@ -323,6 +336,18 @@ export function buildHouse(): HouseBuild {
       else r = [x0, y1 - (y1 - y0) * t1, x1, y1 - (y1 - y0) * t0];
       const top = f.from_level + rise * (i + 1);
       B.box(lay, stairM, r[0], r[1], Math.max(400, top - rise - 220), r[2], r[3], top);
+    }
+    // raised flights: straight concrete waist slab under the treads, so the underside reads as one plastered slope, not steps
+    if (f.from_level >= 760) {
+      const g = prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), 0, 1), pos = g.getAttribute('position');
+      const H0 = f.to_level - f.from_level;
+      for (let i = 0; i < pos.count; i++) {
+        const px = pos.getX(i) / M, py = pos.getZ(i) / M;
+        const t = f.dir === '+x' ? (px - x0) / (x1 - x0) : f.dir === '-x' ? (x1 - px) / (x1 - x0) : f.dir === '+y' ? (py - y0) / (y1 - y0) : (y1 - py) / (y1 - y0);
+        const zb = f.from_level - 220 - rise + H0 * t;
+        pos.setY(i, (pos.getY(i) > 0.0005 ? zb + rise + 200 : zb) * M);
+      }
+      g.computeVertexNormals(); B.add(lay, mat('paint:' + P.ext_wall.hex, { wall: true }), g);
     }
   }
   for (const l of H.stair.landings) {
