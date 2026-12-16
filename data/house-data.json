@@ -3171,23 +3171,6 @@
    "conf": "estimate"
   },
   {
-   "id": "fl2_w48",
-   "floor": "FL2",
-   "rect": [
-    5910,
-    9280,
-    6110,
-    9500
-   ],
-   "orient": "v",
-   "thk": 200,
-   "base": 4000,
-   "top": 7200,
-   "type": "brick",
-   "src": "A-13",
-   "conf": "scaled"
-  },
-  {
    "id": "fl2_w49",
    "floor": "FL2",
    "rect": [

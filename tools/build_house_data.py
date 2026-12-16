@@ -121,6 +121,9 @@ def load_walls(fl, fn):
     return out
 
 WALLS = load_walls("FL1", "walls-fl1-snapped.json") + load_walls("FL2", "walls-fl2-snapped.json")
+# hatch-tracing artefacts: fl2_w48 is the "ขึ้น" arrow crossing a tread line of the mezzanine stair on A-13, not a wall
+DROP_WALLS = {"fl2_w48"}
+WALLS = [w for w in WALLS if w["id"] not in DROP_WALLS]
 WALLS += [
     {"id": "fl1_breeze", "floor": "FL1", "rect": [7700, 400, 7900, 2300], "orient": "v", "thk": 200, "base": 300, "top": 4000,
      "type": "breeze_block", "finish": "wall-3 บล็อกช่องลม ALH 29x9 หนา 9 ซม.", "src": "A-12, A-03", "conf": "scaled",

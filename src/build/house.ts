@@ -32,6 +32,15 @@ const P = H.materials.palette;
 
 /** strip between the stair void and the mezzanine floor: beams there are the mezzanine edge, flush with its floor */
 const MZ_EDGE: { r: Rect; top: number }[] = [{ r: [4800, 9450, 10800, 9710], top: 3280 }, { r: [4800, 12240, 10600, 12420], top: 3180 }];
+/** FL1 walls under the mezzanine stop at its floor (or at its edge strip), not at the FL2 slab. */
+function underMezzTop(fg: string, r: Rect): number {
+  if (fg !== 'FL1') return Infinity;
+  const cx = (r[0] + r[2]) / 2, cy = (r[1] + r[3]) / 2;
+  const mz = H.rooms.find((m) => m.floor === 'MEZZ' && pointInPoly(cx, cy, m.polygon));
+  if (mz) return mz.level - 200;
+  const e = MZ_EDGE.find(({ r: q }) => cx > q[0] && cx < q[2] && cy > q[1] && cy < q[3]);
+  return e ? e.top : Infinity;
+}
 function overlap(a0: number, a1: number, b0: number, b1: number) { return Math.min(a1, b1) - Math.max(a0, b0); }
 function subtract(segs: [number, number][], c0: number, c1: number) {
   const out: [number, number][] = [];
@@ -155,6 +164,8 @@ export function buildHouse(): HouseBuild {
     if (top - o.head > 20) wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill' });
   }
   for (const p of wallPieces) {
+    p.z1 = Math.min(p.z1, underMezzTop(p.fg, p.rect));
+    if (p.z1 - p.z0 < 20) continue;
     const [x0, y0, x1, y1] = p.rect;
     const lay = `${p.fg}|walls`;
     if (p.type === 'breeze_block') { breeze(B, lay, p.rect, 300, p.z1); colliders.push({ kind: 'wall', id: p.id, floor: p.fg, rect: p.rect, z0: 300, z1: p.z1 }); continue; }
