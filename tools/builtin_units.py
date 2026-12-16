@@ -33,8 +33,8 @@ PLACE = {
         wall="ผนังเบา fl1_w03 (หน้า x 7680) y 2500 (กระจก D7) ถึง 5510 (ช่องเปิดไปโถง); ยึดปลาย y 5510 เหลือ 260 ติดกระจก D7 = ฝั่งทิศใต้จริง ไว้เก็บม่าน (เจ้าของบ้าน)",
         replaces=["bi_tv_wall_living", "bi_fluted_cab_living_n", "bi_fluted_cab_living_s"]),
     "13-mezzanine-study-wall": dict(
-        room="mz_study", origin=[4901, 12250], right=[0, -1], avail=[0, 2560],
-        wall="ผนังตะวันตกชั้นลอย fl2_w55 (หน้า x 4901) จากเสา c12 (y 12250) ถึงปลายห้อง y 9690; ตู้ขาว 900 ด้านขวาเกินไปถึง y 9050 ทับเสา c10",
+        room="mz_study", origin=[4901, 12050], right=[0, -1], avail=[0, 2560],
+        wall="เว้น 200 จากกระจก D17 ไว้เก็บม่าน (เจ้าของบ้าน); ผนังตะวันตกชั้นลอย fl2_w55 (หน้า x 4901) จากเสา c12 (y 12250) ถึงปลายห้อง y 9690; ตู้ขาว 900 ด้านขวาเกินไปถึง y 9050 ทับเสา c10",
         replaces=["bi_mezz_bookcase"]),
     "12-fl2-bedroom2-bed-wall": dict(
         room="fl2_bedroom2", origin=[4701, 9397], right=[0, 1], avail=[0, 3603],
