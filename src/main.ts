@@ -674,7 +674,7 @@ document.querySelectorAll<HTMLButtonElement>('#quality button').forEach((b) => {
 });
 $('#tReview').addEventListener('change', (e) => { LS.review = (e.target as HTMLInputElement).checked; localStorage.setItem('b8.review', LS.review ? '1' : '0'); applyVisibility(); });
 ($('#tReview') as HTMLInputElement).checked = LS.review;
-$('#reviewList').innerHTML = REVIEW.map((p) => `<li><button data-rv="${p.unit}"><b>${p.label}</b><span>${p.notes.map((n) => `<em class="${n.kind}">${n.code}</em>`).join(' ')}</span></button></li>`).join('');
+$('#reviewList').innerHTML = REVIEW.map((p) => `<li><button data-rv="${p.unit}"><b>${p.label}</b><span>${p.notes.map((n) => `<em class="${n.kind}">${n.code}</em>`).join(' ')}</span></button></li>`).join('') || '<li class="rv-empty">ไม่มีจุดค้างตรวจ</li>';
 $('#reviewList').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button[data-rv]') as HTMLElement | null; if (!b) return;
   const pin = review.pins.find((p) => p.pin.unit === b.dataset.rv); if (!pin) return;

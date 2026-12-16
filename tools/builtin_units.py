@@ -61,8 +61,8 @@ PLACE = {
         wall="ผนังเหนือห้องแต่งตัว (หน้า y 4298) ช่องประตู D11 ไปห้องน้ำ 4 (x 8700-9700) รวมวงกบ x 8620-9745",
         replaces=["bi_walkin_mirror"]),
     "02-fl2-walkin-02-glass-wardrobe": dict(
-        room="fl2_walkin", origin=[10800, 4295], right=[0, 1], avail=[-95, 2195],
-        wall="ผนังตะวันออกห้องแต่งตัว (หน้า x 10800) y 4200 (ผนัง fl2_w19) ถึง 6490; วางกึ่งกลางช่อง",
+        room="fl2_walkin", origin=[10800, 4200], right=[0, 1], avail=[0, 2290],
+        wall="ผนังห้องแต่งตัว (หน้า x 10800) y 4200 (ผนัง fl2_w19) ถึง 6490; ชิดปลาย y 4200 = ฝั่งทิศใต้จริง เหลือ 190 ฝั่งเหนือ (เจ้าของบ้าน)",
         replaces=["bi_walkin_open_e"]),
     "03-fl2-walkin-03-tall-cabinet": dict(
         room="fl2_walkin", origin=[8000, 5397], right=[0, -1], avail=[0, 1099],

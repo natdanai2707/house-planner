@@ -16,8 +16,6 @@ const gap = (left: number, text: string): ReviewNote => ({ code: `เหลื�
 export const REVIEW: ReviewPin[] = [
   // re-checked in 3D by tools/check/fit.py; see docs/builtins/fit-recheck.md
   // owner decisions: 14 and 16 as drawn; every drawing vs render item (G-2) as drawn, the renders are not the latest
-  { unit: 'bu_02', label: '02 ตู้กระจกห้องแต่งตัว', notes: [gap(190, 'วางได้ ผนังยาวกว่าตู้ 190 วางกึ่งกลาง ต้องเลือกแผงปิดข้างละ 95 หรือชิดข้างใดข้างหนึ่ง')] },
-  { unit: 'bu_08', label: '08 ผนังหัวเตียงห้องนอนใหญ่', notes: [fit(0, 'ทั้งชุดเลื่อนใต้ 200 ตามเจ้าของบ้าน: ปลายเหนือห่างแนวกระจก D13 500 (เดิม 300) เหลือที่ม่าน; หน้าต่าง W7 เลื่อนตามให้อยู่กลางช่อง 600 ตามภาพหน้างาน (แบบ A-13 วาง W7 เหนือกว่านี้ ควรวัดหน้างานยืนยัน)')] },
 ];
 
 export class Review {
