@@ -152,7 +152,7 @@ export function exportForBake(layers: Map<string, THREE.Group>, extra: { tag: st
 // ---------------- applying a bake ----------------
 
 /** Shared uniforms: k = bake strength (scaled with daylight), spec = specular occlusion from the baked AO, on = use the bake. */
-export const BAKE_U = { uBakeK: { value: 1 }, uBakeSpec: { value: 1 }, uBakeOn: { value: 1 } };
+export const BAKE_U = { uBakeK: { value: 1 }, uBakeSpec: { value: 1 }, uBakeOn: { value: 1 }, uSkyN: { value: 3 }, uGlassSpec: { value: 1 } };
 
 function patch(m: THREE.MeshStandardMaterial) {
   const c = m.clone();
@@ -162,11 +162,15 @@ function patch(m: THREE.MeshStandardMaterial) {
       .replace('#include <common>', '#include <common>\nattribute vec4 bake;\nvarying vec4 vBake;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvBake = bake;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vBake;\nuniform float uBakeK;\nuniform float uBakeSpec;\nuniform float uBakeOn;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vBake;\nuniform float uBakeK;\nuniform float uBakeSpec;\nuniform float uBakeOn;\nuniform float uSkyN;')
       .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
       if ( uBakeOn > 0.5 ) { irradiance = vBake.rgb * uBakeK * PI; iblIrradiance = vec3( 0.0 ); }`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-      if ( uBakeOn > 0.5 ) reflectedLight.indirectSpecular *= mix( 1.0, vBake.a * vBake.a, uBakeSpec );`);
+      if ( uBakeOn > 0.5 ) {
+        // reflections come from the outdoor sky map: indoors they must be as dim as the room (local light / open sky)
+        float lr = clamp( dot( vBake.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) / uSkyN, 0.0, 1.0 );
+        reflectedLight.indirectSpecular *= mix( 1.0, vBake.a * vBake.a * lr, uBakeSpec );
+      }`);
   };
   c.customProgramCacheKey = () => 'bake1';
   c.userData = { ...m.userData, baked: true };
@@ -191,9 +195,9 @@ export function applyBake(layers: Map<string, THREE.Group>, info: BakeInfo, bin:
     c.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, BAKE_U);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uBakeOn;')
+        .replace('#include <common>', '#include <common>\nuniform float uBakeOn;\nuniform float uGlassSpec;')
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        if ( uBakeOn > 0.5 ) { reflectedLight.directDiffuse *= 0.12; reflectedLight.indirectDiffuse *= 0.12; }`);
+        if ( uBakeOn > 0.5 ) { reflectedLight.directDiffuse *= 0.12; reflectedLight.indirectDiffuse *= 0.12; reflectedLight.indirectSpecular *= uGlassSpec; }`);
     };
     c.customProgramCacheKey = () => 'glass1';
     c.userData = { ...m.userData, glass: true };
@@ -214,7 +218,52 @@ export function applyBake(layers: Map<string, THREE.Group>, info: BakeInfo, bin:
     t.mesh.material = patch(t.mesh.material as THREE.MeshStandardMaterial);
     ok++;
   }
-  return { ok, miss };
+  BAKE_U.uSkyN.value = info.sky.sky_irr_horizontal / Math.PI;
+  buildProbeGrid(layers);
+  // sheer curtains, fluted and frosted panels: not baked (see-through), lit per vertex from the probe grid
+  let soft = 0;
+  for (const t of byKey.values()) {
+    const m = t.mesh.material as THREE.MeshStandardMaterial;
+    if (t.bake || !m.isMeshStandardMaterial || !isGlassy(m) || m.roughness <= 0.3 || m.userData.baked) continue;
+    const g = t.mesh.geometry, p = g.getAttribute('position');
+    const a = new Float32Array(p.count * 4);
+    const sky = info.sky.sky_irr_horizontal / Math.PI;
+    for (let i = 0; i < p.count; i++) {
+      const v = localProbe(p.getX(i), p.getY(i), p.getZ(i));
+      a[i * 4] = v ? v.x : sky; a[i * 4 + 1] = v ? v.y : sky; a[i * 4 + 2] = v ? v.z : sky; a[i * 4 + 3] = 1;
+    }
+    g.setAttribute('bake', new THREE.BufferAttribute(a, 4));
+    t.mesh.material = patch(m); soft++;
+  }
+  return { ok, miss, soft };
+}
+
+// ---------------- probe grid: baked light anywhere in the house ----------------
+const PC = 0.6;
+let grid: Map<string, THREE.Vector3> | null = null;
+export function buildProbeGrid(layers: Map<string, THREE.Group>) {
+  const acc = new Map<string, number[]>();
+  for (const g of layers.values()) for (const o of g.children) {
+    const geo = (o as THREE.Mesh).geometry; const b = geo?.getAttribute('bake'); if (!b) continue;
+    const p = geo.getAttribute('position');
+    for (let i = 0; i < b.count; i++) {
+      if (b.getW(i) < 0.05) continue; // buried vertices
+      const key = `${Math.floor(p.getX(i) / PC)},${Math.floor(p.getY(i) / PC)},${Math.floor(p.getZ(i) / PC)}`;
+      const a = acc.get(key); if (a) { a[0] += b.getX(i); a[1] += b.getY(i); a[2] += b.getZ(i); a[3]++; } else acc.set(key, [b.getX(i), b.getY(i), b.getZ(i), 1]);
+    }
+  }
+  grid = new Map([...acc].map(([k, a]) => [k, new THREE.Vector3(a[0] / a[3], a[1] / a[3], a[2] / a[3])]));
+}
+const _pv = new THREE.Vector3();
+/** Mean baked irradiance (per pi) in the 3x3x3 cells around p (world metres), or null outside the baked volume. Reused vector. */
+export function localProbe(x: number, y: number, z: number) {
+  if (!grid) return null;
+  const ix = Math.floor(x / PC), iy = Math.floor(y / PC), iz = Math.floor(z / PC);
+  _pv.set(0, 0, 0); let n = 0;
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+    const v = grid.get(`${ix + dx},${iy + dy},${iz + dz}`); if (v) { _pv.add(v); n++; }
+  }
+  return n ? _pv.multiplyScalar(1 / n) : null;
 }
 
 /** Kelvin white point -> per-channel gain (linear), normalised to luminance 1. Written by Blender to sky.json when available. */

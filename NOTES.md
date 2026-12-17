@@ -56,9 +56,30 @@ vertex count of every baked mesh and skips a mesh that no longer matches (it the
 
 - [x] settings file, export, sky + sun, AgX, WB measurement
 - [x] full bake: 549,461 vertices, 16 min on 4 CPU cores (pass A sky 11 min, B sun bounce 4 min, C AO 1 min), 2.2 MB
-- [ ] Blender renders of exterior_main and interior_living
-- [ ] browser screenshots, side by side, 3 biggest differences fixed
-- [ ] report: size and frame time before/after
+- [x] Blender renders: exterior_main 202 s (192 spp), interior_living 1499 s (400 spp), CPU, OIDN. `docs/bake/blender_*.png`
+- [x] browser screenshots `docs/bake/browser_*.jpg`; side by side v1 (first) and latest (`side_exterior_main_v5`, `side_interior_living_v4`)
+- [x] differences fixed (round 1):
+  1. Haze over the whole exterior: bloom threshold was in old units. Now it follows exposure, and in baked mode only light sources bloom.
+  2. Interior walls and ceiling about +1 EV too bright: reflections came from the outdoor sky map. Specular is now scaled by local baked light / open sky (now about +0.3 EV).
+  3. Glass and sheers: clear glass has no diffuse in daylight and dim reflections seen from inside; sheer curtains are lit per vertex from the bake probe grid (they glowed white).
+  Plus: unlit lamp discs follow exposure (the pendant blew out to white indoors).
+- [x] fresh-eyes review (agent that never saw the project). Still open from its list:
+  - exterior glass reads milky, not dark-reflective;
+  - contact shadow at wall bases and under overhangs is softer than Cycles (0.35 m vertex spacing);
+  - ground is a flat colour;
+  - specular glints on the floor near the kitchen;
+  - the pendant/downlights exist only in the browser (light fixtures are not exported to Blender yet).
+- [x] numbers:
+  - app download before 2.12 MB, after 6.44 MB (+2.20 MB bake, +2.10 MB sky.hdr, +4 kB code);
+  - house triangles 117k -> 892k, vertices 350k -> 559k;
+  - software-GL median frame 850-883 ms nobake vs 883-917 ms baked (about +5%; not real FPS).
+
+## Next
+
+- Coplanar duplicate faces (walls overlapping walls/structure) render black in Cycles and darken the bake there: dedupe in house.ts.
+- Export light fixtures (lights.group) to Blender; a night bake with the E-11/E-15 lamps.
+- Mobile: bake density 0.5 m on phones (or a lighter file) if frame rate suffers; sky.hdr can drop to 512 px.
+- More cameras (each room), same loop: render, side by side, fix the biggest gap.
 
 ## Known limits
 

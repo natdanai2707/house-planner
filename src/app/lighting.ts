@@ -203,6 +203,14 @@ export class Lighting {
     this.applyBaked(s.el);
   }
 
+  /** Unlit 'lamp off' surfaces must not glow when a fixed exposure lifts an interior: keep them at a fixed displayed grey. */
+  compensateExposure(exposure: number) {
+    if (this.on) return;
+    const k = Math.min(1, 0.85 / Math.max(1e-3, exposure));
+    this.glow.color.copy(this.glowOff).multiplyScalar(k);
+    this.led.color.copy(this.ledOff).multiplyScalar(k);
+  }
+
   private oldEnv: THREE.Texture | null = null;
   private applyBaked(el: number) {
     const b = this.baked;

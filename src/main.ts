@@ -13,7 +13,7 @@ import { Walk } from './app/walk';
 import { Lighting, fmtHour, type LightMode } from './app/lighting';
 import { Post, type Quality } from './app/post';
 import { Review, REVIEW } from './app/review';
-import { exportForBake, applyBake, probeMaterial, SETTINGS, type BakeInfo } from './app/bake';
+import { exportForBake, applyBake, probeMaterial, localProbe, SETTINGS, BAKE_U, type BakeInfo } from './app/bake';
 import type { XY, Room } from './types';
 
 type View = 'iso' | 'plan' | 'walk';
@@ -734,8 +734,10 @@ function applyExposure(cam: THREE.Camera, dt: number) {
   if (!lights.bakeOn) { post.wb.gain.set(1, 1, 1); evNow = NaN; return; }
   const inside = camInside(cam);
   const ev = inside ? SETTINGS.exposure.interior_ev : SETTINGS.exposure.exterior_ev;
+  BAKE_U.uGlassSpec.value = inside ? 0.12 : 1; // from inside, glass reflects the dim room, not the sky map
   evNow = Number.isNaN(evNow) || dt <= 0 ? ev : evNow + (ev - evNow) * Math.min(1, dt / 0.4);
   renderer.toneMappingExposure = Math.pow(2, evNow);
+  lights.compensateExposure(renderer.toneMappingExposure);
   const g = bakeInfo?.sky?.wb_gain?.[inside ? 'interior' : 'exterior'] ?? [1, 1, 1];
   post.wb.gain.set(g[0], g[1], g[2]);
 }
@@ -765,40 +767,14 @@ const bakeReady = NOBAKE ? Promise.resolve() : loadBake();
  * Furniture moves, so it is never baked. It takes its ambient light from the bake around it instead: a 0.6 m grid of
  * the baked irradiance; each piece's environment light is scaled by (local irradiance / open-sky irradiance).
  */
-let probeGrid: Map<string, THREE.Vector3> | null = null;
-const PC = 0.6;
-function buildProbeGrid() {
-  const acc = new Map<string, number[]>();
-  for (const g of hb.layers.values()) for (const o of g.children) {
-    const geo = (o as THREE.Mesh).geometry; const b = geo?.getAttribute('bake'); if (!b) continue;
-    const p = geo.getAttribute('position');
-    for (let i = 0; i < b.count; i++) {
-      if (b.getW(i) < 0.05) continue; // buried vertices
-      const key = `${Math.floor(p.getX(i) / PC)},${Math.floor(p.getY(i) / PC)},${Math.floor(p.getZ(i) / PC)}`;
-      const a = acc.get(key); if (a) { a[0] += b.getX(i); a[1] += b.getY(i); a[2] += b.getZ(i); a[3]++; } else acc.set(key, [b.getX(i), b.getY(i), b.getZ(i), 1]);
-    }
-  }
-  probeGrid = new Map([...acc].map(([k, a]) => [k, new THREE.Vector3(a[0] / a[3], a[1] / a[3], a[2] / a[3])]));
-}
-const _bb = new THREE.Box3(), _c = new THREE.Vector3(), _pv = new THREE.Vector3();
-/** Mean baked irradiance (per pi) in the 3x3x3 cells around p, or null outside the baked volume. */
-function localProbe(p: THREE.Vector3) {
-  if (!probeGrid) return null;
-  const ix = Math.floor(p.x / PC), iy = Math.floor(p.y / PC), iz = Math.floor(p.z / PC);
-  _pv.set(0, 0, 0); let n = 0;
-  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
-    const v = probeGrid.get(`${ix + dx},${iy + dy},${iz + dz}`); if (v) { _pv.add(v); n++; }
-  }
-  return n ? _pv.multiplyScalar(1 / n) : null;
-}
+const _bb = new THREE.Box3(), _c = new THREE.Vector3(), _sky = new THREE.Vector3();
 function furnLight() {
   const b = lights.baked; if (!b || !bakeInfo) return;
-  if (!probeGrid) buildProbeGrid();
   const skyE = bakeInfo.sky.sky_irr_horizontal / Math.PI;
   for (const item of furn.group.children) {
     _bb.setFromObject(item); if (_bb.isEmpty()) continue;
     _bb.getCenter(_c);
-    const pr = localProbe(_c) ?? _pv.set(skyE, skyE, skyE);
+    const pr = localProbe(_c.x, _c.y, _c.z) ?? _sky.set(skyE, skyE, skyE);
     const lum = 0.2126 * pr.x + 0.7152 * pr.y + 0.0722 * pr.z;
     const k = lights.dayK;
     item.traverse((o) => {
