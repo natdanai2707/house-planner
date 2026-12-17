@@ -35,7 +35,7 @@ export interface Builtin {
  *  z up from the room floor, d out from the wall face into the room. See docs/builtins/SCHEMA.md. */
 export interface UnitElement {
   id: string; name: string; type: string; u: [number, number]; z: [number, number]; d: [number, number];
-  finish?: string; handle?: string; handle_side?: 'left' | 'right'; handle_len?: number; handle_finish?: string; frame?: string; radius?: number; round?: string; src?: string; note?: string; est?: boolean;
+  finish?: string; handle?: string; handle_side?: 'left' | 'right'; handle_len?: number; radius_d?: number; handle_finish?: string; frame?: string; radius?: number; round?: string; src?: string; note?: string; est?: boolean;
 }
 export interface BuiltinUnit {
   id: string; room: string; file: string; title: string;

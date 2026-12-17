@@ -27,6 +27,18 @@ export function tileTexture(hex: string, tileMm: [number, number], grout = '#d8d
   return { map: tex(c), size };
 }
 
+/** Small square marble mosaic (site photo: balcony parapets), 48 mm chips with light grout. */
+export function mosaicTexture(hex: string, seed = 31) {
+  const [c, g] = canvas(512); const r = rng(seed);
+  const size = 0.6, n = Math.round((size * 1000) / 48), t = 512 / n;
+  g.fillStyle = '#e4e1dc'; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    g.fillStyle = shade(hex, 0.82 + r() * 0.3); g.fillRect(i * t + 1.2, j * t + 1.2, t - 2.4, t - 2.4);
+    for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(90,90,95,${r() * 0.18})`; g.fillRect(i * t + r() * t * 0.8, j * t + r() * t, 1 + r() * t * 0.6, 1); }
+  }
+  return { map: tex(c), size };
+}
+
 export function woodPlankTexture(hex: string, plankMm: [number, number] = [1220, 180], seed = 2) {
   const [c, g] = canvas(1024); const r = rng(seed);
   const size = 2.44; const rows = Math.round((size * 1000) / plankMm[1]); const rh = 1024 / rows;

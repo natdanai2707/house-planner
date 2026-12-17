@@ -97,24 +97,53 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
     g.translate(0, 0, d0); g.applyMatrix4(mx); g.deleteAttribute('uv');
     B.add(lay, m, g);
   };
-  /** Rounded in plan (u-d): for posts whose front corners are rounded. */
-  const roundedUD = (m: THREE.Material, b: B3, r: number, corners: string) => {
-    const [u0, u1, z0, z1, d0, d1] = b; r = Math.min(r, (u1 - u0) / 2, (d1 - d0)); grow(b);
-    const has = (k: string) => corners === 'all' || corners.split(',').includes(k);
-    const fl = has('fl') ? r : 0, fr = has('fr') ? r : 0;
-    const s = new THREE.Shape(); // shape x = u, y = -d so extrusion (+z) can map to +z (height)
-    s.moveTo(u0, -d0); s.lineTo(u1, -d0); s.lineTo(u1, -(d1 - fr)); if (fr) s.quadraticCurveTo(u1, -d1, u1 - fr, -d1);
-    s.lineTo(u0 + fl, -d1); if (fl) s.quadraticCurveTo(u0, -d1, u0, -(d1 - fl)); s.lineTo(u0, -d0);
-    const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 10 }).toNonIndexed();
-    // shape (u, -d, h) -> local (u, z0 + h, d): rotate -90 deg about X maps y->-z? use explicit matrix
+  /** Shape in plan (x = u, y = -d) extruded over the element height. */
+  const planPrism = (m: THREE.Material, z0: number, z1: number, s: THREE.Shape) => {
+    const g = new THREE.ExtrudeGeometry(s, { depth: z1 - z0, bevelEnabled: false, curveSegments: 12 }).toNonIndexed();
+    // shape (u, -d, h) -> local (u, z0 + h, d)
     const toLocal = new THREE.Matrix4().set(1, 0, 0, 0, 0, 0, 1, z0, 0, -1, 0, 0, 0, 0, 0, 1);
     g.applyMatrix4(toLocal); g.applyMatrix4(mx); g.deleteAttribute('uv');
+    B.add(lay, m, g);
+  };
+  /** Rounded in plan (u-d): front corners (fl, fr) rounded; ru along u, rd along d (elliptical when they differ). */
+  const roundedUD = (m: THREE.Material, b: B3, r: number, corners: string, rdIn?: number) => {
+    const [u0, u1, z0, z1, d0, d1] = b; grow(b);
+    const ru = Math.min(r, u1 - u0), rd = Math.min(rdIn ?? r, d1 - d0);
+    const has = (k: string) => corners === 'all' || corners.split(',').includes(k);
+    const fl = has('fl'), fr = has('fr');
+    const s = new THREE.Shape();
+    s.moveTo(u0, -d0); s.lineTo(u1, -d0); s.lineTo(u1, -(d1 - (fr ? rd : 0))); if (fr) s.quadraticCurveTo(u1, -d1, u1 - ru, -d1);
+    s.lineTo(u0 + (fl ? ru : 0), -d1); if (fl) s.quadraticCurveTo(u0, -d1, u0, -(d1 - rd)); s.lineTo(u0, -d0);
+    planPrism(m, z0, z1, s);
+  };
+  /** Concave fillet in plan: the box minus a quarter ellipse centred on corner c (fl = u0/d1, fr = u1/d1, bl = u0/d0, br = u1/d0). */
+  const filletUD = (m: THREE.Material, b: B3, c: string) => {
+    const [u0, u1, z0, z1, d0, d1] = b; grow(b);
+    const cu = c.includes('l') ? u0 : u1, cd = c.includes('f') ? d1 : d0, ou = cu === u0 ? u1 : u0, od = cd === d0 ? d1 : d0;
+    const s = new THREE.Shape();
+    s.moveTo(cu, -od); s.lineTo(ou, -od); s.lineTo(ou, -cd); s.quadraticCurveTo(ou, -od, cu, -od);
+    planPrism(m, z0, z1, s);
+  };
+  /** Concave cove in section (d-z): the box minus a quarter ellipse centred on the front-bottom edge, run along u. */
+  const coveDZ = (m: THREE.Material, b: B3) => {
+    const [u0, u1, z0, z1, d0, d1] = b; grow(b);
+    const s = new THREE.Shape(); // x = d, y = z
+    s.moveTo(d0, z0); s.lineTo(d0, z1); s.lineTo(d1, z1); s.quadraticCurveTo(d0, z1, d0, z0);
+    const g = new THREE.ExtrudeGeometry(s, { depth: u1 - u0, bevelEnabled: false, curveSegments: 12 }).toNonIndexed();
+    g.applyMatrix4(new THREE.Matrix4().set(0, 0, 1, u0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1)); g.applyMatrix4(mx); g.deleteAttribute('uv');
     B.add(lay, m, g);
   };
   const el3 = (e: UnitElement): B3 => [e.u[0], e.u[1], e.z[0], e.z[1], e.d[0], e.d[1]];
   const E = u.elements;
   const niches = E.filter((e) => e.type === 'open_niche').map(el3);
   const sinks = E.filter((e) => e.type === 'sink').map(el3);
+  // ends rounded in plan: carcasses are cut back to them, worktops and caps that share the end take the same round
+  const planCurves = E.filter((e) => e.type === 'curved' && e.round?.startsWith('plan:'));
+  const sharedRound = (e: UnitElement) => planCurves.find((c) => {
+    const k = c.round!.slice(5);
+    return c.z[0] < e.z[1] && c.z[1] > e.z[0] && c.u[0] >= e.u[0] && c.u[1] <= e.u[1] && Math.abs(c.d[1] - e.d[1]) <= 15 && c.d[0] <= e.d[0] + 1
+      && (k.includes('l') ? c.u[0] === e.u[0] : c.u[1] === e.u[1]);
+  });
   // worktops sit in the carcass volume: carve them out so the top face never z-fights with the carcass top
   const tops = E.filter((e) => e.type === 'top').map(el3);
   // fronts and panels set into a carcass: carve them out so their faces do not z-fight with the carcass front
@@ -144,7 +173,10 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
           if (inside && touch) pieces = pieces.flatMap((p) => sub(p, [o.u[0], o.u[1], o.z[0], o.z[1], e.d[0] - 1, e.d[1] + 1]));
         }
         if (e.type === 'top') for (const s of sinks) pieces = pieces.flatMap((p) => sub(p, [s[0], s[1], -1e5, 1e5, s[4], s[5]]));
-        if (e.radius && pieces.length === 1 && e.round?.startsWith('plan:')) roundedUD(m, b, e.radius, e.round.slice(5));
+        if (e.type === 'carcass') for (const c of planCurves) pieces = pieces.flatMap((p) => sub(p, el3(c)));
+        const shared = ['top', 'panel', 'carcass'].includes(e.type) && !e.radius ? sharedRound(e) : undefined;
+        if (shared && pieces.length === 1 && e.type !== 'carcass') roundedUD(m, b, shared.radius ?? 100, shared.round!.slice(5), shared.radius_d);
+        else if (e.radius && pieces.length === 1 && e.round?.startsWith('plan:')) roundedUD(m, b, e.radius, e.round.slice(5), e.radius_d);
         else if (e.radius && pieces.length === 1) roundedUZ(m, b, e.radius, e.round ?? 'all');
         else { round = e.type === 'top' ? 3 : e.type === 'headboard' ? 15 : 0; for (const p of pieces) box(m, p); round = 0; }
         if (['carcass', 'bed_platform'].includes(e.type) && e.z[0] < 1500)
@@ -152,7 +184,9 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
         break;
       }
       case 'curved': {
-        if (e.round?.startsWith('plan:')) roundedUD(m, b, e.radius ?? 100, e.round.slice(5));
+        if (e.round?.startsWith('plan:')) roundedUD(m, b, e.radius ?? 100, e.round.slice(5), e.radius_d);
+        else if (e.round?.startsWith('fillet:')) filletUD(m, b, e.round.slice(7));
+        else if (e.round === 'cove') coveDZ(m, b);
         else roundedUZ(m, b, e.radius ?? 100, e.round ?? 'all');
         if (e.z[0] < 1500) colliders.push({ kind: 'builtin', id: `${u.id}:${e.id}`, floor: floorGroup(room.floor), rect: rectOf(b), z0: z0w, z1: z1w });
         break;

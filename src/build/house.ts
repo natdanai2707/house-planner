@@ -404,21 +404,17 @@ export function buildHouse(): HouseBuild {
   }
 
   // ---------- planters, canopies, roof, facade ----------
-  const white = mat('satin:' + P.ext_planter.hex);
+  // site photo: parapet planters are clad in small grey-white marble mosaic, front corner of the corner box rounded; no planting yet
+  const mosaic = mat('mosaic');
   for (const p of H.planters) {
     const [x0, y0, x1, y1] = p.rect, lay = `${p.floor}|exterior`;
-    B.box(lay, white, x0, y0, p.bottom, x1, y1, p.top);
+    const rr = (p as any).round_r as number | undefined;
+    if (rr) {
+      const s = new THREE.Shape(); // plan, rounded corner at (x1, y1) (front, west)
+      const k = M; s.moveTo(x0 * k, y0 * k); s.lineTo(x1 * k, y0 * k); s.lineTo(x1 * k, (y1 - rr) * k); s.quadraticCurveTo(x1 * k, y1 * k, (x1 - rr) * k, y1 * k); s.lineTo(x0 * k, y1 * k); s.lineTo(x0 * k, y0 * k);
+      B.add(lay, mosaic, prismFromShape(s, p.bottom, p.top));
+    } else B.box(lay, mosaic, x0, y0, p.bottom, x1, y1, p.top);
     B.box(lay, mat('soil'), x0 + 100, y0 + 100, p.top - 80, x1 - 100, y1 - 100, p.top + 2, ['bottom']);
-    const n = Math.max(2, Math.round((Math.max(x1 - x0, y1 - y0)) / 450));
-    for (let i = 0; i < n; i++) {
-      const t = (i + 0.5) / n;
-      const along = x1 - x0 > y1 - y0;
-      const x = along ? x0 + (x1 - x0) * t : (x0 + x1) / 2, y = along ? (y0 + y1) / 2 : y0 + (y1 - y0) * t;
-      B.sphere(lay, mat('leaf'), x, y, p.top + 120, 230, 0.8);
-    }
-    // hanging greenery on the street face (cover image)
-    if (p.id !== 'planter_corner_e') B.box(lay, mat('leaf:#4f6d35'), x0, y1, p.top - 700, x1, y1 + 60, p.top - 20);
-    else for (let i = 0; i < 3; i++) B.sphere(lay, mat('leaf:#62803f'), (x0 + x1) / 2, (y0 + y1) / 2, p.top + 900 + i * 600, 600 - i * 120, 1.2);
     colliders.push({ kind: 'planter', id: p.id, floor: floorGroup(p.floor), rect: p.rect, z0: p.bottom, z1: p.top });
   }
   // exterior FL2 walls rise to the underside of the sloping roof (A-18)
@@ -471,32 +467,33 @@ export function buildHouse(): HouseBuild {
       const t = (sp.getZ(i) / M - bb[1]) / (bb[3] - bb[1]);
       sp.setY(i, (r.level_low + t * (r.level_high - r.level_low) - 160) * M);
     }
-    B.add('ROOF|roof', mat('plain:' + P.ext_soffit_louvre.hex), s.toNonIndexed());
+    B.add('ROOF|roof', mat('plain:#e2d7c1'), s.toNonIndexed()); // site photo: cream soffit
     // fascia: tall board on the high (south) edge up to fascia_top, a 200 mm gutter elsewhere
-    const o = r.outline, fm = mat('plain:#5e5a52');
+    const o = r.outline, fm = mat('satin:#a39e97'); // site photo: thin light-grey roof edge
     for (let i = 0; i < o.length; i++) {
       const a = o[i], b = o[(i + 1) % o.length];
       const zA = roofZ(a[1]), zB = roofZ(b[1]);
       const south = Math.abs(a[1] - b[1]) < 1 && Math.abs(a[1] - bb[3]) < 1 && r.fascia_top;
       const top = south ? r.fascia_top! : Math.max(zA, zB) + 60;
-      const bot = south ? top - (r.fascia_s_h ?? 780) : Math.min(zA, zB) - 200;
+      const bot = south ? top - 250 : Math.min(zA, zB) - 200; // site photo: the street edge reads as a thin board, not 780
       B.bar('ROOF|roof', fm, a, b, 40, bot, top);
     }
   }
   for (const f of H.facade) {
     const lay = 'FL2|exterior';
-    const m = mat('wood:' + colourOf(f.colour_key));
+    const m = mat('satin:#a8957d'); // site photo: tan aluminium fins
     for (let i = 0; i < f.path.length - 1; i++) {
       const p0 = f.path[i], p1 = f.path[i + 1];
       for (let k = 0; k < f.slats; k++) {
         const z = f.base + 150 + k * ((f.height - 150) / (f.slats - 1));
-        B.bar(lay, m, p0, p1, 150, z - 50, z);
+        B.bar(lay, m, p0, p1, 260, z - 45, z); // deep horizontal fins (site photo)
       }
       const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
       const n = Math.max(1, Math.round(L / 800));
       for (let k = 0; k <= n; k++) {
         const t = k / n, x = p0[0] + (p1[0] - p0[0]) * t, y = p0[1] + (p1[1] - p0[1]) * t;
-        B.box(lay, m, x - 25, y - 25, f.base, x + 25, y + 25, f.base + f.height);
+        // site photo: only the horizontal fins read from the street; thin hangers sit behind them
+        B.box(lay, m, x - 12, y - 12, f.base, x + 12, y + 12, f.base + f.height);
       }
     }
   }
@@ -702,6 +699,7 @@ function buildOpening(B: Builder, o: Opening, sym: THREE.Group, swings: HouseBui
     const n = Math.max(1, Math.round(L / 1100));
     const pw = (L - 2 * fw) / n;
     for (let i = 0; i < n; i++) pane(L0 + fw + i * pw, L0 + fw + (i + 1) * pw, 0);
+    for (const t of (o as any).transoms ?? []) seg(L0, L1, 0, depth, t - 25, t + 25, frameM);
     if (/awning/.test(op) && z1 - z0 > 1200) seg(L0, L1, 0, depth, z0 + (z1 - z0) * 0.55, z0 + (z1 - z0) * 0.55 + 40, frameM);
   }
   // glass that blocks walking: fixed panes and windows (doors are walkable)

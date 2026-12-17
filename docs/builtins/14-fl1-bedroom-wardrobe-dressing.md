@@ -727,7 +727,8 @@
    "finish": "light_wood",
    "radius": 150,
    "note": "โค้งมุมหน้า-ขวา",
-   "src": "ประมาณ"
+   "src": "ประมาณ",
+   "round": "plan:fr"
   },
   {
    "id": "ds_back",
@@ -1074,7 +1075,8 @@
    ],
    "finish": "light_wood",
    "radius": 120,
-   "src": "ประมาณ"
+   "src": "ประมาณ",
+   "round": "plan:fr"
   }
  ],
  "issues": [

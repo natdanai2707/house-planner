@@ -95,15 +95,19 @@
   "unit": "bu_11",
   "room": "fl2_bedroom2",
   "w": 1250,
-  "hard": [],
+  "hard": [
+   "ตู้ 12"
+  ],
   "window": [],
-  "shift": null
+  "shift": -5
  },
  {
   "unit": "bu_12",
   "room": "fl2_bedroom2",
   "w": 3600,
-  "hard": [],
+  "hard": [
+   "ตู้ 11"
+  ],
   "window": [],
   "shift": null
  },

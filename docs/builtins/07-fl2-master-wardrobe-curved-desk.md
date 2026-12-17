@@ -94,7 +94,7 @@
     0,
     350
    ],
-   "finish": "white",
+   "finish": "light_wood",
    "src": "แบบ (กว้าง 500) / คำนวณ (z) / มาตรฐาน (d)"
   },
   {
@@ -117,7 +117,7 @@
    "handle": "none",
    "note": "กรอบอลูมิเนียม/ไม้สีขาว",
    "src": "ประมาณ",
-   "frame": "white"
+   "frame": "light_wood"
   },
   {
    "id": "gc_sh1",
@@ -189,7 +189,7 @@
     0,
     18
    ],
-   "finish": "white",
+   "finish": "light_wood",
    "src": "แบบ (150) / ประมาณ"
   },
   {
@@ -630,7 +630,8 @@
    "radius": 300,
    "finish": "light_wood",
    "note": "หน้าโต๊ะโค้งเลี้ยวเข้าไปเป็นโต๊ะส่วนต่อตามผนังขวา",
-   "src": "ประมาณ"
+   "src": "ประมาณ",
+   "round": "plan:fr"
   },
   {
    "id": "dk_sock",

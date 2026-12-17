@@ -70,6 +70,7 @@ export function mat(name: string, o: Opts = {}): THREE.Material {
     case 'bathtile': { const t = T.tileTexture(P.wall_bath_tile.hex, [300, 600], '#8f897e', 12); m = std({ map: t.map, roughness: 0.5 }, t.size, o); break; }
     case 'wood': { const t = T.woodGrainTexture(arg || P.wood_oak.hex); m = std({ map: t.map, roughness: 0.55 }, t.size, o); break; }
     case 'stone': { const t = T.noiseTexture(arg, 0.08, 13, 0.8); m = std({ map: t.map, roughness: 0.35 }, t.size, o); break; }
+    case 'mosaic': { const t = T.mosaicTexture(arg || '#c9c7c3'); m = std({ map: t.map, roughness: 0.45 }, t.size, o); break; }
     case 'concrete': { const t = T.noiseTexture(arg || '#bdb8b0', 0.1, 14, 2); m = std({ map: t.map, roughness: 0.95 }, t.size, o); break; }
     case 'grass': { const t = T.grassTexture(); m = std({ map: t.map, roughness: 1 }, t.size, o); break; }
     case 'metal': m = std({ color: arg, roughness: 0.4, metalness: 0.6 }, 1, o); break;
