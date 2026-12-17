@@ -4,6 +4,7 @@ import { M } from '../geom';
 import { mat, CLIP } from '../materials';
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { pointInPoly } from '../data';
+import { BAKE_U } from './bake';
 
 /** An exterior glazed opening seen from inside: centre on the inner wall face, normal into the room. */
 interface Win { id: string; floor: string; c: [number, number]; n: [number, number]; w: number; z0: number; z1: number }
@@ -99,6 +100,11 @@ export class Lighting {
   on = false;
   night = 0;
   sunEl = 0;
+  /** Baked mode (sky.json from Blender): physical sun + HDRI sky, bounce light from the per-vertex bake. */
+  baked: { sky: any; bg: THREE.Texture; env: THREE.Texture } | null = null;
+  bakeOn = false;
+  /** Daylight relative to the baked sun (1 at the hour in data/render-settings.json). */
+  dayK = 1;
 
   constructor(private scene: THREE.Scene, private sun: THREE.DirectionalLight, private hemi: THREE.HemisphereLight,
     private renderer: THREE.WebGLRenderer, poolSize: number, winPoolSize = 6) {
@@ -188,16 +194,44 @@ export class Lighting {
     this.hemi.color.copy(k.sky);
     this.hemi.groundColor.copy(k.gnd);
     if (this.on) this.hemi.groundColor.lerp(new THREE.Color('#7a5a3a'), 0.5 * this.night);
-    (this.scene.background as THREE.Color).copy(k.bg);
+    if ((this.scene.background as THREE.Color)?.isColor) (this.scene.background as THREE.Color).copy(k.bg);
     this.scene.environmentIntensity = 0.02 + 0.45 * (1 - this.night);
     this.renderer.toneMappingExposure = 0.72 + 0.35 * this.night;
     this.glow.color.copy(this.on ? this.glowOn : this.glowOff);
     this.led.color.copy(this.on ? this.ledOn : this.ledOff);
     if (!this.on) for (const p of this.pool) { p.visible = false; p.intensity = 0; }
+    this.applyBaked(s.el);
+  }
+
+  private oldEnv: THREE.Texture | null = null;
+  private applyBaked(el: number) {
+    const b = this.baked;
+    this.bakeOn = !!b && this.night < 0.5;
+    BAKE_U.uBakeOn.value = this.bakeOn ? 1 : 0;
+    if (!b) return;
+    if (this.oldEnv === null && this.scene.environment !== b.env) this.oldEnv = this.scene.environment;
+    if (!this.bakeOn) {
+      if (this.scene.environment === b.env) { this.scene.environment = this.oldEnv; this.scene.background = new THREE.Color(); this.apply(); }
+      return;
+    }
+    const el0 = b.sky.sun_el_deg as number;
+    // sky and bounce scale with the sun's height (relative to the baked hour), fading to zero at the horizon
+    const k = Math.max(0, Math.min(1.6, Math.sin((Math.max(el, 0) * Math.PI) / 180) / Math.sin((el0 * Math.PI) / 180))) * smooth(-2, 6, el);
+    this.dayK = k;
+    BAKE_U.uBakeK.value = k;
+    this.sun.intensity = b.sky.sun_strength * Math.min(1.25, Math.sqrt(k));
+    const c = b.sky.sun_color_lin as number[];
+    this.sun.color.setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace);
+    if (Math.abs(el - el0) > 3) this.sun.color.lerp(lerpKey(el).sun, 0.5);
+    this.hemi.intensity = 0;
+    this.scene.background = b.bg; this.scene.backgroundIntensity = k;
+    this.scene.environment = b.env; this.scene.environmentIntensity = k;
+    for (const a of this.winPool) { a.visible = false; a.intensity = 0; }
   }
 
   /** Daylight through the nearest windows: a soft sky panel on the inner face, warmer and stronger where the sun falls. */
   private updateWindows(focus: THREE.Vector3) {
+    if (this.bakeOn) return; // the bake already carries the daylight through the windows
     const day = 1 - this.night;
     const cand = day < 0.02 ? [] : this.wins.filter((w) => this.shown({ floor: w.floor } as LightFx))
       .map((w) => ({ w, d: (w.c[0] * M - focus.x) ** 2 + (w.c[1] * M - focus.z) ** 2 + (((w.z0 + w.z1) / 2) * M - focus.y) ** 2 * 2 }))

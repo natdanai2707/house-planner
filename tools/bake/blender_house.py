@@ -1,0 +1,489 @@
+"""Blender side of the bake pipeline (gizmo method). Runs headless with the `bpy` module (Blender 5.3, pip install bpy).
+
+    python tools/bake/blender_house.py sky    WORK OUT        # physical sky + aligned sun, HDRI, sky.json
+    python tools/bake/blender_house.py render WORK OUT CAM   # Cycles render of a camera in data/render-settings.json
+    python tools/bake/blender_house.py bake   WORK OUT        # per-vertex AO + sky/bounce irradiance -> house-bake.{json,bin}
+
+WORK = folder written by tools/bake/export.cjs (scene.json + tex/). OUT = public/bake (web files) or a scratch folder.
+Axes: three (X, Y up, Z) -> Blender (X, -Z, Y). Units are metres on both sides.
+"""
+import json, math, os, sys, time, base64
+import numpy as np
+import bpy
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+RS = json.load(open(os.path.join(ROOT, 'data', 'render-settings.json')))
+CMD, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+os.makedirs(OUT, exist_ok=True)
+LAT = math.radians(RS['site']['lat_deg'])
+
+
+def log(*a):
+    print('[bake]', *a, flush=True)
+
+
+# ---------------- sun (same formula as src/app/lighting.ts sunAt) ----------------
+def sun_three(h, doy):
+    dec = math.radians(-23.44) * math.cos(2 * math.pi / 365 * (doy + 10))
+    ha = math.radians(15 * (h - 12))
+    se = math.sin(LAT) * math.sin(dec) + math.cos(LAT) * math.cos(dec) * math.cos(ha)
+    el = math.asin(se)
+    az = math.acos(max(-1, min(1, (math.sin(dec) - se * math.sin(LAT)) / (math.cos(el) * math.cos(LAT)))))
+    if ha > 0:
+        az = 2 * math.pi - az
+    return el, (-math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el))
+
+
+def t2b(v):
+    return (v[0], -v[2], v[1])
+
+
+EL, SUN3 = sun_three(RS['sun']['hour'], RS['sun']['doy'])
+SUNB = t2b(SUN3)
+
+
+def srgb_to_lin(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def hex_lin(h):
+    h = h.lstrip('#')
+    return tuple(srgb_to_lin(int(h[i:i + 2], 16) / 255) for i in (0, 2, 4))
+
+
+# ---------------- scene setup ----------------
+def reset():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.use_light_tree = True
+    sc.render.threads_mode = 'AUTO'
+    sc.view_settings.view_transform = RS['tone']['view']
+    sc.view_settings.look = 'None' if RS['tone']['look'] == 'None' else RS['tone']['look']
+    sc.unit_settings.system = 'METRIC'
+    return sc
+
+
+def make_world(sc, disc=False, strength=1.0):
+    w = bpy.data.worlds.new('sky')
+    sc.world = w
+    w.use_nodes = True
+    nt = w.node_tree
+    sky = nt.nodes.new('ShaderNodeTexSky')
+    S = RS['sky']
+    sky.sky_type = S['type']
+    sky.sun_disc = disc
+    sky.sun_elevation = EL
+    sky.sun_rotation = math.atan2(SUNB[0], SUNB[1])  # measured: 0 -> sun toward +Y, 90deg -> +X
+    sky.altitude = S['altitude_m']
+    sky.air_density = S['air']
+    sky.aerosol_density = S['aerosol']
+    sky.ozone_density = S['ozone']
+    bg = nt.nodes['Background']
+    bg.inputs['Strength'].default_value = strength
+    nt.links.new(sky.outputs[0], bg.inputs[0])
+    return w
+
+
+def equirect(sc, w, h, path, samples=16):
+    cam = bpy.data.cameras.new('pano')
+    cam.type = 'PANO'
+    cam.panorama_type = 'EQUIRECTANGULAR'
+    co = bpy.data.objects.new('pano', cam)
+    sc.collection.objects.link(co)
+    # three's equirect: u=0.5 looks at -Z(three) = +Y(Blender) ... we orient so the centre looks at Blender +Y? see note below
+    co.rotation_euler = (math.pi / 2, 0, math.pi / 2)
+    sc.camera = co
+    sc.render.resolution_x, sc.render.resolution_y = w, h
+    sc.render.resolution_percentage = 100
+    sc.cycles.samples = samples
+    sc.cycles.use_denoising = False
+    sc.view_settings.view_transform = 'Standard'
+    sc.view_settings.exposure = 0
+    sc.render.image_settings.file_format = 'OPEN_EXR'
+    sc.render.image_settings.color_depth = '32'
+    sc.render.filepath = path
+    bpy.ops.render.render(write_still=True)
+    im = bpy.data.images.load(path)
+    px = np.array(im.pixels[:], dtype=np.float32).reshape(h, w, 4)[::-1, :, :3]  # top row first
+    bpy.data.images.remove(im)
+    bpy.data.objects.remove(co)
+    return px
+
+
+def pano_dirs(w, h):
+    """Unit direction (Blender axes) of each pixel of the equirect rendered by `equirect`, plus solid angle."""
+    v = (np.arange(h) + 0.5) / h
+    u = (np.arange(w) + 0.5) / w
+    lat = (0.5 - v) * math.pi
+    lon = (u - 0.5) * 2 * math.pi
+    LON, LAT_ = np.meshgrid(lon, lat)
+    return LON, LAT_, (2 * math.pi / w) * (math.pi / h) * np.cos(LAT_)
+
+
+def write_hdr(path, img):
+    """Radiance .hdr (RGBE, flat scanlines) for THREE.HDRLoader."""
+    h, w, _ = img.shape
+    mx = img.max(axis=2)
+    e = np.where(mx > 1e-32, np.floor(np.log2(np.maximum(mx, 1e-32))) + 1, 0)
+    sc_ = np.where(mx > 1e-32, 256.0 / np.power(2.0, e), 0)
+    rgb = np.clip(img * sc_[..., None], 0, 255).astype(np.uint8)
+    ex = np.where(mx > 1e-32, e + 128, 0).astype(np.uint8)
+    rgbe = np.concatenate([rgb, ex[..., None]], axis=2)
+    with open(path, 'wb') as f:
+        f.write(b'#?RADIANCE\nFORMAT=32-bit_rle_rgbe\n\n')
+        f.write(f'-Y {h} +X {w}\n'.encode())
+        f.write(rgbe.tobytes())
+
+
+def cmd_sky():
+    sc = reset()
+    W, Hh = 2048, 1024  # measured at this size; the web HDRI is written at half size
+    w0 = make_world(sc, disc=False)
+    a = equirect(sc, W, Hh, os.path.join(WORK, 'sky_nodisc.exr'))
+    sc.world = make_world(sc, disc=True)
+    b = equirect(sc, W, Hh, os.path.join(WORK, 'sky_disc.exr'), samples=64)
+    LON, LATG, dA = pano_dirs(W, Hh)
+    # camera rotation (pi/2, 0, pi/2): image centre looks toward Blender -X?  derive the true mapping from the disc
+    diff = np.clip(b - a, 0, None).sum(axis=2)
+    iy, ix = np.unravel_index(np.argmax(diff), diff.shape)
+    lon_s, lat_s = LON[iy, ix], LATG[iy, ix]
+    log('disc pixel', ix, iy, 'lat', math.degrees(lat_s), 'expected elevation', math.degrees(EL))
+    # irradiance on a horizontal plane from the sky (no disc), and normal irradiance from the disc
+    up = np.sin(LATG)
+    lum = a @ np.array([0.2126, 0.7152, 0.0722])
+    E_sky = float((lum * up * dA)[up > 0].sum())
+    E_sky_rgb = [float((a[..., c] * up * dA)[up > 0].sum()) for c in range(3)]
+    disc = np.clip(b - a, 0, None)
+    E_sun_rgb = [float((disc[..., c] * dA).sum()) for c in range(3)]
+    E_sun = 0.2126 * E_sun_rgb[0] + 0.7152 * E_sun_rgb[1] + 0.0722 * E_sun_rgb[2]
+    sun_col = [c / max(E_sun, 1e-9) for c in E_sun_rgb]
+    log('E_sky horizontal', E_sky, 'E_sun normal', E_sun, 'sun colour', sun_col)
+    # Resample to three's equirect layout: u = atan2(z, x)/2pi + 0.5, row 0 = straight up (HDRLoader flips Y).
+    hu = (np.arange(W) + 0.5) / W
+    hv = (np.arange(Hh) + 0.5) / Hh
+    U, V = np.meshgrid(hu, hv)
+    phi = (U - 0.5) * 2 * math.pi
+    lat = (0.5 - V) * math.pi
+    dx, dz, dy = np.cos(lat) * np.cos(phi), np.cos(lat) * np.sin(phi), np.sin(lat)
+    bx, by, bz = dx, -dz, dy  # three -> Blender
+    blat = np.arcsin(np.clip(bz, -1, 1))
+    sy = np.clip(((0.5 - blat / math.pi) * Hh).astype(int), 0, Hh - 1)
+    best = None
+    for sgn in (1, -1):  # the pano camera's longitude direction is found from where the disc lands
+        off = lon_s - sgn * math.atan2(SUNB[1], SUNB[0])
+        blon = sgn * np.arctan2(by, bx) + off
+        sx = np.clip(((((blon / (2 * math.pi)) + 0.5) % 1.0) * W).astype(int), 0, W - 1)
+        d2 = diff[sy, sx]
+        jy, jx = np.unravel_index(np.argmax(d2), d2.shape)
+        got = (dx[jy, jx], dy[jy, jx], dz[jy, jx])
+        dot = sum(g * s_ for g, s_ in zip(got, SUN3))
+        log('sgn', sgn, 'disc after remap . sun =', round(float(dot), 5))
+        if best is None or dot > best[0]:
+            best = (dot, a[sy, sx])
+    out = best[1]
+    # ground below the horizon: dark warm earth (the site has its own ground mesh; this only feeds reflections)
+    small = out.reshape(Hh // 2, 2, W // 2, 2, 3).mean(axis=(1, 3))
+    write_hdr(os.path.join(OUT, 'sky.hdr'), small.astype(np.float32))
+    # white balance gains (linear sRGB) measured from Blender's own view transform
+    wb = {}
+    for kind in ('exterior', 'interior'):
+        wb[kind] = measure_wb(RS['white_balance'][kind + '_k'])
+    info = {
+        'sun_dir_three': SUN3, 'sun_el_deg': math.degrees(EL), 'sun_strength': E_sun, 'sun_color_lin': sun_col,
+        'sky_irr_horizontal': E_sky, 'sky_irr_rgb': E_sky_rgb, 'wb_gain': wb, 'hdr': 'sky.hdr',
+        'check_disc_lat_deg': math.degrees(lat_s),
+    }
+    json.dump(info, open(os.path.join(OUT, 'sky.json'), 'w'), indent=1)
+    log(json.dumps(info))
+
+
+def measure_wb(k):
+    """Per-channel gain Blender applies for a camera white point of k kelvin (Standard view, linear readback)."""
+    sc = reset()
+    w = bpy.data.worlds.new('flat'); sc.world = w; w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (0.18, 0.18, 0.18, 1)
+    cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
+    sc.render.resolution_x = sc.render.resolution_y = 4
+    sc.cycles.samples = 1
+    sc.view_settings.view_transform = 'Standard'
+    sc.render.image_settings.file_format = 'OPEN_EXR'
+    res = []
+    for on in (False, True):
+        sc.view_settings.use_white_balance = on
+        sc.view_settings.white_balance_temperature = k
+        p = os.path.join(WORK, f'wb_{int(on)}.png')
+        sc.render.image_settings.file_format = 'PNG'
+        sc.render.filepath = p
+        bpy.ops.render.render(write_still=True)
+        im = bpy.data.images.load(p); px = np.array(im.pixels[:]).reshape(-1, 4)[0, :3]; bpy.data.images.remove(im)
+        res.append([srgb_to_lin(float(c)) for c in px])
+    g = [res[1][i] / max(res[0][i], 1e-6) for i in range(3)]
+    y = 0.2126 * g[0] + 0.7152 * g[1] + 0.0722 * g[2]
+    return [x / y for x in g]
+
+
+# ---------------- house ----------------
+def dec(s, dt):
+    return np.frombuffer(base64.b64decode(s), dtype=dt)
+
+
+_mats = {}
+_imgs = {}
+
+
+def material(m):
+    key = json.dumps(m, sort_keys=True)
+    if key in _mats:
+        return _mats[key]
+    mt = bpy.data.materials.new('m%d' % len(_mats))
+    mt.use_nodes = True
+    nt = mt.node_tree
+    bsdf = nt.nodes['Principled BSDF']
+    out = nt.nodes['Material Output']
+    col = hex_lin(m['color'])
+    bsdf.inputs['Base Color'].default_value = (*col, 1)
+    bsdf.inputs['Roughness'].default_value = float(m['rough'])
+    bsdf.inputs['Metallic'].default_value = float(m['metal'])
+    if m.get('map'):
+        p = os.path.join(WORK, 'tex', m['map'] + '.jpg')
+        if os.path.exists(p):
+            img = _imgs.get(p) or bpy.data.images.load(p)
+            _imgs[p] = img
+            tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = img; tx.interpolation = 'Linear'
+            uvn = nt.nodes.new('ShaderNodeUVMap'); uvn.uv_map = 'UVMap'
+            nt.links.new(uvn.outputs[0], tx.inputs[0])
+            if col != (1.0, 1.0, 1.0):
+                mix = nt.nodes.new('ShaderNodeMix'); mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'
+                mix.inputs['Factor'].default_value = 1
+                nt.links.new(tx.outputs['Color'], mix.inputs[6]); mix.inputs[7].default_value = (*col, 1)
+                nt.links.new(mix.outputs[2], bsdf.inputs['Base Color'])
+            else:
+                nt.links.new(tx.outputs['Color'], bsdf.inputs['Base Color'])
+    op = float(m['opacity'])
+    if m['type'] == 'MeshBasicMaterial':
+        em = nt.nodes.new('ShaderNodeEmission'); em.inputs[0].default_value = (*col, 1); em.inputs[1].default_value = 0.0
+        df = nt.nodes.new('ShaderNodeBsdfDiffuse'); df.inputs[0].default_value = (*col, 1)
+        nt.links.new(df.outputs[0], out.inputs['Surface'])
+    elif op < 0.95:
+        # thin architectural glass / sheer fabric: transparent (passes shadow rays) mixed with the surface by opacity
+        tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+        tint = tuple(0.55 + 0.45 * c for c in col) if float(m['rough']) < 0.3 else (1, 1, 1)
+        tr.inputs[0].default_value = (*tint, 1)
+        mix = nt.nodes.new('ShaderNodeMixShader')
+        fac = op if float(m['rough']) > 0.3 else min(0.25, op * 0.5)
+        mix.inputs[0].default_value = fac
+        if float(m['rough']) < 0.3:
+            gl = nt.nodes.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = 0.02
+            nt.links.new(gl.outputs[0], mix.inputs[2])
+        else:
+            nt.links.new(bsdf.outputs[0], mix.inputs[2])
+        nt.links.new(tr.outputs[0], mix.inputs[1])
+        nt.links.new(mix.outputs[0], out.inputs['Surface'])
+    _mats[key] = mt
+    return mt
+
+
+def build_house(with_furniture=True):
+    S = json.load(open(os.path.join(WORK, 'scene.json')))
+    objs = []
+    for m in S['meshes']:
+        if m['layer'] == 'FURN' and not with_furniture:  # loose furniture moves: never in the bake
+            continue
+        P = dec(m['pos'], np.float32).reshape(-1, 3)
+        N = dec(m['nrm'], np.float32).reshape(-1, 3)
+        I = dec(m['idx'], np.uint32).reshape(-1, 3)
+        V = np.stack([P[:, 0], -P[:, 2], P[:, 1]], axis=1)
+        NB = np.stack([N[:, 0], -N[:, 2], N[:, 1]], axis=1)
+        me = bpy.data.meshes.new(m['key'])
+        me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel())
+        me.loops.add(I.size); me.loops.foreach_set('vertex_index', I.ravel().astype(np.int32))
+        me.polygons.add(len(I)); me.polygons.foreach_set('loop_start', np.arange(0, I.size, 3, dtype=np.int32))
+        me.update(calc_edges=True)
+        me.validate(clean_customdata=False)
+        if len(me.vertices) != len(V):
+            log('vertex count changed by validate', m['key'], len(V), len(me.vertices))
+        me.normals_split_custom_set_from_vertices(NB)
+        if m.get('uv'):
+            UV = dec(m['uv'], np.float32).reshape(-1, 2)
+            uvl = me.uv_layers.new(name='UVMap')
+            li = np.empty(len(me.loops), dtype=np.int32); me.loops.foreach_get('vertex_index', li)
+            uvl.data.foreach_set('uv', UV[li].ravel())
+        me.materials.append(material(m['mat']))
+        ob = bpy.data.objects.new(m['key'], me)
+        ob['bake'] = bool(m['bake']); ob['nv'] = int(m['nv']); ob['layer'] = m['layer']
+        bpy.context.scene.collection.objects.link(ob)
+        objs.append(ob)
+    log('built', len(objs), 'objects')
+    return objs, S
+
+
+def add_sun(sc, sky):
+    ld = bpy.data.lights.new('sun', 'SUN')
+    ld.energy = sky['sun_strength']
+    ld.color = tuple(sky['sun_color_lin'])
+    ld.angle = math.radians(0.545)
+    ob = bpy.data.objects.new('sun', ld)
+    from mathutils import Vector
+    ob.rotation_euler = Vector(SUNB).to_track_quat('Z', 'Y').to_euler()
+    sc.collection.objects.link(ob)
+    return ob
+
+
+def add_camera(sc, c):
+    cam = bpy.data.cameras.new('cam')
+    cam.sensor_fit = 'HORIZONTAL'
+    cam.angle = math.radians(c['fov_h'])
+    cam.clip_start = 0.05; cam.clip_end = 300
+    ob = bpy.data.objects.new('cam', cam)
+    p = (c['pos'][0] / 1000, -c['pos'][1] / 1000, c['eye'] / 1000)
+    t = (c['look'][0] / 1000, -c['look'][1] / 1000, c.get('look_eye', c['eye']) / 1000)
+    from mathutils import Vector
+    ob.location = p
+    ob.rotation_euler = (Vector(t) - Vector(p)).to_track_quat('-Z', 'Y').to_euler()
+    sc.collection.objects.link(ob)
+    sc.camera = ob
+    return ob
+
+
+def cmd_render(name):
+    sky = json.load(open(os.path.join(OUT, 'sky.json')))
+    sc = reset()
+    make_world(sc, disc=False)
+    add_sun(sc, sky)
+    build_house(with_furniture=True)
+    c = RS['cameras'][name]
+    kind = c['kind']
+    add_camera(sc, c)
+    sc.render.resolution_x, sc.render.resolution_y = c['w'], c['h']
+    sc.render.resolution_percentage = int(os.environ.get('PCT', '100'))
+    sc.cycles.samples = int(os.environ.get('SPP', RS['samples'][kind]))
+    sc.cycles.use_adaptive_sampling = True
+    sc.cycles.adaptive_threshold = 0.02
+    sc.cycles.use_denoising = RS['samples']['denoise']
+    sc.cycles.max_bounces = 8; sc.cycles.diffuse_bounces = 4; sc.cycles.glossy_bounces = 3
+    sc.cycles.transparent_max_bounces = 16
+    sc.cycles.sample_clamp_indirect = 10.0 * sky['sun_strength'] / 3
+    sc.view_settings.view_transform = RS['tone']['view']
+    sc.view_settings.exposure = RS['exposure'][kind + '_ev']
+    sc.view_settings.use_white_balance = True
+    sc.view_settings.white_balance_temperature = RS['white_balance'][kind + '_k']
+    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.color_depth = '8'
+    sc.render.filepath = os.path.join(OUT, f'blender_{name}.png')
+    t = time.time()
+    bpy.ops.render.render(write_still=True)
+    log('rendered', name, 'in', round(time.time() - t), 's ->', sc.render.filepath)
+
+
+def cmd_bake():
+    sky = json.load(open(os.path.join(OUT, 'sky.json')))
+    sc = reset()
+    make_world(sc, disc=False)
+    sun = add_sun(sc, sky)
+    objs, S = build_house(with_furniture=False)
+    targets = [o for o in objs if o['bake']]
+    only = os.environ.get('ONLY')
+    if only:
+        targets = [o for o in targets if o.name.startswith(only)]
+    for o in targets:
+        a = o.data.color_attributes.new('bake', 'FLOAT_COLOR', 'POINT')
+        o.data.color_attributes.active_color = a
+    sc.render.bake.target = 'VERTEX_COLORS'
+    sc.cycles.samples = int(os.environ.get('SPP', RS['samples']['bake']))
+    sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 4; sc.cycles.glossy_bounces = 1
+    sc.cycles.transparent_max_bounces = 16
+    sc.cycles.sample_clamp_indirect = 0
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in targets:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = targets[0]
+
+    def grab():
+        res = {}
+        for o in targets:
+            arr = np.empty(len(o.data.vertices) * 4, dtype=np.float32)
+            o.data.color_attributes['bake'].data.foreach_get('color', arr)
+            res[o.name] = arr.reshape(-1, 4).copy()
+        return res
+
+    t = time.time()
+    # pass A: sky only, direct + indirect (everything the browser's sun lamp does not provide)
+    sun.hide_render = True
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, target='VERTEX_COLORS')
+    A = grab(); log('pass A (sky) done', round(time.time() - t), 's')
+    # pass B: sun only, indirect (bounce of the sun)
+    sun.hide_render = False
+    sc.world.node_tree.nodes['Background'].inputs['Strength'].default_value = 0.0
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'INDIRECT'}, target='VERTEX_COLORS')
+    B = grab(); log('pass B (sun bounce) done', round(time.time() - t), 's')
+    # pass C: ambient occlusion
+    sc.world.light_settings.distance = RS['bake']['ao_distance_m']
+    sc.cycles.samples = max(32, sc.cycles.samples // 4)
+    bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
+    C = grab(); log('pass C (AO) done', round(time.time() - t), 's')
+
+    def dilate(o, v):
+        # vertices buried in other geometry (floor edges under walls, plinths) bake black; give them their
+        # visible neighbours' value so triangles reaching into a wall do not smear a dark band (texture 'margin').
+        me = o.data
+        E = np.empty(len(me.edges) * 2, dtype=np.int32); me.edges.foreach_get('vertices', E); E = E.reshape(-1, 2)
+        bad = (v[:, :3].sum(1) <= 1e-6) & (v[:, 3] <= 0.02)
+        for _ in range(12):
+            if not bad.any():
+                break
+            acc = np.zeros((len(v), 4)); cnt = np.zeros(len(v))
+            for a_, b_ in ((0, 1), (1, 0)):
+                ok = bad[E[:, a_]] & ~bad[E[:, b_]]
+                np.add.at(acc, E[ok, a_], v[E[ok, b_]]); np.add.at(cnt, E[ok, a_], 1)
+            fix = cnt > 0
+            v[fix] = acc[fix] / cnt[fix, None]
+            bad &= ~fix
+        return v
+
+    order = [m for m in S['meshes'] if m['bake'] and m['key'] in A]
+    chunks, index, off = [], [], 0
+    for m in order:
+        rgb = A[m['key']][:, :3] + B[m['key']][:, :3]
+        ao = C[m['key']][:, :1]
+        v = dilate(bpy.data.objects[m['key']], np.concatenate([rgb, ao], axis=1)).astype(np.float16)
+        chunks.append(v.ravel())
+        index.append({'key': m['key'], 'nv': int(m['nv']), 'off': off})
+        off += int(m['nv'])
+    data = np.concatenate(chunks)
+    data.tofile(os.path.join(WORK, 'house-bake-f16.bin'))
+    meta = {'meshes': index, 'sky': sky, 'samples': sc.cycles.samples, 'settings': RS['sun'],
+            'built': time.strftime('%Y-%m-%d %H:%M')}
+    json.dump(meta, open(os.path.join(WORK, 'house-bake-f16.json'), 'w'))
+    encode(data, meta)
+    log('wrote', off, 'vertices in', round(time.time() - t), 's')
+
+
+ENC = {'type': 'log8', 'min': -9, 'stops': 14}
+
+
+def encode(data=None, meta=None):
+    """4 bytes per vertex: RGB = log2 irradiance/pi in 1/18-stop steps over [2^-9, 2^5] (0 = black), A = AO 0..255."""
+    if data is None:
+        data = np.fromfile(os.path.join(WORK, 'house-bake-f16.bin'), dtype=np.float16)
+        meta = json.load(open(os.path.join(WORK, 'house-bake-f16.json')))
+    v = data.astype(np.float32).reshape(-1, 4)
+    rgb = v[:, :3]
+    q = np.where(rgb > 0, np.round((np.log2(np.maximum(rgb, 2.0 ** ENC['min'])) - ENC['min']) / ENC['stops'] * 254) + 1, 0)
+    a = np.round(np.clip(v[:, 3], 0, 1) * 255)
+    out = np.concatenate([np.clip(q, 0, 255), a[:, None]], axis=1).astype(np.uint8)
+    out.tofile(os.path.join(OUT, 'house-bake.bin'))
+    meta = dict(meta); meta['enc'] = ENC
+    json.dump(meta, open(os.path.join(OUT, 'house-bake.json'), 'w'))
+    log('encoded', len(v), 'vertices,', out.nbytes, 'bytes')
+
+
+if CMD == 'sky':
+    cmd_sky()
+elif CMD == 'render':
+    cmd_render(sys.argv[4])
+elif CMD == 'bake':
+    cmd_bake()
+elif CMD == 'encode':
+    encode()

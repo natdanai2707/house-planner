@@ -5,7 +5,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRe
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { H, roomById, polyBBox, polyArea, polyCentroid, pointInPoly, SITE_ROOM } from './data';
 import { M } from './geom';
-import { CLIP } from './materials';
+import { CLIP, mat } from './materials';
 import { buildHouse } from './build/house';
 import { CATALOG, CATEGORIES, byType } from './furniture/catalog';
 import { Furniture, defaultItems, floorGroup, type FItem } from './app/furniture';
@@ -13,6 +13,7 @@ import { Walk } from './app/walk';
 import { Lighting, fmtHour, type LightMode } from './app/lighting';
 import { Post, type Quality } from './app/post';
 import { Review, REVIEW } from './app/review';
+import { exportForBake, applyBake, probeMaterial, SETTINGS, type BakeInfo } from './app/bake';
 import type { XY, Room } from './types';
 
 type View = 'iso' | 'plan' | 'walk';
@@ -54,6 +55,10 @@ const houseRoot = new THREE.Group(); houseRoot.name = 'house';
 for (const g of hb.layers.values()) houseRoot.add(g);
 scene.add(houseRoot);
 hb.planSymbols.visible = false; scene.add(hb.planSymbols);
+// surrounding land beyond the plot (road level), so eye-level views and the Blender renders have a horizon
+const ctxGround = new THREE.Mesh(new THREE.CircleGeometry(160, 72).rotateX(-Math.PI / 2), mat('plain:#8b866c'));
+ctxGround.position.set(5.2, -0.01, 8); ctxGround.receiveShadow = true; ctxGround.name = 'context-ground';
+scene.add(ctxGround);
 
 // section poché (dark fill where walls are cut)
 const pocheMat = new THREE.MeshBasicMaterial({ color: '#3b3833', side: THREE.DoubleSide });
@@ -174,6 +179,7 @@ function applyVisibility() {
     if (cat === 'exterior' && S.view === 'plan' && fl !== 'FL1') v &&= S.floor !== 'FL1';
     g.visible = v;
   }
+  ctxGround.visible = (S.site || S.view === 'walk') && S.view !== 'plan' && !ib;
   furn.setVisibleFloors((f) => furnVisible({ floor: f } as FItem));
   if (!S.furniture || S.view === 'walk') furn.hideSel(); else furn.refreshSel();
   hb.planSymbols.visible = S.view === 'plan';
@@ -712,6 +718,100 @@ addEventListener('keydown', (e) => {
 }
 setHour(Number(new URLSearchParams(location.search).get("t") ?? 10));
 
+// ---------------- baked light (Blender/Cycles, see tools/bake and NOTES.md) ----------------
+const NOBAKE = new URLSearchParams(location.search).has('nobake');
+let bakeInfo: BakeInfo | null = null;
+const OUTDOOR = /balcony|carport|porch|ramp|wash|terrace|garden|yard/;
+/** Camera inside a room (not a balcony or the yard): interior exposure and white balance from the settings file. */
+function camInside(cam: THREE.Camera) {
+  if (!(cam as THREE.PerspectiveCamera).isPerspectiveCamera) return false;
+  const x = cam.position.x / M, y = cam.position.z / M, z = cam.position.y / M;
+  return H.rooms.some((r) => !OUTDOOR.test(r.id) && z >= r.level - 50 && z < r.level + ((r as any).ceiling_height ?? 3000) + 400 && pointInPoly(x, y, r.polygon));
+}
+let evNow = NaN;
+/** Fixed exposure per zone (no auto exposure): eases over ~0.4 s when the walk camera crosses a door. */
+function applyExposure(cam: THREE.Camera, dt: number) {
+  if (!lights.bakeOn) { post.wb.gain.set(1, 1, 1); evNow = NaN; return; }
+  const inside = camInside(cam);
+  const ev = inside ? SETTINGS.exposure.interior_ev : SETTINGS.exposure.exterior_ev;
+  evNow = Number.isNaN(evNow) || dt <= 0 ? ev : evNow + (ev - evNow) * Math.min(1, dt / 0.4);
+  renderer.toneMappingExposure = Math.pow(2, evNow);
+  const g = bakeInfo?.sky?.wb_gain?.[inside ? 'interior' : 'exterior'] ?? [1, 1, 1];
+  post.wb.gain.set(g[0], g[1], g[2]);
+}
+async function loadBake() {
+  const base = import.meta.env.BASE_URL + 'bake/';
+  try {
+    const r = await fetch(base + 'house-bake.json'); if (!r.ok) return;
+    const info = (await r.json()) as BakeInfo;
+    const bin = await (await fetch(base + 'house-bake.bin')).arrayBuffer();
+    const { HDRLoader } = await import('three/examples/jsm/loaders/HDRLoader.js');
+    const hdr = await new HDRLoader().loadAsync(base + (info.sky.hdr ?? 'sky.hdr'));
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    const env = pmrem.fromEquirectangular(hdr).texture;
+    const res = applyBake(hb.layers, info, bin);
+    bakeInfo = info;
+    (window as any).__bake = { ...res, built: (info as any).built, bytes: bin.byteLength };
+    lights.baked = { sky: info.sky, bg: hdr, env };
+    lights.doy = SETTINGS.sun.doy; // the bake is valid for this date; the slider moves the hour
+    post.setBaked(true);
+    setHour(Number(new URLSearchParams(location.search).get('t') ?? SETTINGS.sun.hour));
+    console.info('[bake]', res, (info as any).built);
+  } catch (e) { console.warn('[bake] not loaded', e); }
+}
+const bakeReady = NOBAKE ? Promise.resolve() : loadBake();
+
+/**
+ * Furniture moves, so it is never baked. It takes its ambient light from the bake around it instead: a 0.6 m grid of
+ * the baked irradiance; each piece's environment light is scaled by (local irradiance / open-sky irradiance).
+ */
+let probeGrid: Map<string, THREE.Vector3> | null = null;
+const PC = 0.6;
+function buildProbeGrid() {
+  const acc = new Map<string, number[]>();
+  for (const g of hb.layers.values()) for (const o of g.children) {
+    const geo = (o as THREE.Mesh).geometry; const b = geo?.getAttribute('bake'); if (!b) continue;
+    const p = geo.getAttribute('position');
+    for (let i = 0; i < b.count; i++) {
+      if (b.getW(i) < 0.05) continue; // buried vertices
+      const key = `${Math.floor(p.getX(i) / PC)},${Math.floor(p.getY(i) / PC)},${Math.floor(p.getZ(i) / PC)}`;
+      const a = acc.get(key); if (a) { a[0] += b.getX(i); a[1] += b.getY(i); a[2] += b.getZ(i); a[3]++; } else acc.set(key, [b.getX(i), b.getY(i), b.getZ(i), 1]);
+    }
+  }
+  probeGrid = new Map([...acc].map(([k, a]) => [k, new THREE.Vector3(a[0] / a[3], a[1] / a[3], a[2] / a[3])]));
+}
+const _bb = new THREE.Box3(), _c = new THREE.Vector3(), _pv = new THREE.Vector3();
+/** Mean baked irradiance (per pi) in the 3x3x3 cells around p, or null outside the baked volume. */
+function localProbe(p: THREE.Vector3) {
+  if (!probeGrid) return null;
+  const ix = Math.floor(p.x / PC), iy = Math.floor(p.y / PC), iz = Math.floor(p.z / PC);
+  _pv.set(0, 0, 0); let n = 0;
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+    const v = probeGrid.get(`${ix + dx},${iy + dy},${iz + dz}`); if (v) { _pv.add(v); n++; }
+  }
+  return n ? _pv.multiplyScalar(1 / n) : null;
+}
+function furnLight() {
+  const b = lights.baked; if (!b || !bakeInfo) return;
+  if (!probeGrid) buildProbeGrid();
+  const skyE = bakeInfo.sky.sky_irr_horizontal / Math.PI;
+  for (const item of furn.group.children) {
+    _bb.setFromObject(item); if (_bb.isEmpty()) continue;
+    _bb.getCenter(_c);
+    const pr = localProbe(_c) ?? _pv.set(skyE, skyE, skyE);
+    const lum = 0.2126 * pr.x + 0.7152 * pr.y + 0.0722 * pr.z;
+    const k = lights.dayK;
+    item.traverse((o) => {
+      const mesh = o as THREE.Mesh; let m = mesh.material as THREE.MeshStandardMaterial;
+      if (!mesh.isMesh || !m?.isMeshStandardMaterial) return;
+      if (!m.userData.probe) { m = probeMaterial(m); mesh.material = m; }
+      (m.userData.probe as THREE.Vector3).copy(pr).multiplyScalar(k);
+      if (lights.bakeOn) { if (m.envMap !== b.env) { m.envMap = b.env; m.needsUpdate = true; } m.envMapIntensity = Math.min(1.5, lum / skyE) * k; }
+      else if (m.envMap) { m.envMap = null; m.envMapIntensity = 1; m.needsUpdate = true; }
+    });
+  }
+}
+
 // ---------------- photoreal mode (path tracing, phase E) ----------------
 let ptm: import('./app/pathtrace').PathTrace | null = null;
 let ptT = 0;
@@ -751,7 +851,9 @@ function frame(t?: number) {
   if (lightsDirty || lightsT > 0.25) {
     lightsT = 0; lightsDirty = false;
     lights.update(S.view === 'walk' ? walk.cam.position : (S.view === 'iso' ? isoCtl : planCtl).target);
+    furnLight();
   }
+  applyExposure(cam, dt);
   if (!(ptm?.active && ptm.render(cam, dt))) post.render(cam, dt);
   if (ptm?.active && (ptT += dt) > 0.5) { ptT = 0; $('#ptStatus').textContent = `path tracing ${Math.floor(ptm.samples)} sample · นิ่งกล้องไว้ ภาพจะคมขึ้น`; }
   labelR.render(scene, cam);
@@ -786,6 +888,8 @@ function renderEye(o: { pos: number[]; look: number[]; eye: number; lookEye?: nu
   cam.position.set(o.pos[0] * M, o.eye * M, o.pos[1] * M); cam.lookAt(o.look[0] * M, (o.lookEye ?? o.eye) * M, o.look[1] * M);
   renderer.setPixelRatio(1); renderer.setSize(o.w, o.h, false); post.setSize(o.w, o.h);
   lights.update(cam.position);
+  furnLight();
+  applyExposure(cam, 0);
   post.render(cam);
   const url = canvas.toDataURL('image/jpeg', 0.88);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize();
@@ -812,4 +916,4 @@ function renderGray(o: { pos: number[]; look: number[]; eye: number; fovH: numbe
   review.group.visible = LS.review;
   return g;
 }
-(window as any).__app = { review, lights, post, setHour, startPT, stopPT, pt: () => ptm, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };
+(window as any).__app = { bakeReady, exportBake: () => exportForBake(hb.layers, [{ tag: 'FURN', root: furn.group }, { tag: 'CTX', root: ctxGround }]), review, lights, post, setHour, startPT, stopPT, pt: () => ptm, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };

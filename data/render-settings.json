@@ -1,0 +1,39 @@
+{
+  "_doc": "Single source of truth for light, exposure and cameras. Read by the browser (src/app/bake.ts, src/main.ts) and by Blender (tools/bake/blender_house.py). Plan coordinates in mm (x right, y down the sheet = true north); three/Blender metres: X = x/1000, up = z/1000, Z(three) = y/1000 = -Y(Blender).",
+  "site": { "lat_deg": 7.0, "north": "+y plan (sheet bottom, road side)" },
+  "sun": {
+    "doy": 172,
+    "hour": 16.75,
+    "_note": "21 June 16:45 solar time: sun WNW about 20 deg high, lights the front (north) and west facades low and warm. Strength and colour are measured from the Blender sky by tools/bake/blender_house.py and written to bake/sky.json."
+  },
+  "sky": {
+    "type": "MULTIPLE_SCATTERING",
+    "air": 1.0,
+    "aerosol": 1.0,
+    "ozone": 1.0,
+    "altitude_m": 30,
+    "_note": "Poly Haven and ambientCG are blocked from the build machine, so the HDRI is Blender's physical sky for the same sun, rendered to public/bake/sky.hdr. The sun disc is removed from the HDRI and replaced by a sun lamp aligned to it (one shadow source, sharp)."
+  },
+  "tone": { "view": "AgX", "look": "None" },
+  "exposure": {
+    "exterior_ev": -3.5,
+    "interior_ev": 0.7,
+    "night_ev": 0.0,
+    "_note": "Fixed values, no auto exposure. Browser: toneMappingExposure = 2^ev. Blender: view_settings.exposure = ev. Interior applies to cameras inside a room."
+  },
+  "white_balance": {
+    "exterior_k": 6500,
+    "interior_k": 7200,
+    "_note": "Camera white point in kelvin. 6500 = neutral daylight. A higher value treats the light as bluer, so the image comes out warmer: interiors use 7200. Blender: view_settings white balance; browser: the same per-channel gain (computed by Blender, written to bake/sky.json) applied before tone mapping."
+  },
+  "samples": { "exterior": 192, "interior": 400, "bake": 128, "denoise": true },
+  "bake": {
+    "max_edge_m": { "default": 0.35, "SITE": 0.6, "ROOF": 0.5 },
+    "ao_distance_m": 1.0,
+    "_note": "Per-vertex bake: RGB = irradiance from sky + all bounces (sun direct excluded, it stays live), A = ambient occlusion. Meshes are tessellated to max_edge_m before baking; the browser repeats the same tessellation (src/app/bake.ts)."
+  },
+  "cameras": {
+    "exterior_main": { "pos": [19500, 27500], "look": [5600, 8200], "eye": 1650, "look_eye": 3300, "fov_h": 58, "w": 1600, "h": 900, "kind": "exterior" },
+    "interior_living": { "pos": [275, 4500], "look": [3274, 4418], "eye": 1700, "fov_h": 93, "w": 1600, "h": 1000, "kind": "interior", "_note": "render camera 01-fl1-dining-living-01 (fitted)" }
+  }
+}

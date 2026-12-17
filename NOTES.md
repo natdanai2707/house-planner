@@ -1,0 +1,67 @@
+# NOTES: working log for the realism pipeline
+
+Read this first in a new session. Update it after every step.
+
+## Method (gizmo-labs villa guide, applied to this repo)
+
+- One source of truth: `data/render-settings.json`. Sun date/hour, sky, tone mapping, fixed exposure, white balance,
+  samples, bake density and the comparison cameras live there. Blender and the browser both read it.
+- Light is baked in Blender Cycles into the web model, per vertex (4 values: RGB irradiance + AO). The sun stays live
+  in the browser (shadow map), so it moves with the time slider.
+- Every step ends with the same cameras rendered in Blender and in the browser, side by side, and the biggest gap fixed.
+- We keep our own pipeline and formats: the browser builds the house from `data/house-data.json` as before; the bake
+  is a separate small binary keyed by mesh, not a GLB.
+
+## Pipeline
+
+```
+npm run -s data && npm run -s build && (npx vite preview --port 4173 &)
+node tools/bake/export.cjs WORK                                  # browser -> WORK/scene.json + WORK/tex/*.jpg
+python tools/bake/blender_house.py sky    WORK public/bake       # physical sky, aligned sun, sky.hdr, sky.json
+python tools/bake/blender_house.py bake   WORK public/bake       # house-bake.json + house-bake.bin (~40 min, 4 CPU cores)
+python tools/bake/blender_house.py render WORK docs/bake exterior_main
+python tools/bake/blender_house.py render WORK docs/bake interior_living
+node tools/bake/shots.cjs docs/bake                              # browser screenshots of the same cameras + frame time
+python3 tools/bake/side.py docs/bake/blender_X.png docs/bake/browser_X.jpg docs/bake/side_X.jpg
+```
+
+`python` = Python 3.13 with `pip install bpy` (Blender 5.3.1 as a module). Env: `SPP=16 PCT=30` for quick drafts,
+`ONLY='FL1|floor'` to bake one layer for a test.
+
+After **any** change to geometry (house-data.json, builtins, house.ts) the bake must be redone: the browser checks the
+vertex count of every baked mesh and skips a mesh that no longer matches (it then falls back to the old lighting).
+`?nobake=1` in the URL shows the old lighting for comparison.
+
+## Decisions (logged, not asked)
+
+| # | Decision | Why |
+|---|---|---|
+| D1 | HDRI = Blender's physical sky (multiple scattering) for the same sun, not Poly Haven/ambientCG | Both hosts are blocked from the build machine. The physical sky matches the sun exactly, which a photo HDRI would not. |
+| D2 | Sun: 21 June 16:45 solar time, Hat Yai 7°N: 20° high from WNW | Lights the street (north) and west facades low and warm, like the guide's 13° sun, still daylight inside. |
+| D3 | Sun strength and colour measured from the sky itself (disc minus no-disc integral): 110 W/m² normal, sky 9.9 horizontal | The browser's sun uses the same number, so one exposure works on both sides. |
+| D4 | AgX in both (Blender view transform, postprocessing AGX). Exposure fixed: exterior -3.5 EV, interior +0.7 EV, eased when the walk camera crosses into a room | Guide: fixed exposure, no auto exposure. The interior value is a fixed per-zone setting, not metering. |
+| D5 | White balance: exterior 6500 K, interior 7200 K (warmer). Gain measured from Blender's own WB and applied before tone mapping in the browser | Same look on both sides. |
+| D6 | Per-vertex bake after tessellation to 0.35 m (site 0.6, roof 0.5). The browser repeats the same tessellation (`src/app/bake.ts tessellate`) | Our meshes are big flat boxes with few vertices; per-vertex light needs density. Lightmaps would need UV atlases and are far slower on CPU. |
+| D7 | Bake = pass A (sky only, direct + indirect) + pass B (sun only, indirect) + pass C (AO 1 m). Sun direct is not baked | The live sun adds it, with moving shadows. |
+| D8 | Vertices buried in other geometry (bake = 0) take their neighbours' value | Otherwise every wall base gets a dark 35 cm smear (texture 'margin' for vertices). |
+| D9 | Encoding: 4 bytes/vertex, log2 in 1/18-stop steps over 2^-9..2^5, AO 0..255 | Half the size of float16, no visible banding on smooth light. |
+| D10 | Furniture is not baked (it moves). It takes environment light scaled by the baked irradiance around it (0.6 m grid) | Without this, furniture indoors gets open-sky light and glows. |
+| D11 | Screen-space AO (N8AO) kept for contact shadow only: radius 0.35, intensity 1.1 when baked | Guide: never apply AO twice. |
+| D12 | Night (sun below about 4°): the bake fades out and the old lamp rig takes over | The bake is a daylight bake. A night bake with the E-11/E-15 lamps is a later step. |
+| D13 | Context ground: 160 m disc at road level around the plot | Eye-level views had a black/empty horizon in Blender and a flat colour in the browser. |
+| D14 | CPU only (no GPU in this container): render samples exterior 192 / interior 400 with adaptive sampling + OIDN; bake 128 | Guide numbers for renders; the bake is per vertex and smooths over triangles. |
+
+## Status
+
+- [x] settings file, export, sky + sun, AgX, WB measurement
+- [ ] full bake (running)
+- [ ] Blender renders of exterior_main and interior_living
+- [ ] browser screenshots, side by side, 3 biggest differences fixed
+- [ ] report: size and frame time before/after
+
+## Known limits
+
+- The bake is valid for one date (21 June). The slider moves the hour; sky/bounce scale with sin(sun height). Morning
+  light on the east side is approximate (the bake was made with the sun in the west).
+- Glass is thin (transparent + reflection) in Blender. The browser's glass is a tinted transparent surface.
+- Frame time measured here is software GL (SwiftShader): use it to compare before/after, not as real FPS.
