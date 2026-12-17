@@ -182,7 +182,8 @@
    "finish": "glass_fluted",
    "handle": "none",
    "src": "แบบ (343/950)",
-   "note": "ปรับตามตัวเลขแบบ (audit 2)"
+   "note": "ปรับตามตัวเลขแบบ (audit 2)",
+   "frame": "light_wood"
   },
   {
    "id": "up_fill",

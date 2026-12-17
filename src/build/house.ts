@@ -360,6 +360,7 @@ export function buildHouse(): HouseBuild {
   }
 
   // ---------- railings ----------
+  const RAIL_TEAK = '#8f6440'; // site photo: oiled teak handrail
   for (const r of H.railings) {
     const lay = `${r.floor}|exterior`;
     const mid = r.path[0];
@@ -370,19 +371,20 @@ export function buildHouse(): HouseBuild {
       const L = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
       const dir: XY = [(p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L];
       const at = (s: number): XY => [p0[0] + dir[0] * s, p0[1] + dir[1] * s];
-      const bronze = mat('metal:' + P.frame_bronze.hex);
+      const bronze = mat('metal:' + P.frame_bronze.hex), railGrey = mat('satin:#a59f99');
       const bl = (r as any).base_levels as [number, number] | undefined;
       if (r.type === 'timber_slat' && bl) {
         // raking rail beside a stair: slats stand on the treads' nosing line, top rail follows the pitch
-        const wood = mat('wood:' + P.wood_oak.hex), bz = (s: number) => bl[0] + ((bl[1] - bl[0]) * s) / L;
-        for (let s = 0; s <= L; s += 110) B.bar(lay, wood, at(s), at(Math.min(L, s + 40)), 40, bz(s) - 60, bz(s) + r.height);
+        // site photo: warm-grey flat-bar balusters (50 face, 15 thick) under a teak handrail
+        const wood = mat('wood:' + RAIL_TEAK), bz = (s: number) => bl[0] + ((bl[1] - bl[0]) * s) / L;
+        for (let s = 0; s <= L; s += 105) B.bar(lay, railGrey, at(s), at(Math.min(L, s + 50)), 15, bz(s) - 60, bz(s) + r.height - 40);
         const dz = bl[1] - bl[0], g = new THREE.BoxGeometry(Math.hypot(L, dz) * M, 0.04, 0.06);
         g.rotateZ(Math.atan2(dz, L)); g.rotateY(-Math.atan2(dir[1], dir[0]));
         g.translate(((p0[0] + p1[0]) / 2) * M, ((bl[0] + bl[1]) / 2 + r.height - 20) * M, ((p0[1] + p1[1]) / 2) * M);
         B.add(lay, wood, g);
       } else if (r.type === 'timber_slat') {
-        for (let s = 0; s <= L; s += 110) B.bar(lay, mat('wood:' + P.wood_oak.hex), at(s), at(Math.min(L, s + 40)), 40, base, z1);
-        B.bar(lay, mat('wood:' + P.wood_oak.hex), p0, p1, 60, z1 - 40, z1);
+        for (let s = 0; s <= L; s += 105) B.bar(lay, railGrey, at(s), at(Math.min(L, s + 50)), 15, base, z1 - 40);
+        B.bar(lay, mat('wood:' + RAIL_TEAK), p0, p1, 60, z1 - 40, z1);
       } else if (r.type === 'acrylic_panel') {
         B.bar(lay, mat('glass'), p0, p1, 12, base + 100, z1);
         B.bar(lay, bronze, p0, p1, 50, z1 - 40, z1);
@@ -391,8 +393,8 @@ export function buildHouse(): HouseBuild {
         for (const h of [0.3, 0.6, 1]) B.bar(lay, bronze, p0, p1, 40, base + r.height * h - 75, base + r.height * h);
         for (let s = 0; s <= L; s += 1500) B.bar(lay, bronze, at(s), at(s + 40), 40, base, z1);
       } else { // steel flat bar balusters
-        for (let s = 0; s <= L; s += 120) B.bar(lay, bronze, at(s), at(s + 12), 50, base, z1);
-        B.bar(lay, mat('wood:' + P.wood_oak.hex), p0, p1, 50, z1 - 40, z1);
+        for (let s = 0; s <= L; s += 105) B.bar(lay, railGrey, at(s), at(Math.min(L, s + 50)), 15, base, z1 - 40);
+        B.bar(lay, mat('wood:' + RAIL_TEAK), p0, p1, 60, z1 - 40, z1);
       }
       const t = 60;
       const rect: Rect = [Math.min(p0[0], p1[0]) - t, Math.min(p0[1], p1[1]) - t, Math.max(p0[0], p1[0]) + t, Math.max(p0[1], p1[1]) + t];
