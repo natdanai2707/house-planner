@@ -72,6 +72,8 @@ export class Post {
 
   /** Render one frame; AO only for perspective views (walk / eye renders), plan and iso stay crisp. */
   render(cam: THREE.Camera, dt = 0) {
+    // bloom runs on scene-linear light before exposure: keep its threshold at the same *displayed* brightness
+    this.bloom.luminanceMaterial.threshold = (this.isBaked ? 6 : 2.2) / Math.max(1e-4, this.renderer.toneMappingExposure);
     if (!this.enabled) { this.renderer.toneMapping = THREE.AgXToneMapping; this.renderer.render(this.scene, cam); this.renderer.toneMapping = THREE.NoToneMapping; return; }
     this.use(cam);
     this.ao.enabled = (cam as THREE.PerspectiveCamera).isPerspectiveCamera === true;

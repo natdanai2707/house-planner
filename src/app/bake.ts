@@ -183,6 +183,22 @@ export function applyBake(layers: Map<string, THREE.Group>, info: BakeInfo, bin:
   for (let i = 1; i < 256; i++) lut[i] = Math.pow(2, enc.min + ((i - 1) / 254) * enc.stops);
   const byKey = new Map(bakeTargets(layers).map((t) => [t.key, t]));
   let ok = 0, miss = 0;
+  // clear glass: in daylight it shows reflection + what is behind it, not a lit milky surface (Blender: thin glass)
+  for (const t of byKey.values()) {
+    const m = t.mesh.material as THREE.MeshStandardMaterial;
+    if (t.bake || !m.isMeshStandardMaterial || !isGlassy(m) || m.roughness > 0.3 || m.userData.glass) continue;
+    const c = m.clone();
+    c.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, BAKE_U);
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uBakeOn;')
+        .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        if ( uBakeOn > 0.5 ) { reflectedLight.directDiffuse *= 0.12; reflectedLight.indirectDiffuse *= 0.12; }`);
+    };
+    c.customProgramCacheKey = () => 'glass1';
+    c.userData = { ...m.userData, glass: true };
+    t.mesh.material = c;
+  }
   for (const e of info.meshes) {
     const t = byKey.get(e.key);
     if (!t || !t.bake) { miss++; continue; }
