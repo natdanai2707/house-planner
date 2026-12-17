@@ -49,12 +49,13 @@ vertex count of every baked mesh and skips a mesh that no longer matches (it the
 | D11 | Screen-space AO (N8AO) kept for contact shadow only: radius 0.35, intensity 1.1 when baked | Guide: never apply AO twice. |
 | D12 | Night (sun below about 4°): the bake fades out and the old lamp rig takes over | The bake is a daylight bake. A night bake with the E-11/E-15 lamps is a later step. |
 | D13 | Context ground: 160 m disc at road level around the plot | Eye-level views had a black/empty horizon in Blender and a flat colour in the browser. |
+| D15 | Bake denoise: 6 passes of neighbour averaging per welded mesh in `encode` (env SMOOTH) | 128 samples per vertex left visible blotches on interior ceilings; hard edges are separate vertices so they stay sharp. |
 | D14 | CPU only (no GPU in this container): render samples exterior 192 / interior 400 with adaptive sampling + OIDN; bake 128 | Guide numbers for renders; the bake is per vertex and smooths over triangles. |
 
 ## Status
 
 - [x] settings file, export, sky + sun, AgX, WB measurement
-- [ ] full bake (running)
+- [x] full bake: 549,461 vertices, 16 min on 4 CPU cores (pass A sky 11 min, B sun bounce 4 min, C AO 1 min), 2.2 MB
 - [ ] Blender renders of exterior_main and interior_living
 - [ ] browser screenshots, side by side, 3 biggest differences fixed
 - [ ] report: size and frame time before/after

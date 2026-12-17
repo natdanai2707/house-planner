@@ -460,6 +460,31 @@ def cmd_bake():
     log('wrote', off, 'vertices in', round(time.time() - t), 's')
 
 
+SMOOTH_IT = int(os.environ.get('SMOOTH', '6'))
+
+
+def smooth(v, meta):
+    """Denoise: average each vertex with its edge neighbours (same welded mesh, so hard edges stay apart).
+    Monte Carlo noise at 128 samples/vertex shows as blotches indoors; 6 passes blur light over ~0.5 m."""
+    S = json.load(open(os.path.join(WORK, 'scene.json')))
+    M = {m['key']: m for m in S['meshes']}
+    out = v.copy()
+    for e in meta['meshes']:
+        I = dec(M[e['key']]['idx'], np.uint32).reshape(-1, 3).astype(np.int64)
+        E = np.concatenate([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]])
+        E = np.concatenate([E, E[:, ::-1]])
+        x = out[e['off']:e['off'] + e['nv']]
+        live = x[:, 3] > 0.02
+        for _ in range(SMOOTH_IT):
+            acc = np.zeros_like(x); cnt = np.zeros(len(x))
+            ok = live[E[:, 1]]
+            np.add.at(acc, E[ok, 0], x[E[ok, 1]]); np.add.at(cnt, E[ok, 0], 1)
+            m = (cnt > 0) & live
+            x[m] = 0.5 * x[m] + 0.5 * acc[m] / cnt[m, None]
+        out[e['off']:e['off'] + e['nv']] = x
+    return out
+
+
 ENC = {'type': 'log8', 'min': -9, 'stops': 14}
 
 
@@ -469,6 +494,7 @@ def encode(data=None, meta=None):
         data = np.fromfile(os.path.join(WORK, 'house-bake-f16.bin'), dtype=np.float16)
         meta = json.load(open(os.path.join(WORK, 'house-bake-f16.json')))
     v = data.astype(np.float32).reshape(-1, 4)
+    v = smooth(v, meta)
     rgb = v[:, :3]
     q = np.where(rgb > 0, np.round((np.log2(np.maximum(rgb, 2.0 ** ENC['min'])) - ENC['min']) / ENC['stops'] * 254) + 1, 0)
     a = np.round(np.clip(v[:, 3], 0, 1) * 255)
