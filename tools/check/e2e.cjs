@@ -13,6 +13,24 @@ const canvasSig = (page) => page.evaluate(() => {
 const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
 const tick = (page, ms = 700) => page.waitForTimeout(ms);
 const items = (page) => page.evaluate(() => window.__app.furn.items.length);
+// model point (mm, z up) -> screen px
+const scr = (page, x, y, z) => page.evaluate(([x, y, z]) => {
+  const v = new window.THREE.Vector3(x / 1000, z / 1000, y / 1000).project(window.__cam());
+  const r = document.querySelector('#c').getBoundingClientRect();
+  return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
+}, [x, y, z]);
+// Library buttons start a placement (since 171889d): the piece is added where the floor is clicked next.
+const placeIn = async (page, roomId, touch = false) => {
+  const c = await page.evaluate((id) => {
+    const r = window.__data.rooms.find((q) => q.id === id), p = r.polygon;
+    return [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length, r.level];
+  }, roomId);
+  const [sx, sy] = await scr(page, c[0], c[1], c[2]);
+  // the library panel slides shut after the pick (phone): wait until the canvas itself is under the point
+  await page.waitForFunction(([x, y]) => document.elementFromPoint(x, y)?.id === 'c', [sx, sy], { timeout: 5000 });
+  if (touch) await page.touchscreen.tap(sx, sy); else await page.mouse.click(sx, sy);
+  await tick(page, 500);
+};
 
 (async () => {
   // ---------- desktop ----------
@@ -42,21 +60,17 @@ const items = (page) => page.evaluate(() => window.__app.furn.items.length);
   await page.click('#views button[data-view="plan"]'); await page.click('#floors button[data-floor="FL1"]'); await tick(page, 1000);
   await page.evaluate(() => { const A = window.__app; A.S.room = 'fl1_living'; A.renderRoomPanel(); });
   const n0 = await items(page);
-  await page.click('#cats button >> nth=0'); await page.click('#lib button >> nth=0'); await tick(page);
+  await page.click('#cats button >> nth=0'); await page.click('#lib button >> nth=0'); await tick(page, 300);
+  await placeIn(page, 'fl1_living');
   const n1 = await items(page);
   ok('เพิ่มเฟอร์นิเจอร์จากคลัง', n1 === n0 + 1, `${n0} → ${n1}`);
   const added = await page.evaluate(() => { const it = window.__app.furn.items.at(-1); return { id: it.id, x: it.x, y: it.y, room: it.room, level: window.__app.furn.level(it) }; });
-  // drag: project item centre to screen, then drag 600 px... in model space: 1000 mm east
-  const scr = (x, y, z) => page.evaluate(([x, y, z]) => {
-    const v = new window.THREE.Vector3(x / 1000, z / 1000, y / 1000).project(window.__cam());
-    const r = document.querySelector('#c').getBoundingClientRect();
-    return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
-  }, [x, y, z]);
+  // drag the selected piece: item centre to screen, then 1000 mm east / 500 mm south in model space
   const itemsBefore = await page.evaluate(() => window.__app.furn.items.map((i) => ({ id: i.id, x: i.x, y: i.y })));
   await page.evaluate((id) => window.__app.select(id), added.id);
   const h = await page.evaluate((id) => window.__app.furn.byId(id).h, added.id);
-  const a = await scr(added.x, added.y, added.level + h);
-  const b = await scr(added.x + 1000, added.y + 500, added.level + h);
+  const a = await scr(page, added.x, added.y, added.level + h);
+  const b = await scr(page, added.x + 1000, added.y + 500, added.level + h);
   await page.mouse.move(a[0], a[1]); await page.mouse.down();
   for (let i = 1; i <= 10; i++) { await page.mouse.move(a[0] + ((b[0] - a[0]) * i) / 10, a[1] + ((b[1] - a[1]) * i) / 10); await page.waitForTimeout(40); }
   await page.mouse.up(); await tick(page);
@@ -80,6 +94,7 @@ const items = (page) => page.evaluate(() => window.__app.furn.items.length);
 
   // 3) save / load (layouts in localStorage) + reload persistence
   await page.click('#lib button >> nth=0'); await tick(page, 300);
+  await placeIn(page, 'fl1_living');
   const nSaved = await items(page);
   await page.click('#btnFile'); await page.fill('#layoutName', 'ทดสอบ'); await page.click('#btnSave'); await tick(page, 300);
   ok('บันทึกเลย์เอาต์', (await page.$$eval('#layouts li', (l) => l.map((x) => x.textContent).join('|'))).includes('ทดสอบ'));
@@ -139,6 +154,7 @@ const items = (page) => page.evaluate(() => window.__app.furn.items.length);
   await page.screenshot({ path: path.join(OUT, 'mobile-390-lib.png') });
   const m0 = await items(page);
   await page.tap('#lib button >> nth=0'); await tick(page, 500);
+  await placeIn(page, 'fl1_living', true);
   ok('390px เพิ่มเฟอร์นิเจอร์ด้วยการแตะ', (await items(page)) === m0 + 1);
   await page.tap('#views button[data-view="plan"]'); await tick(page, 1200);
   await page.screenshot({ path: path.join(OUT, 'mobile-390-plan.png') });

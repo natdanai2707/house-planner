@@ -86,7 +86,7 @@ vertex count of every baked mesh and skips a mesh that no longer matches (it the
 
 ## Next
 
-- `npm run test:e2e` fails on this branch before and after D21 (cut slider 2400 mm, add furniture, drag furniture, then #btnUndo stays disabled): not caused by the bake/glass work, needs a look.
+- [x] `npm run test:e2e` 30/30 (twice): the test still added furniture with one click; since 171889d a library pick starts a placement, so the test now clicks the room floor (`placeIn`), and on a phone waits for the library panel to slide away first.
 
 - Coplanar duplicate faces (walls overlapping walls/structure) render black in Cycles and darken the bake there: dedupe in house.ts.
 - Export light fixtures (lights.group) to Blender; a night bake with the E-11/E-15 lamps.
