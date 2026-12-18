@@ -160,7 +160,8 @@ WALLS += [
      "note": "ด้านชานพักบันไดติดชานหน้าประตู: ผนังล่าง กระจกบน (เจ้าของบ้าน) เดิมไม่มีผนัง เปิดโล่ง"},
     # ---- laundry extension (owner): RC walls on 3 sides, up to the acrylic roof ----
     # corner at column C13 beside the +2.56 landing: beams/walls met with a gap at slab level (hole seen from the mezzanine stair)
-    {"id": "fl1_wf_c13", "floor": "FL1", "rect": [10700, 9480, 10901, 9700], "orient": "v", "thk": 200, "base": 2560, "top": 4000, "type": "brick", "src": "ตรวจรูผนัง", "conf": "design"},
+    {"id": "fl1_wf_c13", "floor": "FL1", "rect": [10700, 9480, 10901, 9700], "orient": "v", "thk": 200, "base": 2560, "top": 4000, "type": "brick", "src": "ตรวจรูผนัง", "conf": "design",
+     "full_height": True, "note": "ขึ้นเต็มถึงพื้นชั้น 2 (ไม่ถูกตัดตามชั้นลอย) ปิดช่องเหนือชานพัก +2.56"},
     # end wall of the +2.56 landing (owner, 2026-12-18): the wall sat 100 behind columns C10/C13 and beam B16, so the column return
     # caught a bright slit of light; fill it flush with the column and beam faces (x 10700) so the end wall reads as one plane
     {"id": "fl1_wf_landing_e", "floor": "FL1", "rect": [10700, 8400, 10800, 9480], "orient": "v", "thk": 100, "base": 2560, "top": 3500, "type": "brick", "src": "เจ้าของบ้าน (ผนังเรียบก่อนขึ้นชั้นลอย)", "conf": "design"},

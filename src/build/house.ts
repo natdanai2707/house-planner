@@ -283,7 +283,7 @@ export function buildHouse(): HouseBuild {
 
   // ---------- walls (cut by openings) ----------
   const opsByFloor = (fg: string) => H.openings.filter((o) => floorGroup(o.floor) === fg);
-  const wallPieces: { fg: string; rect: Rect; z0: number; z1: number; id: string; type: string; slope?: Slope }[] = [];
+  const wallPieces: { fg: string; rect: Rect; z0: number; z1: number; id: string; type: string; slope?: Slope; fixed?: boolean }[] = [];
   // a wall may stop lower than the storey (extension walls under a canopy): its own `top`
   const capOf = (w: any, fg: string) => Math.min(WALL_TOP[fg], w.top ?? Infinity);
   const openingCap = (o: Opening) => {
@@ -317,7 +317,7 @@ export function buildHouse(): HouseBuild {
     }
     for (const [s0, s1] of segs) {
       const r: Rect = vert ? [x0, s0, x1, s1] : [s0, y0, s1, y1];
-      wallPieces.push({ fg, rect: r, z0: base, z1: top, id: w.id, type: w.type, slope: (w as any).top_slope });
+      wallPieces.push({ fg, rect: r, z0: base, z1: top, id: w.id, type: w.type, slope: (w as any).top_slope, fixed: !!(w as any).full_height });
     }
   }
   // FL2 walls that start under the mezzanine slab overlap the FL1 wall below them: both had faces in one plane
@@ -325,7 +325,7 @@ export function buildHouse(): HouseBuild {
   for (const p2 of wallPieces.filter((w) => w.fg === 'FL2')) {
     for (let i = 0; i < wallPieces.length; i++) {
       const p1 = wallPieces[i];
-      if (p1.fg !== 'FL1' || p1.z1 <= p2.z0 || p1.z0 >= p2.z0 || p1.slope) continue;
+      if (p1.fg !== 'FL1' || p1.z1 <= p2.z0 || p1.z0 >= p2.z0 || p1.slope || p1.fixed) continue;
       const a = p1.rect, b = p2.rect;
       if (overlap(a[0], a[2], b[0], b[2]) < 1 || overlap(a[1], a[3], b[1], b[3]) < 1) continue;
       const vert = a[3] - a[1] > a[2] - a[0], lo = vert ? a[1] : a[0], hi = vert ? a[3] : a[2];
@@ -380,7 +380,7 @@ export function buildHouse(): HouseBuild {
     if (top - o.head > 20) wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill', slope: openingSlope(o) });
   }
   for (const p of wallPieces) {
-    p.z1 = Math.min(p.z1, underMezzTop(p.fg, p.rect));
+    if (!p.fixed) p.z1 = Math.min(p.z1, underMezzTop(p.fg, p.rect));
     // FL1 wall tops under an FL2 room sat flush with its floor (+4.00) and z-fought as white streaks: tuck them 10 below
     if (p.fg === 'FL1' && p.z1 >= 4000 && roomAt((p.rect[0] + p.rect[2]) / 2, (p.rect[1] + p.rect[3]) / 2, ['FL2', 'MEZZ'])) p.z1 = 3990;
     if (p.z1 - p.z0 < 20) continue;

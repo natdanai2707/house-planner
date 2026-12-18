@@ -3742,7 +3742,9 @@
    "top": 4000,
    "type": "brick",
    "src": "ตรวจรูผนัง",
-   "conf": "design"
+   "conf": "design",
+   "full_height": true,
+   "note": "ขึ้นเต็มถึงพื้นชั้น 2 (ไม่ถูกตัดตามชั้นลอย) ปิดช่องเหนือชานพัก +2.56"
   },
   {
    "id": "fl1_wf_landing_e",

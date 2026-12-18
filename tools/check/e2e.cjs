@@ -6,10 +6,11 @@ const OUT = path.join(ROOT, 'docs', 'tests');
 fs.mkdirSync(OUT, { recursive: true });
 const results = [];
 const ok = (name, pass, detail = '') => { results.push({ name, pass, detail }); console.log(pass ? 'PASS' : 'FAIL', name, detail); };
-const canvasSig = (page) => page.evaluate(() => {
+// sample right after the app's own frame (inside rAF) so the WebGL buffer is not already cleared (read back blank -> diff 0)
+const canvasSig = (page) => page.evaluate(() => new Promise((res) => requestAnimationFrame(() => {
   const c = document.querySelector('#c'); const t = document.createElement('canvas'); t.width = 64; t.height = 40;
-  const g = t.getContext('2d'); g.drawImage(c, 0, 0, 64, 40); return Array.from(g.getImageData(0, 0, 64, 40).data);
-});
+  const g = t.getContext('2d'); g.drawImage(c, 0, 0, 64, 40); res(Array.from(g.getImageData(0, 0, 64, 40).data));
+})));
 const diff = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += Math.abs(a[i] - b[i]); return s / a.length; };
 const tick = (page, ms = 700) => page.waitForTimeout(ms);
 const items = (page) => page.evaluate(() => window.__app.furn.items.length);
