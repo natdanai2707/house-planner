@@ -155,6 +155,9 @@ WALLS += [
     # ---- laundry extension (owner): RC walls on 3 sides, up to the acrylic roof ----
     # corner at column C13 beside the +2.56 landing: beams/walls met with a gap at slab level (hole seen from the mezzanine stair)
     {"id": "fl1_wf_c13", "floor": "FL1", "rect": [10700, 9480, 10901, 9700], "orient": "v", "thk": 200, "base": 2560, "top": 4000, "type": "brick", "src": "ตรวจรูผนัง", "conf": "design"},
+    # end wall of the +2.56 landing (owner, 2026-12-18): the wall sat 100 behind columns C10/C13 and beam B16, so the column return
+    # caught a bright slit of light; fill it flush with the column and beam faces (x 10700) so the end wall reads as one plane
+    {"id": "fl1_wf_landing_e", "floor": "FL1", "rect": [10700, 8400, 10800, 9480], "orient": "v", "thk": 100, "base": 2560, "top": 3500, "type": "brick", "src": "เจ้าของบ้าน (ผนังเรียบก่อนขึ้นชั้นลอย)", "conf": "design"},
     # electrical room behind D12: opens only to the front, closed off from the corridor (owner)
     {"id": "fl1_elec_w", "floor": "FL1", "rect": [3300, 8670, 3400, 9600], "orient": "v", "thk": 100, "base": 400, "top": 4000, "type": "brick", "src": "เจ้าของบ้าน", "conf": "design"},
     # under-stair car-equipment room (owner): solid side walls follow the flight, front wall up to the soffit
@@ -333,6 +336,7 @@ STAIR = {
     "landings": [
         {"level": 760, "rect": [6040, 8400, 7240, 9500]},
         {"level": 2560, "rect": [9580, 8400, 10700, 9600], "note": "A-13 เขียน +2.46 ดู issues; ต่อถึง y 9.60 ชนขั้นแรกบันไดขึ้นชั้นลอย ให้เดินต่อเนื่อง"},
+        {"level": 3280, "rect": [5400, 9640, 6500, 9720], "note": "ขั้นแรกบันได f4 ห่างขอบพื้นชั้นลอย (y 9.70) 50 มม. ไม่มีพื้น โหมดเดินขึ้นชั้น 2 ไม่ได้ (เจ้าของบ้าน) เติมพื้นต่อ"},
     ],
     "handrail": {"material": "ไม้จริงสีธรรมชาติ 1\"x2\" / 1.5\"", "height": 900},
     "balusters": {"material": "เหล็กแบน 12 มม. @0.10 ทาสีบรอนซ์", "height": 900},
@@ -817,6 +821,17 @@ def main():
     # close wall junction gaps and floor slits found by the envelope audit
     sys.path.insert(0, J("tools", "check"))
     import envelope
+    # a wall end that pokes a few mm past the far face of the wall it runs into: its corner vertex sits outdoors in the
+    # bake and the bright value smears along the room face as a vertical light line (owner: bath 4 corner by the tub)
+    for a in data["walls"]:
+        for b in data["walls"]:
+            if a is b or a["floor"] != b["floor"]: continue
+            A, B = a["rect"], b["rect"]
+            for ax in (0, 1):
+                o = 1 - ax
+                if not (A[o] < B[o + 2] and A[o + 2] > B[o]): continue
+                if 0 < B[ax] - A[ax] <= 15 and A[ax + 2] > B[ax + 2]: A[ax] = B[ax]
+                if 0 < A[ax + 2] - B[ax + 2] <= 15 and A[ax] < B[ax]: A[ax + 2] = B[ax + 2]
     wf = envelope.wall_fills(data)
     data["walls"] += wf
     # open light well between the rear balcony end (x 7300) and the bath 4 wall (x 7800): A-13 shows it open to below, not a slit

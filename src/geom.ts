@@ -111,6 +111,10 @@ export class Builder {
         const transparent = (m as THREE.MeshStandardMaterial).transparent;
         mesh.castShadow = !transparent && !(m instanceof THREE.MeshBasicMaterial);
         mesh.receiveShadow = true;
+        // both faces go into the sun's shadow map: with back faces only (three's default) the occluder at an inside corner
+        // is the room face itself, so a 2 cm strip beside it stayed sunlit (owner: light line in the bath 4 corner)
+        // (shell layers only: the extra shadow-pass faces cost frame time)
+        if (/\|(walls|structure|exterior|roof|ceiling)$/.test(layer)) m.shadowSide = THREE.DoubleSide;
         grp.add(mesh);
       }
       out.set(layer, grp);

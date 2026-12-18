@@ -146,6 +146,30 @@ def wall_fills(h, max_len=300):
         out.append(dict(id=f'{g.lower()}_wf{k:02d}', floor=g, rect=r, orient='v' if abs(nx) else 'h', thk=100,
                         base={'FL1': 400, 'FL2': 4000}[g], top={'FL1': 4000, 'FL2': 7200}[g], type='brick',
                         src='ปิดช่องรอยต่อผนัง (tools/check/envelope.py)', conf='estimate'))
+    out += column_fills(h)
+    return out
+
+
+def column_fills(h, max_gap=60):
+    """A wall that stops just short of a column (gap <= 60 mm) behind the room face: the room edge looks closed, but
+    daylight came through the slit (bath 4: fl2_w01 ended 20 mm before column C03, a bright line beside the tub)."""
+    out = []
+    for c in h['columns']:
+        cx, cy = c['center']; sx, sy = c['size']
+        cr = [cx - sx / 2, cy - sy / 2, cx + sx / 2, cy + sy / 2]
+        for w in h['walls']:
+            if GRP.get(w['floor'], w['floor']) != GRP.get(c['floor'], c['floor']) or w.get('top', 0) <= c['base'] or w.get('base', 0) >= c['top']:
+                continue
+            r = w['rect']
+            for ax in (0, 1):
+                o = 1 - ax  # across axis
+                if r[o] < cr[o + 2] and r[o + 2] > cr[o]:  # overlaps across
+                    for gap, a, b in ((cr[ax] - r[ax + 2], r[ax + 2], cr[ax]), (r[ax] - cr[ax + 2], cr[ax + 2], r[ax])):
+                        if 0 < gap <= max_gap and (r[ax + 2] - r[ax]) > (r[o + 2] - r[o]) * (1 if ax == (0 if w.get('orient') == 'h' else 1) else 99):
+                            fr = [0, 0, 0, 0]; fr[ax], fr[ax + 2] = a, b; fr[o], fr[o + 2] = r[o], r[o + 2]
+                            out.append(dict(id=f"{w['id']}_cf_{c['id']}", floor=w['floor'], rect=fr, orient=w.get('orient', 'v'), thk=w.get('thk', 100),
+                                            base=max(w.get('base', 0), c['base']), top=min(w.get('top', 0), c['top']), type=w.get('type', 'brick'),
+                                            src=f"ปิดช่อง {gap:.0f} มม. ระหว่างปลายผนัง {w['id']} กับเสา {c['id']} (แสงลอด)", conf='design'))
     return out
 
 

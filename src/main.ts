@@ -172,7 +172,10 @@ function applyVisibility() {
   for (const [name, g] of hb.layers) {
     const [fl, cat] = name.split('|');
     let v = floorShown(fl);
-    if (fl === 'ROOF') v = S.view === 'walk' || (S.roof && S.floor === 'ALL' && cut >= 8700) || (!!ib && S.roof);
+    if (fl === 'ROOF') v = S.view === 'walk' || (!!ib && S.roof) || (S.roof && (cat === 'canopy'
+      // lower roofs (laundry canopy, top ~3.9 m) stay while the cut is above them, so the roofs step down with the cut (owner)
+      ? (S.floor === 'ALL' || S.floor === 'FL1') && cut >= 3900
+      : S.floor === 'ALL' && cut >= 8700));
     if (fl === 'SITE') v = S.site || S.view === 'walk';
     if (cat === 'builtins') v &&= S.builtins;
     if (cat === 'dressings') v &&= S.curtains;

@@ -455,10 +455,10 @@ export function buildHouse(): HouseBuild {
     B.add('FL2|walls', mat('paint:' + P.ext_wall.hex, { wall: true }), g);
   }
   for (const c of H.canopies as any[]) {
-    if (c.material !== 'acrylic') { B.add(`ROOF|roof`, mat('roof'), prismFromShape(shapeFromPoly(c.polygon), c.level, c.level + 100)); continue; }
+    if (c.material !== 'acrylic') { B.add('ROOF|canopy', mat('roof'), prismFromShape(shapeFromPoly(c.polygon), c.level, c.level + 100)); continue; }
     // acrylic sheet on a steel frame: rafters across the depth, edge purlins, posts where no wall carries it
     if (c.slope) { leanTo(B, c, colliders); continue; }
-    const [x0, y0, x1, y1] = polyBBox(c.polygon), z = c.level, steel = mat('metal:#3b3a38'), lay = 'ROOF|roof';
+    const [x0, y0, x1, y1] = polyBBox(c.polygon), z = c.level, steel = mat('metal:#3b3a38'), lay = 'ROOF|canopy';
     B.add(lay, mat('acrylic'), prismFromShape(shapeFromPoly(c.polygon), z + 100, z + 112));
     B.box(lay, steel, x0, y0, z, x1, y0 + 100, z + 100); B.box(lay, steel, x0, y1 - 100, z, x1, y1, z + 100);
     const step = c.frame?.rafter_step ?? 1000, n = Math.max(1, Math.round((x1 - x0) / step));
@@ -601,7 +601,7 @@ function slopeZ(s: Slope, y: number) {
 }
 /** acrylic lean-to: sheet on steel rafters, eave purlins, gutter with rain chain, posts set against the boundary wall */
 function leanTo(B: Builder, c: any, colliders: Collider[]) {
-  const s: Slope = c.slope, [x0, y0, x1, y1] = polyBBox(c.polygon), steel = mat('metal:#3b3a38'), lay = 'ROOF|roof';
+  const s: Slope = c.slope, [x0, y0, x1, y1] = polyBBox(c.polygon), steel = mat('metal:#3b3a38'), lay = 'ROOF|canopy';
   const sloped = (poly: XY[], t0: number, t1: number, m: THREE.Material) => {
     const g = prismFromShape(shapeFromPoly(poly), 0, 1);
     const pos = g.getAttribute('position');

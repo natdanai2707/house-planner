@@ -135,7 +135,8 @@ export class Furniture {
     const cat = byType(it.type);
     const g = cat.build(it.w * M, it.d * M, it.h * M, it.color, { count: it.count ?? 3 });
     g.userData.itemId = it.id;
-    g.traverse((o) => { o.userData.itemId = it.id; });
+    // every part takes the sun's shadow: a part built without receiveShadow (stool seat) was sunlit through the roof and glowed
+    g.traverse((o) => { o.userData.itemId = it.id; if ((o as THREE.Mesh).isMesh) o.receiveShadow = true; });
     this.meshes.set(it.id, g); this.group.add(g); this.place(it);
   }
   private place(it: FItem) {

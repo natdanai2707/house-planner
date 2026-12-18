@@ -59,10 +59,14 @@ PLACE = {
     "01-fl2-walkin-01-mirror-door": dict(
         room="fl2_walkin", origin=[8620, 4298], right=[1, 0], avail=[0, 1125],
         wall="ผนังเหนือห้องแต่งตัว (หน้า y 4298) ช่องประตู D11 ไปห้องน้ำ 4 (x 8700-9700) รวมวงกบ x 8620-9745",
+        # owner: the bathroom door at D11 is a built-in wooden sliding leaf, not glass/mirror
+        finish={"door": "light_wood"},
         replaces=["bi_walkin_mirror"]),
     "02-fl2-walkin-02-glass-wardrobe": dict(
         room="fl2_walkin", origin=[10800, 4200], right=[0, 1], avail=[0, 2290],
         wall="ผนังห้องแต่งตัว (หน้า x 10800) y 4200 (ผนัง fl2_w19) ถึง 6490; ชิดปลาย y 4200 = ฝั่งทิศใต้จริง เหลือ 190 ฝั่งเหนือ (เจ้าของบ้าน)",
+        # owner: wardrobe fronts are clear fluted (reeded) glass, not the dark smoked glass that read as a mirror
+        finish={"door_front": "glass_fluted", "door_rear": "glass_fluted"},
         replaces=["bi_walkin_open_e"]),
     "03-fl2-walkin-03-tall-cabinet": dict(
         room="fl2_walkin", origin=[8000, 5397], right=[0, -1], avail=[0, 1099],
@@ -146,6 +150,28 @@ def build():
     return units, fit, replaced
 
 
+# owner (site photo, bedroom 3): wall panels are one smooth sheet, no 3 mm reveals between the drawn panel pieces
+SEAMLESS_ROOMS = {"fl2_bedroom3"}
+
+
+def merge_panels(els, gap=5):
+    """Join flat panels of the same finish and depth that share a whole edge (gap <= 5 mm) into one panel."""
+    def key(e): return (e["type"], e.get("finish"), tuple(e["d"]))
+    done = False
+    while not done:
+        done = True
+        for i, a in enumerate(els):
+            if a["type"] != "panel" or a.get("radius") or a.get("round"): continue
+            for j, b in enumerate(els):
+                if j == i or key(a) != key(b) or b.get("radius") or b.get("round"): continue
+                if a["z"] == b["z"] and 0 <= b["u"][0] - a["u"][1] <= gap: a["u"] = [a["u"][0], b["u"][1]]
+                elif a["u"] == b["u"] and 0 <= b["z"][0] - a["z"][1] <= gap: a["z"] = [a["z"][0], b["z"][1]]
+                else: continue
+                a["name"] = a["name"] + " + " + b["name"]; a["note"] = ((a.get("note") or "") + " (รวมเป็นแผ่นเดียว ไม่มีร่อง ตามภาพหน้างาน)").strip()
+                del els[j]; done = False; break
+            if not done: break
+    return els
+
 def place_one(key, js, pl, src_els, anchor, suffix, wk):
     if True:
         els = []
@@ -162,5 +188,6 @@ def place_one(key, js, pl, src_els, anchor, suffix, wk):
                 e["u"] = [max(e["u"][0], tr[0]), min(e["u"][1], tr[1])]; e["note"] = (e.get("note") or "") + f" (ตัดเหลือ u {tr[0]}-{tr[1]})"
             if e["id"] in shift.get("ids", []): e["u"] = [e["u"][0] + shift["du"], e["u"][1] + shift["du"]]; e["note"] = (e.get("note") or "") + f" (เลื่อน {shift['du']} พ้นมุมตู้ผนังหลัง)"
             els.append(e)
+        if pl["room"] in SEAMLESS_ROOMS: els = merge_panels(els)
         return {"id": "bu_" + key[:2] + suffix, "key": key + suffix, "room": pl["room"], "file": js["file"], "title": js["title"] + (f" ({wk})" if wk else ""),
                 "anchor": anchor, "elements": els, "overall": js.get("overall"), "issues": js.get("issues", [])}
