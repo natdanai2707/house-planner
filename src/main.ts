@@ -15,6 +15,7 @@ import { Post, type Quality } from './app/post';
 import { Review, REVIEW } from './app/review';
 import { exportForBake, applyBake, probeMaterial, localProbe, SETTINGS, BAKE_U, type BakeInfo } from './app/bake';
 import type { XY, Room } from './types';
+import { designsFor, thumb, SWATCHES } from './app/designs';
 
 type View = 'iso' | 'plan' | 'walk';
 type FloorMode = 'FL1' | 'FL2' | 'ALL';
@@ -416,6 +417,142 @@ canvas.addEventListener('pointerup', (e) => {
   else select(S.furniture ? pickFurniture() : null);
 });
 
+// ---------------- floating furniture toolbar: move · rotate · duplicate · size · colour · design · delete ----------------
+// `var`: select() can run before this section is evaluated.
+var FB: { move: boolean; pop: string | null; drag: { id: string; dx: number; dy: number; pid: number; moved: boolean; sx: number; sy: number } | null } = { move: false, pop: null, drag: null };
+const _fbb = new THREE.Box3(), _fbv = new THREE.Vector3();
+function updateFbar() {
+  const bar = document.getElementById('fbar'); if (!bar) return;
+  const it = furn.byId(furn.selected), g = it ? furn.meshes.get(it.id) : undefined;
+  if (!it || !g || S.view === 'walk' || place || !S.furniture || !shown(g)) { bar.hidden = true; if (!it && FB.pop) closePop(); return; }
+  _fbb.setFromObject(g); if (_fbb.isEmpty()) { bar.hidden = true; return; }
+  _fbv.set((_fbb.min.x + _fbb.max.x) / 2, Math.min(_fbb.max.y, S.cut * M), (_fbb.min.z + _fbb.max.z) / 2).project(activeCam());
+  if (_fbv.z > 1) { bar.hidden = true; return; }
+  const W = canvas.clientWidth, Hh = canvas.clientHeight;
+  bar.hidden = false;
+  const w = bar.offsetWidth, h = bar.offsetHeight;
+  const x = Math.min(W - w / 2 - 6, Math.max(w / 2 + 6, ((_fbv.x + 1) / 2) * W));
+  const y = Math.min(Hh - 6, Math.max(h + 6, ((1 - _fbv.y) / 2) * Hh - 16));
+  bar.style.left = `${x}px`; bar.style.top = `${y}px`;
+  bar.querySelector('[data-fa="move"]')?.classList.toggle('on', FB.move);
+  for (const k of ['size', 'color', 'design']) bar.querySelector(`[data-fa="${k}"]`)?.classList.toggle('on', FB.pop === k);
+}
+function setMoveMode(on: boolean) {
+  if (FB.move === on) return;
+  FB.move = on;
+  if (on) { closePop(); hint('ลากชิ้นนี้ไปวางที่ใหม่ หรือแตะจุดบนพื้นที่จะวาง'); } else hint('');
+}
+function closePop() { FB.pop = null; const p = document.getElementById('fpop'); if (p) { p.hidden = true; p.innerHTML = ''; } }
+/** Floor point under the pointer, ignoring furniture (so the piece being dragged never catches the ray). */
+function floorTarget(): { room: Room; x: number; y: number } | null {
+  const cut = S.view === 'walk' ? 1e3 : S.cut * M + 0.005;
+  const h = ray.intersectObjects([houseRoot], true).find((h) => shown(h.object) && (h.object as THREE.Mesh).isMesh && h.point.y <= cut);
+  if (!h) return null;
+  const x = h.point.x / M, y = h.point.z / M, z = h.point.y / M;
+  const cands = [...H.rooms, SITE_ROOM].filter((r) => pointInPoly(x, y, r.polygon) && r.level <= z + 150);
+  if (!cands.length) return null;
+  return { room: cands.reduce((a, b) => (b.level > a.level ? b : a)), x, y };
+}
+function dragTo(t: { room: Room; x: number; y: number }) {
+  const d = FB.drag!, it = furn.byId(d.id); if (!it) return;
+  const x = t.x + d.dx, y = t.y + d.dy;
+  furn.update(it.id, { room: t.room.id, floor: t.room.floor, x, y }, false);
+  const [sx, sy] = furn.snapPos(it, x, y); furn.update(it.id, { x: sx, y: sy }, false);
+}
+// capture phase: runs before the orbit controls, so dragging the selected piece never also turns the view
+canvas.addEventListener('pointerdown', (e) => {
+  if (S.view === 'walk' || place || S.measure || e.button !== 0) return;
+  const it = furn.byId(furn.selected); if (!it) return;
+  setNdc(e);
+  const onItem = pickFurniture() === it.id;
+  if (!FB.move && !onItem) return;
+  const t = floorTarget();
+  e.stopImmediatePropagation(); e.preventDefault();
+  isoCtl.enabled = planCtl.enabled = false;
+  canvas.setPointerCapture(e.pointerId);
+  FB.drag = { id: it.id, dx: onItem && t ? it.x - t.x : 0, dy: onItem && t ? it.y - t.y : 0, pid: e.pointerId, moved: false, sx: e.clientX, sy: e.clientY };
+  if (!onItem && t) { dragTo(t); FB.drag.moved = true; }
+}, { capture: true });
+canvas.addEventListener('pointermove', (e) => {
+  const d = FB.drag; if (!d || e.pointerId !== d.pid) return;
+  e.stopImmediatePropagation();
+  if (!d.moved && Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return;
+  setNdc(e); const t = floorTarget(); if (t) { dragTo(t); d.moved = true; }
+}, { capture: true });
+const endDrag = (e: PointerEvent) => {
+  const d = FB.drag; if (!d || e.pointerId !== d.pid) return;
+  e.stopImmediatePropagation();
+  FB.drag = null; down = null;
+  isoCtl.enabled = S.view === 'iso'; planCtl.enabled = S.view === 'plan';
+  if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+  if (d.moved) { furn.commit(); setMoveMode(false); renderRoomPanel(); }
+};
+canvas.addEventListener('pointerup', endDrag, { capture: true });
+canvas.addEventListener('pointercancel', endDrag, { capture: true });
+
+function dupSel() {
+  const o = furn.byId(furn.selected); if (!o) return;
+  const off = Math.max(300, Math.min(o.w, o.d) + 100);
+  const n = furn.add(o.type, o.room, [o.x + off, o.y + off]);
+  furn.update(n.id, { w: o.w, d: o.d, h: o.h, rot: o.rot, color: o.color, count: o.count, z: o.z, name: o.name }, false);
+  const [x, y] = furn.snapPos(n, n.x, n.y); furn.update(n.id, { x, y });
+  select(n.id); setMoveMode(true); hint('สำเนาแล้ว · ลากไปวางที่ต้องการ');
+}
+function swapDesign(type: string) {
+  const it = furn.byId(furn.selected); if (!it || it.type === type) return;
+  const old = byType(it.type), nu = byType(type);
+  const keepColor = it.color.toLowerCase() !== old.color.toLowerCase();
+  furn.update(it.id, { type, w: nu.w, d: nu.d, h: nu.h, color: keepColor ? it.color : nu.color, name: undefined, count: it.count ?? (type === 'chair_row' ? 3 : type === 'stepping_stones' || type === 'solar_row' ? 5 : undefined) }, false);
+  const [x, y] = furn.snapPos(it, it.x, it.y); furn.update(it.id, { x, y });
+  renderRoomPanel(); openPop('design');
+}
+function openPop(kind: string | null) {
+  const p = $('#fpop'), it = furn.byId(furn.selected);
+  if (!kind || !it) { closePop(); return; }
+  setMoveMode(false); FB.pop = kind; p.hidden = false;
+  const head = (t: string) => `<div class="fp-h"><span>${t}</span><button data-fp="close" aria-label="ปิด">✕</button></div>`;
+  if (kind === 'size') {
+    const f = (k: string, label: string, v: number, min: number) => `<label>${label}<span class="fp-step"><button data-step="${k}:-50">−</button><input type="number" step="10" min="${min}" data-k="${k}" value="${Math.round(v)}"><button data-step="${k}:50">+</button></span></label>`;
+    p.innerHTML = head(`ขนาด · ${esc(it.name || byType(it.type).label)} (มม.)`) + `<div class="fp-dims">${f('w', 'กว้าง', it.w, 50)}${f('d', 'ลึก', it.d, 10)}${f('h', 'สูง', it.h, 5)}</div>
+      <div class="fp-dims" style="margin-top:8px">${f('z', 'ยกจากพื้น', it.z ?? 0, 0)}<span></span><button data-fp="reset" style="align-self:end">ขนาดมาตรฐาน</button></div>`;
+  } else if (kind === 'color') {
+    const cur = it.color.toLowerCase();
+    p.innerHTML = head('สี') + `<div class="fp-sw">${SWATCHES.map((c) => `<button data-color="${c}" class="${c.toLowerCase() === cur ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
+      <label class="fp-custom">สีอื่น <input type="color" data-k="color" value="${it.color}"></label>`;
+  } else if (kind === 'design') {
+    const list = [byType(it.type), ...designsFor(it.type)];
+    p.innerHTML = head('เปลี่ยนดีไซน์') + (list.length > 1
+      ? `<div class="fp-designs">${list.map((c, i) => `<button data-type="${c.type}" class="${i === 0 ? 'cur' : ''}"><img alt="" src="${thumb(c.type)}">${esc(c.label)}<small>${c.w}×${c.d}×${c.h}</small></button>`).join('')}</div>`
+      : '<div class="msg info">ยังไม่มีดีไซน์อื่นสำหรับชิ้นนี้</div>');
+  }
+}
+$('#fbar').addEventListener('pointerdown', (e) => e.stopPropagation());
+$('#fbar').addEventListener('click', (e) => {
+  const a = (e.target as HTMLElement).closest('button')?.dataset.fa, it = furn.byId(furn.selected); if (!a || !it) return;
+  if (a === 'move') setMoveMode(!FB.move);
+  else if (a === 'rot') rotateSel(90);
+  else if (a === 'dup') dupSel();
+  else if (a === 'del') { closePop(); setMoveMode(false); furn.remove(it.id); renderRoomPanel(); hint('ลบแล้ว · กดย้อนกลับเพื่อเอาคืน'); }
+  else openPop(FB.pop === a ? null : a);
+});
+$('#fpop').addEventListener('pointerdown', (e) => e.stopPropagation());
+$('#fpop').addEventListener('click', (e) => {
+  const b = (e.target as HTMLElement).closest('button'), it = furn.byId(furn.selected); if (!b || !it) return;
+  if (b.dataset.fp === 'close') { closePop(); return; }
+  if (b.dataset.fp === 'reset') { const c = byType(it.type); furn.update(it.id, { w: c.w, d: c.d, h: c.h, z: 0 }); renderRoomPanel(); openPop('size'); return; }
+  if (b.dataset.step) {
+    const [k, dv] = b.dataset.step.split(':'), cur = Number((it as any)[k] ?? 0), min = k === 'z' ? 0 : k === 'w' ? 50 : k === 'd' ? 10 : 5;
+    furn.update(it.id, { [k]: Math.max(min, cur + Number(dv)) } as Partial<FItem>); renderRoomPanel(); openPop('size'); return;
+  }
+  if (b.dataset.color) { furn.update(it.id, { color: b.dataset.color }); renderRoomPanel(); openPop('color'); return; }
+  if (b.dataset.type) swapDesign(b.dataset.type);
+});
+$('#fpop').addEventListener('change', (e) => {
+  const t = e.target as HTMLInputElement, k = t.dataset.k, it = furn.byId(furn.selected); if (!k || !it) return;
+  const v = k === 'color' ? t.value : k === 'z' ? Math.max(0, Number(t.value)) : Math.max(5, Number(t.value));
+  furn.update(it.id, { [k]: v } as Partial<FItem>); renderRoomPanel(); openPop(FB.pop);
+});
+
 // ---------------- measure ----------------
 const meas = new THREE.Group(); scene.add(meas);
 let mPts: THREE.Vector3[] = [];
@@ -475,6 +612,7 @@ renderLib();
 
 // ---------------- UI: right panel ----------------
 function select(id: string | null) {
+  if (id !== furn.selected) { closePop(); setMoveMode(false); }
   furn.selected = id; furn.refreshSel();
   const it = furn.byId(id);
   if (it && it.room !== S.room) { S.room = it.room; roomSel.value = it.room; }
@@ -589,7 +727,7 @@ window.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); furn.redo(); renderRoomPanel(); return; }
   if (S.view === 'walk') { if (k === 'escape') setView('iso'); return; }
   const it = furn.byId(furn.selected);
-  if (k === 'escape') { if (place) { endPlace(); return; } select(null); setMeasure(false); }
+  if (k === 'escape') { if (place) { endPlace(); return; } if (FB.pop) { closePop(); return; } if (FB.move) { setMoveMode(false); return; } select(null); setMeasure(false); }
   if (k === 'm') setMeasure(!S.measure);
   if (k === 'i' && !it) { setIso(!S.iso); return; }
   if (!it) return;
@@ -837,6 +975,7 @@ function frame(t?: number) {
   if (!(ptm?.active && ptm.render(cam, dt))) post.render(cam, dt);
   if (ptm?.active && (ptT += dt) > 0.5) { ptT = 0; $('#ptStatus').textContent = `path tracing ${Math.floor(ptm.samples)} sample · นิ่งกล้องไว้ ภาพจะคมขึ้น`; }
   labelR.render(scene, cam);
+  updateFbar();
   requestAnimationFrame(frame);
 }
 frame();
