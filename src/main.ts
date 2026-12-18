@@ -502,7 +502,7 @@ function swapDesign(type: string) {
   const it = furn.byId(furn.selected); if (!it || it.type === type) return;
   const old = byType(it.type), nu = byType(type);
   const keepColor = it.color.toLowerCase() !== old.color.toLowerCase();
-  furn.update(it.id, { type, w: nu.w, d: nu.d, h: nu.h, color: keepColor ? it.color : nu.color, name: undefined, count: it.count ?? (type === 'chair_row' ? 3 : type === 'stepping_stones' || type === 'solar_row' ? 5 : undefined) }, false);
+  furn.update(it.id, { type, w: nu.w, d: nu.d, h: nu.h, z: (it.z ?? 0) === (old.z ?? 0) ? nu.z : it.z, color: keepColor ? it.color : nu.color, name: undefined, count: it.count ?? (type === 'chair_row' ? 3 : type === 'stepping_stones' || type === 'solar_row' ? 5 : undefined) }, false);
   const [x, y] = furn.snapPos(it, it.x, it.y); furn.update(it.id, { x, y });
   renderRoomPanel(); openPop('design');
 }
@@ -539,7 +539,7 @@ $('#fpop').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('#fpop').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button'), it = furn.byId(furn.selected); if (!b || !it) return;
   if (b.dataset.fp === 'close') { closePop(); return; }
-  if (b.dataset.fp === 'reset') { const c = byType(it.type); furn.update(it.id, { w: c.w, d: c.d, h: c.h, z: 0 }); renderRoomPanel(); openPop('size'); return; }
+  if (b.dataset.fp === 'reset') { const c = byType(it.type); furn.update(it.id, { w: c.w, d: c.d, h: c.h, z: c.z ?? 0 }); renderRoomPanel(); openPop('size'); return; }
   if (b.dataset.step) {
     const [k, dv] = b.dataset.step.split(':'), cur = Number((it as any)[k] ?? 0), min = k === 'z' ? 0 : k === 'w' ? 50 : k === 'd' ? 10 : 5;
     furn.update(it.id, { [k]: Math.max(min, cur + Number(dv)) } as Partial<FItem>); renderRoomPanel(); openPop('size'); return;
@@ -810,6 +810,9 @@ try { saved = JSON.parse(localStorage.getItem(LS_CUR) || 'null'); } catch { save
     let prevIds: Set<string> | null = null;
     try { prevIds = prev ? new Set((JSON.parse(prev) as [string][]).map((r) => r[0])) : null; } catch { prevIds = null; }
     if (Array.isArray(saved) && saved.length && prevIds) {
+      // default pieces dropped from the data go too (they were replaced by others), the owner's own pieces stay
+      const now = new Set(defs.map((d) => d.id));
+      saved = saved.filter((i) => !(prevIds!.has(i.id) && !now.has(i.id)));
       const have = new Set(saved.map((i) => i.id));
       for (const d of defs) if (!prevIds.has(d.id) && !have.has(d.id)) saved.push(d);
     } else saved = null;

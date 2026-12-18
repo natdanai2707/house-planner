@@ -74,7 +74,8 @@ function legs(g: THREE.Group, m: THREE.Material, w: number, d: number, h: number
 }
 
 type Builder = (w: number, d: number, h: number, c: string, opt?: Record<string, number>) => THREE.Group;
-export interface CatalogItem { type: string; category: string; label: string; w: number; d: number; h: number; color: string; build: Builder; }
+/** z: default height above the floor in mm (wall-mounted pieces). */
+export interface CatalogItem { type: string; category: string; label: string; w: number; d: number; h: number; color: string; build: Builder; z?: number; }
 
 const WOOD = '#C9AE88', DARK = '#3a332c';
 
@@ -413,6 +414,29 @@ const dryingRack: Builder = (w, d, h, c) => {
   return g;
 };
 
+/** Built-up masonry wash pit in a corner: wall at the back (-z) and on the +x side, marble curbs on the front and -x side
+ *  (25 cm), white tiles on the two walls (full height h), concrete floor, drain and a wall tap. c = curb colour. */
+const washPit: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(), marble = fmat(c, 0.45), tile = fmat('#f4f3f0', 0.35), steel = fmat('#c9cacc', 0.25, 0.85);
+  const cb = Math.min(0.25, h), ct = 0.1, tt = 0.01;
+  box(g, fmat('#b9b4ab', 0.9), 0, 0.004, 0, w, 0.008, d);
+  box(g, marble, 0, cb / 2, d / 2 - ct / 2, w, cb, ct);
+  box(g, marble, -w / 2 + ct / 2, cb / 2, -ct / 2 + tt / 2, ct, cb, d - ct - tt);
+  box(g, tile, 0, h / 2, -d / 2 + tt / 2, w, h, tt);
+  box(g, tile, w / 2 - tt / 2, h / 2, tt / 2, tt, h, d - tt);
+  box(g, fmat('#8d8f91', 0.4, 0.6), w / 2 - 0.3, 0.01, Math.min(0.06, d / 2 - 0.2), 0.15, 0.004, 0.15);
+  const tz = Math.min(0.65, h - 0.05), bz = -d / 2 + tt;
+  box(g, steel, 0, tz, bz + 0.05, 0.05, 0.05, 0.12);
+  box(g, steel, 0, tz - 0.045, bz + 0.105, 0.03, 0.09, 0.03);
+  return g;
+};
+/** Wall-mounted stainless drying rail: brackets off the wall (back, -z) about every 1.2 m, round bars along the length. */
+const wallRail: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(), m = fmat(c, 0.25, 0.85), bh = h * 0.625, nb = Math.max(2, Math.round(w / 1.2) + 1), n = 4;
+  for (let i = 0; i < nb; i++) box(g, m, -w / 2 + 0.015 + ((w - 0.03) * i) / (nb - 1), bh / 2, 0, 0.03, bh, d);
+  for (let k = 0; k < n; k++) box(g, m, 0, bh + (h - bh) / 2, -d / 2 + 0.08 + ((d - 0.12) * k) / (n - 1), w, h - bh, 0.024);
+  return g;
+};
 export const CATALOG: CatalogItem[] = [
   { type: 'sofa', category: 'โซฟา', label: 'โซฟา 3 ที่นั่ง', w: 2200, d: 900, h: 800, color: '#E6E0D6', build: sofa },
   { type: 'sofa_2', category: 'โซฟา', label: 'โซฟา 2 ที่นั่ง', w: 1600, d: 880, h: 800, color: '#E6E0D6', build: sofa },
@@ -478,6 +502,8 @@ export const CATALOG: CatalogItem[] = [
   { type: 'laundry_sink', category: 'ซักล้าง', label: 'อ่างซักล้างสแตนเลส', w: 600, d: 500, h: 850, color: '#c9ced2', build: laundrySink },
   { type: 'water_tank', category: 'ซักล้าง', label: 'ถังเก็บน้ำ 1000 ลิตร', w: 1000, d: 1000, h: 1400, color: '#e9e3d4', build: waterTank },
   { type: 'pump', category: 'ซักล้าง', label: 'ปั๊มน้ำ', w: 450, d: 350, h: 550, color: '#2f5f9a', build: pump },
+  { type: 'wash_pit', category: 'ซักล้าง', label: 'ที่ซักล้างก่อพื้น (เข้ามุม)', w: 1500, d: 825, h: 1500, color: '#ecebe8', build: washPit },
+  { type: 'wall_drying_rail', category: 'ซักล้าง', label: 'ราวตากผ้าสแตนเลสติดผนัง', w: 1250, d: 400, h: 64, z: 1860, color: '#c9cacc', build: wallRail },
   { type: 'drying_rack', category: 'ซักล้าง', label: 'ราวตากผ้า', w: 1500, d: 600, h: 1600, color: '#c9ced2', build: dryingRack },
   { type: 'washer', category: 'เครื่องใช้ไฟฟ้า', label: 'เครื่องซักผ้า', w: 600, d: 600, h: 850, color: '#e8e8e8', build: washer },
   { type: 'aircon', category: 'เครื่องใช้ไฟฟ้า', label: 'แอร์ติดผนัง', w: 900, d: 250, h: 300, color: '#f2f2f2', build: aircon },
