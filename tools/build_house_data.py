@@ -141,6 +141,9 @@ WALL_FIX = {"fl2_w10": [-100, 2480, 100, 5500], "fl2_w23": [-100, 6100, 100, 650
 for w in WALLS:
     if w["id"] in WALL_FIX:
         w["rect"] = WALL_FIX[w["id"]]; w["thk"] = 200
+    # site photo 12: the A-12 stub fl1_w43 belongs outside the landing window W1; it crossed the glass as a post
+    if w["id"] == "fl1_w43":
+        w["rect"] = [7510, 9600, 7620, 9710]
     # wall between the +2.56 landing and the flight up to the mezzanine: stops at landing level, so the stair runs through
     # side of the main flight f2 facing the service yard: glass down to a stringer upstand that follows the stair (site photos
     # 2026-12-18), not a brick wall up to the slab. The upstand top runs 250 above the nosing line; glass fl1_glass_stair_n sits above it.

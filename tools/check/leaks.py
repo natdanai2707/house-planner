@@ -95,7 +95,7 @@ def sun(h, doy):
     return Vector((-math.sin(az) * math.cos(el), math.sin(el), math.cos(az) * math.cos(el)))
 
 
-DIRS = [('sun %02d:00 doy%d' % (h, d), sun(h, d)) for d in (80, 172, 355) for h in (7.5, 8.5, 9.5, 10.5, 11.5, 12.5, 13.5, 14.5, 15.5, 16.5, 17.5)]
+DIRS = [('sun %02d:00 doy%d' % (h, d), sun(h, d)) for d in (80, 172, 353) for h in [7 + q / 4 for q in range(45)]]
 DIRS += [('sky az%d' % a, Vector((math.cos(math.radians(a)) * 0.9, 0.42, math.sin(math.radians(a)) * 0.9)).normalized()) for a in range(7, 360, 45)]  # off-axis: an exactly axis-aligned ray grazes coplanar faces and slips through numerically
 center = Vector(((lo + hi) / 2).tolist())
 corners = [Vector((x, y, z)) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]

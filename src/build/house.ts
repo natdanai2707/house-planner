@@ -88,7 +88,7 @@ function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z
     for (const p of pieces) if (p.fg === fg) sol.push({ r: p.rect, z0: p.z0, z1: p.z1, skip: !!p.slope || p.type === 'breeze_block' });
     for (const c of H.columns) if (floorGroup(c.floor) === fg) {
       const [x, y] = c.center, [w, d] = c.size;
-      sol.push({ r: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], z0: c.base, z1: c.top ?? WALL_TOP[fg], skip: false });
+      sol.push({ r: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], z0: colBase(c), z1: c.top ?? WALL_TOP[fg], skip: false });
     }
     if (!sol.length) continue;
     const X0 = Math.min(...sol.map((s) => s.r[0])) - 600, Y0 = Math.min(...sol.map((s) => s.r[1])) - 600;
@@ -431,8 +431,8 @@ export function buildHouse(): HouseBuild {
     const [x, y] = c.center, [w, d] = c.size;
     const top = (c as any).top != null && (c as any).top < (c.floor === 'FL1' ? 3900 : 7200) ? (c as any).top : c.floor === 'FL1' ? 3900 : 7200;
     const rect: Rect = [x - w / 2, y - d / 2, x + w / 2, y + d / 2];
-    B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, mat('paint:' + P.wall_interior.hex, { wall: true })), mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0] + IN, rect[1] + IN, c.base, rect[2] - IN, rect[3] - IN, top - IN);
-    colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: c.base, z1: top });
+    B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, mat('paint:' + P.wall_interior.hex, { wall: true })), mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0] + IN, rect[1] + IN, colBase(c), rect[2] - IN, rect[3] - IN, top - IN);
+    colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: colBase(c), z1: top });
   }
   for (const b of H.beams) {
     const [x0, y0, x1, y1] = b.rect;
@@ -560,9 +560,11 @@ export function buildHouse(): HouseBuild {
   // wall handrail on brackets along the main flight's solid side (site photo: round teak rail, black brackets)
   for (const f of H.stair.flights) {
     if (!(f.from_level >= 700 && f.to_level <= 2600)) continue;
-    const [x0, y0, x1, y1] = f.rect, alongX = x1 - x0 > y1 - y0;
+    const [fx0, y0, x1, y1] = f.rect, alongX = x1 - fx0 > y1 - y0;
     if (!alongX) continue;
-    const wy = y1 - 70, h = 900, za = f.from_level + h, zb = f.to_level + h, L = x1 - x0;
+    // site photo 12: the rail starts past the landing window W1 (x 7750) and runs to the +2.56 landing
+    const x0 = 7900, wy = y1 - 70, h = 900, pz = (x: number) => f.from_level + ((f.to_level - f.from_level) * (x - fx0)) / (x1 - fx0);
+    const za = pz(x0) + h, zb = f.to_level + h, L = x1 - x0;
     // CylinderGeometry stands on y; tilt it onto the pitch line
     const tilt = new THREE.CylinderGeometry(0.0225, 0.0225, Math.hypot(L, zb - za) * M, 12);
     tilt.rotateZ(-(Math.PI / 2 - Math.atan2(zb - za, L)));
@@ -1197,4 +1199,19 @@ function buildDressing(B: Builder, d: { id: string; opening: string; type: strin
   // track
   const p0: XY = vert ? [off, L0 - ext] : [L0 - ext, off], p1: XY = vert ? [off, L1 + ext] : [L1 + ext, off];
   B.bar(lay, mat('metal:#cfcac2'), p0, p1, 30, top - 10, top + 20);
+}
+
+// FL2 columns with nothing below them stand on a beam at +4.00; beside the mezzanine (+3.28) that left an open slot
+// under the column that let the sun onto the mezzanine floor (owner screenshot 2026-12-19): carry them down to the slab
+function colBase(c: { floor: string; center: number[]; size: number[]; base: number }): number {
+  if (c.floor !== 'FL2') return c.base;
+  const [x, y] = c.center, [w, d] = c.size, g = 300;
+  let b = c.base;
+  for (const r of H.rooms) {
+    if (r.floor !== 'MEZZ') continue;
+    const P = (r as any).polygon as number[][]; if (!P) continue;
+    const xs = P.map((p) => p[0]), ys = P.map((p) => p[1]);
+    if (Math.min(...xs) < x + w / 2 + g && Math.max(...xs) > x - w / 2 - g && Math.min(...ys) < y + d / 2 + g && Math.max(...ys) > y - d / 2 - g) b = Math.min(b, r.level - 200);
+  }
+  return b;
 }
