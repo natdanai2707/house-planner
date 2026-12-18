@@ -155,7 +155,7 @@ export function exportForBake(layers: Map<string, THREE.Group>, extra: { tag: st
 export const BAKE_U = { uBakeK: { value: 1 }, uBakeSpec: { value: 1 }, uBakeOn: { value: 1 }, uSkyN: { value: 3 }, uGlassSpec: { value: 1 } };
 
 function patch(m: THREE.MeshStandardMaterial) {
-  const c = m.clone();
+  const c = m.clone(); c.clippingPlanes = m.clippingPlanes; // share the live cut planes (clone() copies them)
   c.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, BAKE_U);
     sh.vertexShader = sh.vertexShader
@@ -191,7 +191,7 @@ export function applyBake(layers: Map<string, THREE.Group>, info: BakeInfo, bin:
   for (const t of byKey.values()) {
     const m = t.mesh.material as THREE.MeshStandardMaterial;
     if (t.bake || !m.isMeshStandardMaterial || !isGlassy(m) || m.roughness > 0.3 || m.userData.glass) continue;
-    const c = m.clone();
+    const c = m.clone(); c.clippingPlanes = m.clippingPlanes; // share the live cut planes (clone() copies them)
     c.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, BAKE_U);
       sh.fragmentShader = sh.fragmentShader
@@ -277,7 +277,7 @@ export function wbGain(info: BakeInfo | null, kind: 'interior' | 'exterior'): [n
  * (RGB, same units as the bake), a little stronger on top faces. Specular keeps the sky reflection, scaled.
  */
 export function probeMaterial(m: THREE.MeshStandardMaterial) {
-  const c = m.clone();
+  const c = m.clone(); c.clippingPlanes = m.clippingPlanes; // share the live cut planes (clone() copies them)
   const u = { uProbe: { value: new THREE.Vector3(1, 1, 1) } };
   c.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, BAKE_U, u);
