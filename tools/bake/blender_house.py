@@ -541,11 +541,12 @@ SCENES = {
         'title': 'ชั้นลอย (mz_study) · ผนังทิศตะวันตกที่ยังไม่มีบิลท์อิน',
         'box': [3000, 7500, 13000, 17000], 'z': [-200, 9500],
         'floor_mm': 3280,
+        'ev': -0.3,  # bright: two-storey glass to the south (D17) beside the wall
         'mark': {'name': 'NEW_FURNITURE_west_wall', 'at': [10690, 10910], 'note': 'ผิวผนังด้านใน x=10.70 m, ช่วง y 9.68 to 12.14 m, พื้น +3.28'},
         'cameras': {
             'cam_wall_front': {'pos': [6400, 10910], 'look': [10700, 10910], 'eye': 4830, 'look_eye': 4580, 'fov_h': 62, 'w': 1600, 'h': 1100},
-            'cam_wall_angle': {'pos': [5600, 12000], 'look': [10700, 10300], 'eye': 4950, 'look_eye': 4450, 'fov_h': 80, 'w': 1600, 'h': 1100},
-            'cam_wide': {'pos': [5200, 9600], 'look': [10700, 11600], 'eye': 5000, 'look_eye': 4400, 'fov_h': 90, 'w': 1600, 'h': 1100},
+            'cam_wall_angle': {'pos': [7000, 10000], 'look': [10700, 11500], 'eye': 4850, 'look_eye': 4500, 'fov_h': 70, 'w': 1600, 'h': 1100},
+            'cam_wide': {'pos': [6200, 11900], 'look': [10700, 10600], 'eye': 4950, 'look_eye': 4500, 'fov_h': 84, 'w': 1600, 'h': 1100},
         },
     },
 }
@@ -623,7 +624,7 @@ def cmd_scene(name):
     sc.cycles.max_bounces = 8; sc.cycles.diffuse_bounces = 4; sc.cycles.glossy_bounces = 3; sc.cycles.transparent_max_bounces = 16
     sc.cycles.sample_clamp_indirect = 10.0 * sky['sun_strength'] / 3
     sc.view_settings.view_transform = RS['tone']['view']
-    sc.view_settings.exposure = RS['exposure']['interior_ev']
+    sc.view_settings.exposure = A.get('ev', RS['exposure']['interior_ev'])
     sc.view_settings.use_white_balance = True
     sc.view_settings.white_balance_temperature = RS['white_balance']['interior_k']
     sc.frame_end = 1
