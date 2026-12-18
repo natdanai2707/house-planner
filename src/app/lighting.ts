@@ -35,6 +35,8 @@ function windows(): Win[] {
 export interface LightFx {
   id: string; floor: string; room: string | null; type: string; at: [number, number]; z: number; drop: number;
   model: string; lm: number; k: number; beam: number; src: string; conf: string;
+  /** linear_pendant: bar length (mm) and the plan axis it runs along */
+  len?: number; axis?: 'x' | 'y';
 }
 export type LightMode = 'auto' | 'on' | 'off';
 
@@ -139,8 +141,14 @@ export class Lighting {
         const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, dr, 6), black); cable.position.y = -dr / 2; g.add(cable);
         const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), this.glow); ball.position.y = -dr - 0.18; g.add(ball);
         const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 1), new THREE.MeshBasicMaterial({ color: '#3a3530', wireframe: true })); cage.position.y = -dr - 0.18; g.add(cage);
-      } else if (f.type === 'wall_light') {
-        g.position.y = z;
+      } else if (f.type === 'linear_pendant') {
+        // long wooden LED bar on two thin cables, lit strip on the underside
+        const dr = f.drop * M, L = (f.len ?? 1500) * M, ax = f.axis === 'y';
+        const wood = new THREE.MeshStandardMaterial({ color: '#7a5a40', roughness: 0.6 }); wood.clippingPlanes = CLIP.global;
+        for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.0015, 0.0015, dr, 4), black); c.position.set(ax ? 0 : s * L * 0.4, -dr / 2, ax ? s * L * 0.4 : 0); g.add(c); }
+        const bar = new THREE.Mesh(ax ? new THREE.BoxGeometry(0.035, 0.04, L) : new THREE.BoxGeometry(L, 0.04, 0.035), wood); bar.position.y = -dr - 0.02; g.add(bar);
+        const strip = new THREE.Mesh(ax ? new THREE.BoxGeometry(0.018, 0.002, L - 0.04) : new THREE.BoxGeometry(L - 0.04, 0.002, 0.018), this.glow); strip.position.y = -dr - 0.041; g.add(strip);
+      } else if (f.type === 'wall_light') {        g.position.y = z;
         const body = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.16, 0.09), black); g.add(body);
         const lens = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.01, 0.07), this.glow); lens.position.y = -0.085; g.add(lens);
       }
@@ -270,7 +278,7 @@ export class Lighting {
       const c = cand[i];
       if (!c) { p.visible = false; return; }
       const f = c.f;
-      const x = f.at[0] * M, y = f.at[1] * M, z = (f.z - (f.type === 'chandelier' ? f.drop + 200 : f.type === 'wall_light' ? 100 : 30)) * M;
+      const x = f.at[0] * M, y = f.at[1] * M, z = (f.z - (f.type === 'chandelier' ? f.drop + 200 : f.type === 'linear_pendant' ? f.drop + 60 : f.type === 'wall_light' ? 100 : 30)) * M;
       p.visible = true;
       p.position.set(x, z, y);
       p.target.position.set(x, z - 2, y);
@@ -279,7 +287,7 @@ export class Lighting {
       p.distance = f.type === 'wall_light' || f.type.startsWith('outdoor') ? 5 : 7;
       p.color.copy(kelvin(f.k));
       // lumen -> scene units: tuned so a 600 lm downlight reads like the renders at night
-      p.intensity = (f.lm / 600) * (f.type === 'chandelier' ? 6 : 7) * (0.35 + 0.65 * this.night);
+      p.intensity = (f.lm / 600) * (f.type === 'chandelier' || f.type === 'linear_pendant' ? 6 : 7) * (0.35 + 0.65 * this.night);
     });
   }
 

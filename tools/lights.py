@@ -10,6 +10,7 @@ SPEC = {  # Lamptitude catalogue names from the sheet legends; lumen/colour are 
     'ceiling_light': {'model': 'Lamptitude GR-CEIL', 'lm': 900, 'k': 3000, 'beam': 120},
     'chandelier': {'model': 'โคมระย้า (ระบุภายหลัง)', 'lm': 1500, 'k': 2700, 'beam': 160},
     'wall_light': {'model': 'Lamptitude LWALL-G-BK H=2.00', 'lm': 300, 'k': 3000, 'beam': 90},
+    'linear_pendant': {'model': 'โคมแขวนไม้ทรงยาว LED (เจ้าของบ้านเลือก)', 'lm': 1500, 'k': 3000, 'beam': 120},
 }
 
 def inpoly(x, y, p):
@@ -36,6 +37,14 @@ def build(rooms):
         if l['type'] == 'chandelier':
             if not r: z = 7100      # FL2 sheet, over the stair void: hangs from the roof beam level
             drop = 900
+        extra = {}
+        if l['type'] == 'chandelier' and r and r['id'] == 'fl1_dining':
+            # owner (2026-12-18): long wooden LED pendant over the dining table, parallel to it, instead of the round cage
+            # centred on the 2.40 x 0.95 table, bar 1.50 m, bottom 0.75 m above the 0.75 m table top
+            x, y = 1900, 4125
+            l = {**l, 'type': 'linear_pendant'}
+            drop = z - (r['level'] + 1500 + 40)
+            extra = {'len': 1500, 'axis': 'x', 'note': 'เจ้าของบ้านเลือกโคมไม้ทรงยาวขนานโต๊ะอาหาร แทนโคมระย้าทรงกลม'}
         out.append({'id': f'lt_{i:02d}', 'floor': f, 'room': r['id'] if r else None, 'type': l['type'], 'at': [x, y], 'z': z, 'drop': drop,
-                    **SPEC[l['type']], 'src': l['sheet'], 'conf': 'scaled' if l['type'] != 'chandelier' or r else 'estimate'})
+                    **SPEC[l['type']], 'src': l['sheet'], 'conf': 'scaled' if l['type'] != 'chandelier' or r else 'estimate', **extra})
     return out
