@@ -1,4 +1,4 @@
-# NOTES: working log for the realism pipeline
+﻿# NOTES: working log for the realism pipeline
 
 Read this first in a new session. Update it after every step.
 
@@ -18,7 +18,7 @@ Read this first in a new session. Update it after every step.
 npm run -s data && npm run -s build && (npx vite preview --port 4173 &)
 node tools/bake/export.cjs WORK                                  # browser -> WORK/scene.json + WORK/tex/*.jpg
 python tools/bake/blender_house.py sky    WORK public/bake       # physical sky, aligned sun, sky.hdr, sky.json
-python tools/bake/blender_house.py bake   WORK public/bake       # house-bake.json + house-bake.bin (~40 min, 4 CPU cores)
+python tools/bake/blender_house.py bake   WORK public/bake       # house-bake.json + house-bake.bin (~3 min RTX 5060 OptiX; ~16 min 4 CPU cores)
 python tools/bake/blender_house.py render WORK docs/bake exterior_main
 python tools/bake/blender_house.py render WORK docs/bake interior_living
 node tools/bake/shots.cjs docs/bake                              # browser screenshots of the same cameras + frame time
@@ -26,7 +26,9 @@ python3 tools/bake/side.py docs/bake/blender_X.png docs/bake/browser_X.jpg docs/
 ```
 
 `python` = Python 3.13 with `pip install bpy` (Blender 5.3.1 as a module). Env: `SPP=16 PCT=30` for quick drafts,
-`ONLY='FL1|floor'` to bake one layer for a test.
+`ONLY='FL1|floor'` to bake one layer for a test. `DEVICE=AUTO` (default: OptiX, then CUDA/HIP/oneAPI/Metal, else CPU), `CPU`, or one backend name.
+On Windows: `python -m pip install bpy==5.3.1`, `npm i --no-save playwright` + `npx playwright install chromium`, and run
+`python tools/build_house_data.py` instead of `npm run data` (`python3` there is the Microsoft Store stub).
 
 After **any** change to geometry (house-data.json, builtins, house.ts) the bake must be redone: the browser checks the
 vertex count of every baked mesh and skips a mesh that no longer matches (it then falls back to the old lighting).
@@ -54,7 +56,8 @@ vertex count of every baked mesh and skips a mesh that no longer matches (it the
 | D17 | Baked/probe/glass material copies share the original clippingPlanes array | three.js Material.clone() deep-copies clip planes, so the section-cut slider stopped moving baked surfaces (owner report, cut +2.50 m). |
 | D18 | Removed the estimated beams fl1_b12, fl1_b13, fl2_b40 on the open edges of the light well over the service yard (generator filter `OPEN_WELL_BEAMS`), then re-baked | Owner site photo from the dressing room window: the well is open to the sky and the stair glass runs full height; the beams were generated from column lines (conf estimate), not from the structural drawings. |
 | D19 | Columns and beams inset 10 mm; FL1 wall pieces stop where an FL2 wall piece starts; re-baked (567,724 vertices, 994 s, 2.27 MB) | Wall faces shared a plane with column/beam faces and with the wall of the other floor: each blocked the bake rays of the other, so both baked black and z-fought (owner report, rear view). Coplanar ray scan: 86 -> 24 and 32 -> 2 hits; remaining ones are 100 mm bands at slab level. |
-| D14 | CPU only (no GPU in this container): render samples exterior 192 / interior 400 with adaptive sampling + OIDN; bake 128 | Guide numbers for renders; the bake is per vertex and smooths over triangles. |
+| D20 | GPU when there is one (`DEVICE`, default AUTO). WORK/OUT paths made absolute | Owner PC has an RTX 5060: bake 190 s vs 994 s on CPU, renders 9 s / 32 s vs 202 s / 1499 s. Blender does not resolve relative output paths against the working directory, so renders were silently not saved. |
+| D14 | CPU only (no GPU in this container; superseded by D20 on a GPU machine): render samples exterior 192 / interior 400 with adaptive sampling + OIDN; bake 128 | Guide numbers for renders; the bake is per vertex and smooths over triangles. |
 
 ## Status
 
@@ -73,6 +76,9 @@ vertex count of every baked mesh and skips a mesh that no longer matches (it the
   - ground is a flat colour;
   - specular glints on the floor near the kitchen;
   - the pendant/downlights exist only in the browser (light fixtures are not exported to Blender yet).
+- [x] GPU run on owner PC (RTX 5060, OptiX, 2026-12-18): bake 567,724 vertices in 190 s (A 80 s, B 57 s, C 49 s), 2.27 MB;
+  browser accepts all meshes (ok 112, miss 0); renders 9 s / 32 s; `docs/bake/side_*_gpu.jpg`. Exterior render no longer
+  shows the black coplanar stripes (the old render predates D19).
 - [x] numbers:
   - app download before 2.12 MB, after 6.44 MB (+2.20 MB bake, +2.10 MB sky.hdr, +4 kB code);
   - house triangles 117k -> 892k, vertices 350k -> 559k;
