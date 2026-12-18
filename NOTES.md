@@ -52,6 +52,7 @@ vertex count of every baked mesh and skips a mesh that no longer matches (it the
 | D15 | Bake denoise: 6 passes of neighbour averaging per welded mesh in `encode` (env SMOOTH) | 128 samples per vertex left visible blotches on interior ceilings; hard edges are separate vertices so they stay sharp. |
 | D16 | Bake on only for the closed house (walk, or whole house with roof). Section cut, roof off, plan or isolated room fall back to the old live lighting | The bake was computed with roof and ceilings in place, and the exterior exposure is 4.2 EV below the interior one, so opened rooms seen from above went black (owner report, phone, cut +3.45 m). |
 | D17 | Baked/probe/glass material copies share the original clippingPlanes array | three.js Material.clone() deep-copies clip planes, so the section-cut slider stopped moving baked surfaces (owner report, cut +2.50 m). |
+| D18 | Removed the estimated beams fl1_b12, fl1_b13, fl2_b40 on the open edges of the light well over the service yard (generator filter `OPEN_WELL_BEAMS`), then re-baked | Owner site photo from the dressing room window: the well is open to the sky and the stair glass runs full height; the beams were generated from column lines (conf estimate), not from the structural drawings. |
 | D14 | CPU only (no GPU in this container): render samples exterior 192 / interior 400 with adaptive sampling + OIDN; bake 128 | Guide numbers for renders; the bake is per vertex and smooths over triangles. |
 
 ## Status

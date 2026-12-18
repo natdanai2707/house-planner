@@ -690,7 +690,10 @@ def gen_beams():
                     out.append({"id": f"{fl.lower()}_b{len(out):02d}", "floor": fl, "rect": r, "top": z_top, "bottom": z_top - depth,
                                 "size": "200x400", "src": "S-02..S-04", "conf": "estimate", "note": "สร้างจากแนวเสาที่อยู่ติดกัน ขนาดทั่วไป 200x400"})
     return out
-BEAMS = gen_beams()
+# open light well over the service yard (between the dressing room and the stair glass): no beams on its open edges.
+# Site photo from the dressing room window (owner, 2026-12-17): open to the sky, the stair glass runs full height.
+OPEN_WELL_BEAMS = {("FL1", 7800, 6600), ("FL1", 10700, 6600), ("FL2", 10700, 6600)}
+BEAMS = [b for b in gen_beams() if (b["floor"], b["rect"][0], b["rect"][1]) not in OPEN_WELL_BEAMS]
 
 SNAP_TOL = 130
 SNAP_LOG = []
