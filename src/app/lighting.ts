@@ -139,9 +139,17 @@ export class Lighting {
       } else if (f.type === 'chandelier') {
         const dr = f.drop * M;
         const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, dr, 6), black); cable.position.y = -dr / 2; g.add(cable);
-        const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(0.22, 1), this.glow); ball.position.y = -dr - 0.18; g.add(ball);
-        const cage = new THREE.Mesh(new THREE.IcosahedronGeometry(0.3, 1), new THREE.MeshBasicMaterial({ color: '#3a3530', wireframe: true })); cage.position.y = -dr - 0.18; g.add(cage);
-      } else if (f.type === 'linear_pendant') {
+        // site photos: a wooden slatted cage pendant (onion shape) with a small warm bulb inside, not a wire sphere
+        const prof = [[0.025, 0], [0.11, -0.07], [0.18, -0.2], [0.2, -0.31], [0.17, -0.43], [0.09, -0.52], [0.03, -0.55]];
+        const slat = new THREE.MeshStandardMaterial({ color: '#b48858', roughness: 0.65 }); slat.clippingPlanes = CLIP.global;
+        const top = -dr;
+        for (let k = 0; k < 18; k++) {
+          const a = (k / 18) * Math.PI * 2;
+          const curve = new THREE.CatmullRomCurve3(prof.map(([r, h]) => new THREE.Vector3(Math.cos(a) * r, top + h, Math.sin(a) * r)));
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.006, 4, false), slat));
+        }
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.006, 4, 32), slat); ring.rotation.x = Math.PI / 2; ring.position.y = top - 0.31; g.add(ring);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), this.glow); bulb.position.y = top - 0.3; g.add(bulb);      } else if (f.type === 'linear_pendant') {
         // long wooden LED bar on two thin cables, lit strip on the underside
         const dr = f.drop * M, L = (f.len ?? 1500) * M, ax = f.axis === 'y';
         const wood = new THREE.MeshStandardMaterial({ color: '#7a5a40', roughness: 0.6 }); wood.clippingPlanes = CLIP.global;

@@ -8,7 +8,7 @@ SPEC = {  # Lamptitude catalogue names from the sheet legends; lumen/colour are 
     'twin_spot': {'model': 'Lamptitude Y-BOY-2-WW', 'lm': 900, 'k': 3000, 'beam': 40},
     'outdoor_downlight': {'model': 'Lamptitude XAL4-GU10-IP65-WW', 'lm': 400, 'k': 3000, 'beam': 50},
     'ceiling_light': {'model': 'Lamptitude GR-CEIL', 'lm': 900, 'k': 3000, 'beam': 120},
-    'chandelier': {'model': 'โคมระย้า (ระบุภายหลัง)', 'lm': 1500, 'k': 2700, 'beam': 160},
+    'chandelier': {'model': 'โคมแขวนไม้ระแนงทรงหัวหอม (ภาพหน้างาน)', 'lm': 1500, 'k': 2700, 'beam': 160},
     'wall_light': {'model': 'Lamptitude LWALL-G-BK H=2.00', 'lm': 300, 'k': 3000, 'beam': 90},
     'linear_pendant': {'model': 'โคมแขวนไม้ทรงยาว LED (เจ้าของบ้านเลือก)', 'lm': 1500, 'k': 3000, 'beam': 120},
 }
@@ -36,7 +36,8 @@ def build(rooms):
         if l['type'] == 'wall_light': z = lv + 2000
         if l['type'] == 'chandelier':
             if not r: z = 7100      # FL2 sheet, over the stair void: hangs from the roof beam level
-            drop = 900
+            # site photos: two wooden cage pendants in the stair void, hung at different heights
+            drop = 1600 if not r and sum(1 for o in out if o['type'] == 'chandelier' and not o['room']) % 2 else 900
         extra = {}
         if l['type'] == 'chandelier' and r and r['id'] == 'fl1_dining':
             # owner (2026-12-18): long wooden LED pendant over the dining table, parallel to it, instead of the round cage

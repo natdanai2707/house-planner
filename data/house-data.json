@@ -5641,19 +5641,21 @@
    "floor": "FL1",
    "rect": [
     3890,
-    8750,
+    8720,
     3990,
     9450
    ],
    "sill": 330,
    "head": 3230,
-   "operation": "bifold",
-   "src": "A-29, A-12",
+   "operation": "double_swing",
+   "src": "A-29, A-12, ภาพหน้างาน",
    "conf": "scaled",
    "width_schedule": 750,
-   "height_schedule": 2900,
+   "height_schedule": 2000,
    "frame": "อลูมิเนียม",
-   "note": "บาน 2.00 + เกล็ด 0.90"
+   "glass": "กระจกฝ้าเรียบ",
+   "louvre": true,
+   "note": "บาน 2.00 + เกล็ด 0.90; ภาพหน้างาน: ประตูบานคู่กระจกฝ้า เกล็ดอลูมิเนียมแนวตั้งด้านบน"
   },
   {
    "id": "fl1_d14",
@@ -5896,7 +5898,6 @@
    "conf": "estimate",
    "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
    "transoms": [
-    4550,
     5850
    ],
    "note": "กระจกส่วนบนของ D1 ต่อจากชั้น 1; ภาพหน้างาน: คานกรอบนอนแบ่ง 3 ช่วง"
@@ -5936,7 +5937,6 @@
    "conf": "estimate",
    "frame": "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง",
    "transoms": [
-    4550,
     5850
    ],
    "note": "ผนังกระจกเหนือบันได (เส้นกรอบมีเสาเอ็นที่ x 8700, 9500, 10500) ไม่มีในตาราง; ภาพหน้างาน: มีคานกรอบนอนแบ่ง 3 ช่วง"
@@ -21958,7 +21958,7 @@
    ],
    "z": 7100,
    "drop": 900,
-   "model": "โคมระย้า (ระบุภายหลัง)",
+   "model": "โคมแขวนไม้ระแนงทรงหัวหอม (ภาพหน้างาน)",
    "lm": 1500,
    "k": 2700,
    "beam": 160,
@@ -21975,8 +21975,8 @@
     8925
    ],
    "z": 7100,
-   "drop": 900,
-   "model": "โคมระย้า (ระบุภายหลัง)",
+   "drop": 1600,
+   "model": "โคมแขวนไม้ระแนงทรงหัวหอม (ภาพหน้างาน)",
    "lm": 1500,
    "k": 2700,
    "beam": 160,
@@ -22252,18 +22252,6 @@
   {
    "id": "fill_fl1_16",
    "floor": "FL1",
-   "room": "fl1_garage_store",
-   "rect": [
-    3840,
-    8665,
-    4010,
-    8785
-   ],
-   "top": 327
-  },
-  {
-   "id": "fill_fl1_17",
-   "floor": "FL1",
    "room": "fl1_hall",
    "rect": [
     3890,
@@ -22274,7 +22262,7 @@
    "top": 397
   },
   {
-   "id": "fill_fl1_18",
+   "id": "fill_fl1_17",
    "floor": "FL1",
    "room": "fl1_dining",
    "rect": [
@@ -22286,7 +22274,7 @@
    "top": 397
   },
   {
-   "id": "fill_fl1_19",
+   "id": "fill_fl1_18",
    "floor": "FL1",
    "room": "fl1_porch",
    "rect": [
@@ -22298,7 +22286,7 @@
    "top": 327
   },
   {
-   "id": "fill_fl1_20",
+   "id": "fill_fl1_19",
    "floor": "FL1",
    "room": "fl1_ramp",
    "rect": [
@@ -22310,7 +22298,7 @@
    "top": 97
   },
   {
-   "id": "fill_fl1_21",
+   "id": "fill_fl1_20",
    "floor": "FL1",
    "room": "fl1_carport",
    "rect": [
@@ -22322,7 +22310,7 @@
    "top": 147
   },
   {
-   "id": "fill_fl1_22",
+   "id": "fill_fl1_21",
    "floor": "FL1",
    "room": "fl1_porch",
    "rect": [
@@ -22334,7 +22322,7 @@
    "top": 327
   },
   {
-   "id": "fill_fl1_23",
+   "id": "fill_fl1_22",
    "floor": "FL1",
    "room": "fl1_patio",
    "rect": [
@@ -22346,7 +22334,7 @@
    "top": 297
   },
   {
-   "id": "fill_fl1_24",
+   "id": "fill_fl1_23",
    "floor": "FL1",
    "room": "fl1_ramp",
    "rect": [
@@ -22358,7 +22346,7 @@
    "top": 97
   },
   {
-   "id": "fill_fl1_25",
+   "id": "fill_fl1_24",
    "floor": "FL1",
    "room": "fl1_wash",
    "rect": [
@@ -22370,7 +22358,7 @@
    "top": 297
   },
   {
-   "id": "fill_fl1_26",
+   "id": "fill_fl1_25",
    "floor": "FL1",
    "room": "fl1_wash",
    "rect": [
@@ -22382,7 +22370,7 @@
    "top": 297
   },
   {
-   "id": "fill_fl1_27",
+   "id": "fill_fl1_26",
    "floor": "FL1",
    "room": "fl1_wash",
    "rect": [
@@ -22394,7 +22382,7 @@
    "top": 297
   },
   {
-   "id": "fill_fl2_28",
+   "id": "fill_fl2_27",
    "floor": "FL2",
    "room": "fl2_bath3",
    "rect": [
@@ -22406,7 +22394,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_29",
+   "id": "fill_fl2_28",
    "floor": "FL2",
    "room": "fl2_balcony_sw",
    "rect": [
@@ -22418,7 +22406,7 @@
    "top": 3897
   },
   {
-   "id": "fill_fl2_30",
+   "id": "fill_fl2_29",
    "floor": "FL2",
    "room": "fl2_balcony_sw",
    "rect": [
@@ -22430,7 +22418,7 @@
    "top": 3897
   },
   {
-   "id": "fill_fl2_31",
+   "id": "fill_fl2_30",
    "floor": "FL2",
    "room": "fl2_bath3",
    "rect": [
@@ -22442,7 +22430,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_32",
+   "id": "fill_fl2_31",
    "floor": "FL2",
    "room": "fl2_bath3",
    "rect": [
@@ -22454,7 +22442,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_33",
+   "id": "fill_fl2_32",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
@@ -22466,7 +22454,7 @@
    "top": 3177
   },
   {
-   "id": "fill_fl2_34",
+   "id": "fill_fl2_33",
    "floor": "FL2",
    "room": "fl2_bath3",
    "rect": [
@@ -22478,7 +22466,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_35",
+   "id": "fill_fl2_34",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -22490,7 +22478,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_36",
+   "id": "fill_fl2_35",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -22502,7 +22490,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_37",
+   "id": "fill_fl2_36",
    "floor": "FL2",
    "room": "fl2_hall",
    "rect": [
@@ -22514,7 +22502,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_38",
+   "id": "fill_fl2_37",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -22526,7 +22514,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_39",
+   "id": "fill_fl2_38",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -22538,7 +22526,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_40",
+   "id": "fill_fl2_39",
    "floor": "FL2",
    "room": "fl2_hall",
    "rect": [
@@ -22550,7 +22538,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_41",
+   "id": "fill_fl2_40",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
@@ -22562,7 +22550,7 @@
    "top": 3177
   },
   {
-   "id": "fill_fl2_44",
+   "id": "fill_fl2_43",
    "floor": "FL2",
    "room": "fl2_bedroom3",
    "rect": [
@@ -22574,7 +22562,7 @@
    "top": 3997
   },
   {
-   "id": "fill_fl2_45",
+   "id": "fill_fl2_44",
    "floor": "FL2",
    "room": "fl2_bath4",
    "rect": [
@@ -22586,7 +22574,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_46",
+   "id": "fill_fl2_45",
    "floor": "FL2",
    "room": "fl2_bath4",
    "rect": [
@@ -22598,7 +22586,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_48",
+   "id": "fill_fl2_47",
    "floor": "FL2",
    "room": "fl2_bath4",
    "rect": [
@@ -22610,7 +22598,7 @@
    "top": 3967
   },
   {
-   "id": "fill_fl2_49",
+   "id": "fill_fl2_48",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
@@ -22622,7 +22610,7 @@
    "top": 3177
   },
   {
-   "id": "fill_fl2_50",
+   "id": "fill_fl2_49",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [
@@ -22634,7 +22622,7 @@
    "top": 3177
   },
   {
-   "id": "fill_fl2_51",
+   "id": "fill_fl2_50",
    "floor": "MEZZ",
    "room": "mz_balcony",
    "rect": [

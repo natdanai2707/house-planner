@@ -81,6 +81,7 @@ export function mat(name: string, o: Opts = {}): THREE.Material {
     }
     case 'acrylic': m = std({ color: '#eef3f2', transparent: true, opacity: 0.35, roughness: 0.15, depthWrite: false, side: THREE.DoubleSide }, 1, o); break;
     case 'clearglass': m = std({ color: '#dfe8e6', transparent: true, opacity: 0.18, roughness: 0.05, depthWrite: false, side: THREE.DoubleSide }, 1, o); break;
+    case 'frosted': m = std({ color: '#e9ecea', transparent: true, opacity: 0.94, roughness: 0.75, depthWrite: false, side: THREE.DoubleSide }, 1, o); break;
     case 'mirror': m = std({ color: '#cfd6d8', roughness: 0.02, metalness: 0.95 }, 1, o); break;
     case 'fluted': {
       const t = T.flutedTexture(arg || P.fluted_glass.hex);

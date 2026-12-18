@@ -83,7 +83,7 @@ export function frontDir(box: Rect, room?: Room): XY {
  */
 function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z1: number; type: string; slope?: Slope }[]) {
   const C = 10, R = 15, T = 12, ext = mat('paint:' + P.ext_wall.hex, { wall: true });
-  for (const fg of ['FL1', 'FL2']) {
+  for (const fg of ['FL1', 'FL2']) for (const mode of ['ext', 'int'] as const) {
     const sol: { r: Rect; z0: number; z1: number; skip: boolean }[] = [];
     for (const p of pieces) if (p.fg === fg) sol.push({ r: p.rect, z0: p.z0, z1: p.z1, skip: !!p.slope || p.type === 'breeze_block' });
     for (const c of H.columns) if (floorGroup(c.floor) === fg) {
@@ -129,9 +129,9 @@ function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z
       const alongX = di === 0; // face normal along y -> runs along x
       const nA = alongX ? NX : NY, nB = alongX ? NY : NX;
       for (let b = 0; b < nB; b++) {
-        let run: { a0: number; a1: number; z0: number; z1: number } | null = null;
+        let run: { a0: number; a1: number; z0: number; z1: number; m?: THREE.Material; lo?: number } | null = null;
         const flush = () => { if (run) emit(run, b); run = null; };
-        const emit = (r: { a0: number; a1: number; z0: number; z1: number }, bb: number) => {
+        const emit = (r: { a0: number; a1: number; z0: number; z1: number; m?: THREE.Material; lo?: number }, bb: number) => {
           if ((r.a1 - r.a0) * C < 150) return;
           // exact face plane: outermost real face behind the run
           const lineC = alongX ? Y0 + (bb + (dj > 0 ? 1 : 0)) * C : X0 + (bb + (di > 0 ? 1 : 0)) * C;
@@ -146,12 +146,13 @@ function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z
           }
           if (!isFinite(F)) F = lineC;
           let z0 = r.z0, z1 = r.z1;
-          if (fg === 'FL1' && z1 >= 3880) z1 = 4000;
-          if (fg === 'FL2') z0 = Math.max(z0, 4000);
+          if (mode === 'ext') { if (fg === 'FL1' && z1 >= 3880) z1 = 4000; if (fg === 'FL2') z0 = Math.max(z0, 4000); }
+          else if (fg === 'FL1') z1 = Math.min(z1, 3950);
+          else z0 = Math.max(z0, r.lo ?? 3900); // from the room's own floor: below it the FL1 sheet (capped 3950) or the slab
           if (z1 - z0 < 100) return;
           // convex ends grow by T so the corner closes
           // the cell just past the run end, in the solid's own row: outside there = outer corner
-          const isOut = (a: number) => { const k = (alongX ? bb : a) * NX + (alongX ? a : bb); return k >= 0 && k < N && out[k] === 1; };
+          const isOut = (a: number) => { const k = (alongX ? bb : a) * NX + (alongX ? a : bb); return k >= 0 && k < N && (mode === 'ext' ? out[k] === 1 : !closed[k]); };
           const e0 = isOut(r.a0 - 1) ? T : 0, e1 = isOut(r.a1) ? T : 0;
           const L0 = A0 - e0, L1 = A1 + e1;
           // holes for openings that sit behind this face
@@ -172,23 +173,32 @@ function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z
             for (const h of holes) if (h.s0 <= s0 + 0.5 && h.s1 >= s1 - 0.5) zs = subtract(zs, h.z0, h.z1);
             for (const [za, zb] of zs) {
               const n0 = di + dj > 0 ? F : F - T, n1 = di + dj > 0 ? F + T : F;
-              if (alongX) B.box(lay, ext, s0, n0, za, s1, n1, zb); else B.box(lay, ext, n0, s0, za, n1, s1, zb);
+              const m = mode === 'ext' ? ext : r.m!;
+              if (alongX) B.box(lay, m, s0, n0, za, s1, n1, zb); else B.box(lay, m, n0, s0, za, n1, s1, zb);
             }
           }
         };
         for (let a = 0; a < nA; a++) {
           const i = alongX ? a : b, j = alongX ? b : a, k = j * NX + i;
           const ko = (j + dj) * NX + (i + di);
-          let z: [number, number] | null = null;
-          if (closed[k] && ko >= 0 && ko < N && out[ko]) {
+          let z: [number, number] | null = null, m: THREE.Material | undefined, lo: number | undefined;
+          if (mode === 'ext' && closed[k] && ko >= 0 && ko < N && out[ko]) {
             const ox = X0 + (i + 0.5 + di * 15) * C, oy = Y0 + (j + 0.5 + dj * 15) * C;
             if (!roomAt(ox, oy, fl)?.ceiling_height) z = zOf(i, j, di, dj); // open yards count as outside (walls there take the exterior paint too)
+          }
+          // interior: one sheet per wall plane of a roofed room, so wall/column/beam joints are plastered over (owner)
+          if (mode === 'int' && closed[k] && ko >= 0 && ko < N && !closed[ko]) {
+            const ox = X0 + (i + 0.5 + di * 15) * C, oy = Y0 + (j + 0.5 + dj * 15) * C, rm = roomAt(ox, oy, fl);
+            if (rm?.ceiling_height) {
+              z = zOf(i, j, di, dj); m = wallMatForRoom(rm.id);
+              if (fg === 'FL2') lo = rm.level - 10;
+            }
           }
           if (!z) { flush(); continue; }
           // columns run up past the wall top (parapets): clamp, or every column edge split the sheet and showed as a seam
           z = [z[0], Math.min(z[1], WALL_TOP[fg])];
-          if (run && Math.abs(z[0] - run.z0) < 150 && Math.abs(z[1] - run.z1) < 150) { run.a1 = a + 1; run.z0 = Math.min(run.z0, z[0]); run.z1 = Math.max(run.z1, z[1]); }
-          else { flush(); run = { a0: a, a1: a + 1, z0: z[0], z1: z[1] }; }
+          if (run && run.m === m && Math.abs(z[0] - run.z0) < 150 && Math.abs(z[1] - run.z1) < 150) { run.a1 = a + 1; run.z0 = Math.min(run.z0, z[0]); run.z1 = Math.max(run.z1, z[1]); if (lo != null) run.lo = Math.min(run.lo ?? 1e9, lo); }
+          else { flush(); run = { a0: a, a1: a + 1, z0: z[0], z1: z[1], m, lo }; }
         }
         flush();
       }
@@ -547,6 +557,23 @@ export function buildHouse(): HouseBuild {
     }
   }
 
+  // wall handrail on brackets along the main flight's solid side (site photo: round teak rail, black brackets)
+  for (const f of H.stair.flights) {
+    if (!(f.from_level >= 700 && f.to_level <= 2600)) continue;
+    const [x0, y0, x1, y1] = f.rect, alongX = x1 - x0 > y1 - y0;
+    if (!alongX) continue;
+    const wy = y1 - 70, h = 900, za = f.from_level + h, zb = f.to_level + h, L = x1 - x0;
+    // CylinderGeometry stands on y; tilt it onto the pitch line
+    const tilt = new THREE.CylinderGeometry(0.0225, 0.0225, Math.hypot(L, zb - za) * M, 12);
+    tilt.rotateZ(-(Math.PI / 2 - Math.atan2(zb - za, L)));
+    tilt.translate(((x0 + x1) / 2) * M, ((za + zb) / 2) * M, wy * M);
+    B.add('FL1|stair', mat('wood:' + RAIL_TEAK), tilt);
+    for (let s = 250; s < L - 100; s += 1000) {
+      const z = za + ((zb - za) * s) / L;
+      B.box('FL1|stair', mat('metal:#2b2a28'), x0 + s - 8, wy, z - 70, x0 + s + 8, y1, z - 22);
+    }
+  }
+
   // ---------- planters, canopies, roof, facade ----------
   // site photo: parapet planters are clad in small grey-white marble mosaic, front corner of the corner box rounded; no planting yet
   const mosaic = mat('mosaic');
@@ -563,20 +590,41 @@ export function buildHouse(): HouseBuild {
   }
   // exterior FL2 walls rise to the underside of the sloping roof (A-18)
   for (const p of wallPieces) {
-    if (p.fg !== 'FL2' || p.z1 !== WALL_TOP.FL2 || p.type === 'infill' || p.type === 'breeze_block') continue;
+    if (p.fg !== 'FL2' || p.z1 !== WALL_TOP.FL2 || p.type === 'breeze_block') continue;
     const [x0, y0, x1, y1] = p.rect, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
     if (!pointInPoly(cx, cy, H.roof.outline)) continue;
     const vert = y1 - y0 > x1 - x0;
     const sides: XY[] = vert ? [[x0 - 250, cy], [x1 + 250, cy]] : [[cx, y0 - 250], [cx, y1 + 250]];
-    if (sides.every(([x, y]) => roomAt(x, y, ['FL2', 'MEZZ']))) continue; // interior wall: stops at the ceiling beam
+    // interior wall: stops at the ceiling beam, unless a room beside it has a ceiling above the wall top (mezzanine study,
+    // +7.90): then the attic over the other room let daylight in over the wall
+    const rs = sides.map(([x, y]) => roomAt(x, y, ['FL2', 'MEZZ']));
+    if (rs.every((r) => r && r.ceiling_height != null && r.level + r.ceiling_height <= WALL_TOP.FL2 + 50)) continue; // open balconies count as outside
     const g = prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), 0, 100);
     const pos = g.getAttribute('position');
     for (let i = 0; i < pos.count; i++) {
       const top = pos.getY(i) > 0.05;
-      pos.setY(i, (top ? roofZ(pos.getZ(i) / M) - 160 : WALL_TOP.FL2) * M);
+      pos.setY(i, (top ? roofZ(pos.getZ(i) / M) - 140 : WALL_TOP.FL2) * M);
     }
     g.computeVertexNormals();
     B.add('FL2|walls', mat('paint:' + P.ext_wall.hex, { wall: true }), g);
+  }
+  // FL2 columns stop at the wall top too: carry them up to the roof (the corner column by the mezzanine balcony left a
+  // gap there that put a sun stripe on the mezzanine wardrobe)
+  for (const c of H.columns) {
+    if (c.floor !== 'FL2') continue;
+    const [x, y] = c.center, [w, d] = c.size, x0 = x - w / 2, y0 = y - d / 2, x1 = x + w / 2, y1 = y + d / 2;
+    if (!pointInPoly(x, y, H.roof.outline) || Math.min(roofZ(y0), roofZ(y1)) - 140 < WALL_TOP.FL2 + 30) continue;
+    const g = prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), 0, 100), pos = g.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) pos.setY(i, (pos.getY(i) > 0.05 ? roofZ(pos.getZ(i) / M) - 140 : WALL_TOP.FL2 - 20) * M);
+    g.computeVertexNormals(); B.add('FL2|walls', mat('paint:' + P.ext_wall.hex, { wall: true }), g);
+  }
+  for (const o of H.openings) {
+    if (floorGroup(o.floor) !== 'FL2' || o.head <= WALL_TOP.FL2 + 5 || o.operation === 'open') continue;
+    const [x0, y0, x1, y1] = o.rect;
+    if (!pointInPoly((x0 + x1) / 2, (y0 + y1) / 2, H.roof.outline)) continue;
+    const g = prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), 0, 100), pos = g.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) pos.setY(i, (pos.getY(i) > 0.05 ? roofZ(pos.getZ(i) / M) - 140 : o.head) * M);
+    g.computeVertexNormals(); B.add('FL2|walls', intPaint, g);
   }
   for (const c of H.canopies as any[]) {
     if (c.material !== 'acrylic') { B.add('ROOF|canopy', mat('roof'), prismFromShape(shapeFromPoly(c.polygon), c.level, c.level + 100)); continue; }
@@ -772,12 +820,31 @@ function buildOpening(B: Builder, o: Opening, sym: THREE.Group, swings: HouseBui
   const woodLeaf = /ไม้|HDF/.test(frameTxt);
   const steelLeaf = /เหล็ก/.test(frameTxt);
   const frameM = woodLeaf ? mat('wood:' + P.wood_oak.hex) : mat('metal:' + P.frame_bronze.hex);
-  const glassM = mat(o.glass && /ฝ้า/.test(o.glass) ? 'fluted' : 'glass');
+  const glassM = mat(o.glass && /ฝ้าเรียบ/.test(o.glass) ? 'frosted' : o.glass && /ฝ้า/.test(o.glass) ? 'fluted' : 'glass');
   const z0 = o.sill, z1 = o.head;
   const seg = (a: number, b: number, off: number, w: number, za: number, zb: number, m: THREE.Material) => {
     if (vert) B.box(lay, m, c + off - w / 2, a, za, c + off + w / 2, b, zb); else B.box(lay, m, a, c + off - w / 2, za, b, c + off + w / 2, zb);
   };
   const fw = 50, depth = 80;
+  // plastered reveal lining the wall thickness on both jambs and the head (and the sill of a window): the frame sat in a
+  // bare cut, so light slipped between the wall end and the frame (light-leak scan), and the cut read as raw joints
+  {
+    const A0 = vert ? x0 : y0, A1 = vert ? x1 : y1, Rv = 12, fl = searchFloors(fg);
+    const sideMat = (s: number) => {
+      const p = vert ? [c + s * 300, (L0 + L1) / 2] : [(L0 + L1) / 2, c + s * 300];
+      const r = roomAt(p[0], p[1], fl);
+      return r && r.ceiling_height ? wallMatForRoom(r.id) : mat('paint:' + P.ext_wall.hex, { wall: true });
+    };
+    const halves: [number, number, THREE.Material][] = [[A0, c, sideMat(-1)], [c, A1, sideMat(1)]];
+    const rv = (a: number, b: number, p: number, q: number, za: number, zb: number, m: THREE.Material) => {
+      if (vert) B.box(lay, m, p, a, za, q, b, zb); else B.box(lay, m, a, p, za, b, q, zb);
+    };
+    if (A1 - A0 > 60 && A1 - A0 < 450 && !/slide_partition/.test(o.operation)) for (const [p, q, m] of halves) {
+      rv(L0, L0 + Rv, p, q, z0, z1, m); rv(L1 - Rv, L1, p, q, z0, z1, m);
+      rv(L0, L1, p, q, z1 - Rv, z1, m);
+      if (!/swing|slide|pocket|bifold/.test(o.operation)) rv(L0, L1, p, q, z0, z0 + Rv, m);
+    }
+  }
   // outer frame
   seg(L0, L0 + fw, 0, depth, z0, z1, frameM); seg(L1 - fw, L1, 0, depth, z0, z1, frameM);
   seg(L0, L1, 0, depth, z1 - fw, z1, frameM); if (z0 > (fg === 'FL1' ? 420 : 4020) || /awning|fixed$/.test(o.operation)) seg(L0, L1, 0, depth, z0, z0 + fw, frameM);
@@ -785,7 +852,11 @@ function buildOpening(B: Builder, o: Opening, sym: THREE.Group, swings: HouseBui
   const transom = z1 - z0 - leafH > 60;
   if (transom) {
     seg(L0, L1, 0, depth, z0 + leafH, z0 + leafH + fw, frameM);
-    seg(L0 + fw, L1 - fw, 0, 8, z0 + leafH + fw, z1 - fw, /เกล็ด/.test(o.note || '') ? mat('wood:' + P.wood_oak.hex) : glassM);
+    if ((o as any).louvre) {
+      // vertical aluminium louvre blades in the transom (site photo of D12)
+      for (let s = L0 + fw + 25; s < L1 - fw - 20; s += 60) seg(s, s + 22, 0, 60, z0 + leafH + fw, z1 - fw, frameM);
+      seg(L0 + fw, L1 - fw, -32, 6, z0 + leafH + fw, z1 - fw, mat('plain:#2b2925'));
+    } else seg(L0 + fw, L1 - fw, 0, 8, z0 + leafH + fw, z1 - fw, /เกล็ด/.test(o.note || '') ? mat('wood:' + P.wood_oak.hex) : glassM);
   }
   const lz0 = z0, lz1 = z0 + leafH;
   const op = o.operation;
