@@ -3,6 +3,7 @@
     python tools/bake/blender_house.py sky    WORK OUT        # physical sky + aligned sun, HDRI, sky.json
     python tools/bake/blender_house.py render WORK OUT CAM   # Cycles render of a camera in data/render-settings.json
     python tools/bake/blender_house.py bake   WORK OUT        # per-vertex AO + sky/bounce irradiance -> house-bake.{json,bin}
+    python tools/bake/blender_house.py scene  WORK OUT NAME   # save a .blend of one area (SCENES below), cameras, sun + sky
 
 WORK = folder written by tools/bake/export.cjs (scene.json + tex/). OUT = public/bake (web files) or a scratch folder.
 Axes: three (X, Y up, Z) -> Blender (X, -Z, Y). Units are metres on both sides.
@@ -505,11 +506,122 @@ def encode(data=None, meta=None):
     log('encoded', len(v), 'vertices,', out.nbytes, 'bytes')
 
 
+# ---------------- area scenes for product renders (.blend you open in Blender) ----------------
+# box: plan mm [x0, y0, x1, y1] + z mm [z0, z1] of geometry kept (a margin around the room so light still enters the
+# way it does in the house); cameras in plan mm like data/render-settings.json; mark = where the new piece goes.
+SCENES = {
+    'mezzanine': {
+        'title': 'ชั้นลอย (mz_study) · ผนังทิศตะวันตกที่ยังไม่มีบิลท์อิน',
+        'box': [3000, 7500, 13000, 17000], 'z': [-200, 9500],
+        'floor_mm': 3280,
+        'mark': {'name': 'NEW_FURNITURE_west_wall', 'at': [10690, 10910], 'note': 'ผิวผนังด้านใน x=10.70 m, ช่วง y 9.68 to 12.14 m, พื้น +3.28'},
+        'cameras': {
+            'cam_wall_front': {'pos': [6400, 10910], 'look': [10700, 10910], 'eye': 4830, 'look_eye': 4580, 'fov_h': 62, 'w': 1600, 'h': 1100},
+            'cam_wall_angle': {'pos': [5600, 12000], 'look': [10700, 10300], 'eye': 4950, 'look_eye': 4450, 'fov_h': 80, 'w': 1600, 'h': 1100},
+            'cam_wide': {'pos': [5200, 9600], 'look': [10700, 11600], 'eye': 5000, 'look_eye': 4400, 'fov_h': 90, 'w': 1600, 'h': 1100},
+        },
+    },
+}
+
+
+def cmd_scene(name):
+    from mathutils import Vector
+    A = SCENES[name]
+    sky = json.load(open(os.path.join(OUT if os.path.exists(os.path.join(OUT, 'sky.json')) else os.path.join(ROOT, 'public', 'bake'), 'sky.json')))
+    sc = reset()
+    make_world(sc, disc=False)
+    sun = add_sun(sc, sky)
+    S = json.load(open(os.path.join(WORK, 'scene.json')))
+    x0, y0, x1, y1 = [v / 1000 for v in A['box']]; z0, z1 = [v / 1000 for v in A['z']]
+    cols = {}
+
+    def col(n):
+        if n not in cols:
+            c = bpy.data.collections.new(n); sc.collection.children.link(c); cols[n] = c
+        return cols[n]
+
+    kept = 0
+    for m in S['meshes']:
+        P = dec(m['pos'], np.float32).reshape(-1, 3)
+        N = dec(m['nrm'], np.float32).reshape(-1, 3)
+        I = dec(m['idx'], np.uint32).reshape(-1, 3)
+        C = P[I].mean(axis=1)  # three coords: x, y(up), z(plan y)
+        keep = (C[:, 0] > x0) & (C[:, 0] < x1) & (C[:, 2] > y0) & (C[:, 2] < y1) & (C[:, 1] > z0) & (C[:, 1] < z1)
+        if m['layer'] == 'CTX':
+            keep[:] = True  # context ground disc stays whole
+        if not keep.any():
+            continue
+        I = I[keep]
+        used, inv = np.unique(I.ravel(), return_inverse=True)
+        I = inv.reshape(-1, 3)
+        P, N = P[used], N[used]
+        V = np.stack([P[:, 0], -P[:, 2], P[:, 1]], axis=1)
+        NB = np.stack([N[:, 0], -N[:, 2], N[:, 1]], axis=1)
+        me = bpy.data.meshes.new(m['key'])
+        me.vertices.add(len(V)); me.vertices.foreach_set('co', V.ravel())
+        me.loops.add(I.size); me.loops.foreach_set('vertex_index', I.ravel().astype(np.int32))
+        me.polygons.add(len(I)); me.polygons.foreach_set('loop_start', np.arange(0, I.size, 3, dtype=np.int32))
+        me.update(calc_edges=True); me.validate(clean_customdata=False)
+        me.normals_split_custom_set_from_vertices(NB)
+        if m.get('uv'):
+            UV = dec(m['uv'], np.float32).reshape(-1, 2)[used]
+            uvl = me.uv_layers.new(name='UVMap')
+            li = np.empty(len(me.loops), dtype=np.int32); me.loops.foreach_get('vertex_index', li)
+            uvl.data.foreach_set('uv', UV[li].ravel())
+        me.materials.append(material(m['mat']))
+        ob = bpy.data.objects.new(m['key'], me)
+        layer = m['layer']
+        cname = 'Loose furniture (current layout)' if layer == 'FURN' else 'Ground' if layer == 'CTX' else 'House ' + layer.split('|')[0]
+        col(cname).objects.link(ob)
+        kept += 1
+    log('scene', name, 'kept', kept, 'meshes')
+    # lights and cameras
+    lc = col('Lights + cameras')
+    sc.collection.objects.unlink(sun); lc.objects.link(sun)
+    first = None
+    for cn, c in A['cameras'].items():
+        ob = add_camera(sc, c); ob.name = cn; ob.data.name = cn
+        sc.collection.objects.unlink(ob); lc.objects.link(ob)
+        first = first or ob
+    sc.camera = first
+    mk = A['mark']
+    e = bpy.data.objects.new(mk['name'], None); e.empty_display_type = 'ARROWS'; e.empty_display_size = 0.5
+    e.location = (mk['at'][0] / 1000, -mk['at'][1] / 1000, A['floor_mm'] / 1000); e['note'] = mk['note']
+    lc.objects.link(e)
+    # render settings: interior exposure + white balance from data/render-settings.json, Cycles + denoise
+    c0 = next(iter(A['cameras'].values())); sc.render.resolution_x, sc.render.resolution_y = c0['w'], c0['h']
+    sc.cycles.samples = RS['samples']['interior']
+    sc.cycles.use_adaptive_sampling = True; sc.cycles.adaptive_threshold = 0.02
+    sc.cycles.use_denoising = True
+    sc.cycles.max_bounces = 8; sc.cycles.diffuse_bounces = 4; sc.cycles.glossy_bounces = 3; sc.cycles.transparent_max_bounces = 16
+    sc.cycles.sample_clamp_indirect = 10.0 * sky['sun_strength'] / 3
+    sc.view_settings.view_transform = RS['tone']['view']
+    sc.view_settings.exposure = RS['exposure']['interior_ev']
+    sc.view_settings.use_white_balance = True
+    sc.view_settings.white_balance_temperature = RS['white_balance']['interior_k']
+    sc.frame_end = 1
+    sc['about'] = (A['title'] + ' | sun ' + str(RS['sun']) + ' | units: metres, Blender X = plan x, Blender Y = -plan y, Z = height')
+    bpy.ops.file.pack_all()
+    path = os.path.join(OUT, f'{name}.blend')
+    bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
+    log('saved', path, round(os.path.getsize(path) / 1e6, 1), 'MB')
+    if os.environ.get('PREVIEW'):
+        sc.cycles.samples = int(os.environ.get('SPP', '64'))
+        sc.render.resolution_percentage = int(os.environ.get('PCT', '50'))
+        for cn in A['cameras']:
+            sc.camera = bpy.data.objects[cn]
+            sc.render.filepath = os.path.join(OUT, f'{name}_{cn}.png')
+            sc.render.image_settings.file_format = 'PNG'
+            t = time.time(); bpy.ops.render.render(write_still=True); log('preview', cn, round(time.time() - t), 's')
+
+
 if CMD == 'sky':
     cmd_sky()
 elif CMD == 'render':
     cmd_render(sys.argv[4])
 elif CMD == 'bake':
     cmd_bake()
+elif CMD == 'scene':
+    cmd_scene(sys.argv[4])
 elif CMD == 'encode':
     encode()
