@@ -275,11 +275,14 @@ export function buildHouse(): HouseBuild {
     const f = (x: number, y: number) => { const rm = roomAt(x, y, fl); return rm && rm.ceiling_height && H.materials.per_room[rm.id]?.wall !== 'ext_wall' ? inner : ext; };
     return { px: f(r[2] + 150, cy), nx: f(r[0] - 150, cy), py: f(cx, r[3] + 150), ny: f(cx, r[1] - 150) };
   };
+  // Columns and beams are inset 3 mm: where one is flush with a wall, the wall face now wins the depth test, and the
+  // bake no longer sees two faces in one plane (each blocked the other's rays and both baked black).
+  const IN = 3;
   for (const c of H.columns) {
     const [x, y] = c.center, [w, d] = c.size;
     const top = (c as any).top != null && (c as any).top < (c.floor === 'FL1' ? 3900 : 7200) ? (c as any).top : c.floor === 'FL1' ? 3900 : 7200;
     const rect: Rect = [x - w / 2, y - d / 2, x + w / 2, y + d / 2];
-    B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, mat('paint:' + P.wall_interior.hex, { wall: true })), mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0], rect[1], c.base, rect[2], rect[3], top);
+    B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, mat('paint:' + P.wall_interior.hex, { wall: true })), mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0] + IN, rect[1] + IN, c.base, rect[2] - IN, rect[3] - IN, top - IN);
     colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: c.base, z1: top });
   }
   for (const b of H.beams) {
@@ -316,7 +319,7 @@ export function buildHouse(): HouseBuild {
         const cm = mat('paint:' + P.ceiling.hex), fm = extFaces(r, b.floor, cm);
         // a beam whose side is outside is a facade band: paint the whole beam (soffit too) the exterior colour
         const outside = Object.values(fm).some((m) => m !== cm);
-        B.boxM(`${b.floor}|structure`, fm, outside ? mat('paint:' + P.ext_wall.hex, { wall: true }) : cm, r[0], r[1], bot, r[2], r[3], top);
+        B.boxM(`${b.floor}|structure`, fm, outside ? mat('paint:' + P.ext_wall.hex, { wall: true }) : cm, r[0] + IN, r[1] + IN, bot, r[2] - IN, r[3] - IN, top - IN);
       }
       if (end) break;
       s0 = s; k0 = k;
