@@ -801,9 +801,20 @@ function hint(s: string) {
 // ---------------- boot ----------------
 let saved: FItem[] | null = null;
 try { saved = JSON.parse(localStorage.getItem(LS_CUR) || 'null'); } catch { saved = null; }
-{ // when the default layout in house-data.json changes, start from the new defaults (saved layouts stay in the file dialog)
-  const sig = JSON.stringify(defaultItems().map((i) => [i.id, i.type, i.x, i.y, i.rot]));
-  if (localStorage.getItem('b8.defaults') !== sig) { saved = null; localStorage.setItem('b8.defaults', sig); }
+{ // when the default layout in house-data.json changes: keep the owner's current layout and add only the pieces that are
+  // new in the defaults (a reset wiped pieces the owner had placed). Reset in the file dialog still gives the new defaults.
+  const defs = defaultItems();
+  const sig = JSON.stringify(defs.map((i) => [i.id, i.type, i.x, i.y, i.rot]));
+  const prev = localStorage.getItem('b8.defaults');
+  if (prev !== sig) {
+    let prevIds: Set<string> | null = null;
+    try { prevIds = prev ? new Set((JSON.parse(prev) as [string][]).map((r) => r[0])) : null; } catch { prevIds = null; }
+    if (Array.isArray(saved) && saved.length && prevIds) {
+      const have = new Set(saved.map((i) => i.id));
+      for (const d of defs) if (!prevIds.has(d.id) && !have.has(d.id)) saved.push(d);
+    } else saved = null;
+    localStorage.setItem('b8.defaults', sig);
+  }
 }
 furn.load(Array.isArray(saved) && saved.length ? saved : defaultItems());
 resize();

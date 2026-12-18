@@ -462,14 +462,7 @@ BUILTINS = [
 ]
 # sanitary fixtures (A-36..A-39 + plans)
 FIXTURES = [
-    # laundry extension (owner, reference photo): floor-level masonry wash basin in the corner by the fence wall + wall drying rack
-    {"id": "fx_wash_pit", "room": "fl1_wash", "type": "wash_pit", "box": [9300, -275, 10800, 550],
-     "curbs": [[9300, 450, 10800, 550], [9300, -275, 9400, 450]], "curb_h": 250,
-     "tiles": [[9300, -275, 10800, -265], [10790, -265, 10800, 550]], "tile_h": 1500,
-     "drain": [10500, 200], "tap": [10050, -265, 650], "src": "เจ้าของบ้าน (ภาพตัวอย่างที่ซักล้างก่อพื้น)", "conf": "design",
-     "note": "ที่ซักล้างก่อคอนกรีตบนพื้น ขอบก่อสูง 25 ซม. หนา 10 ซม. กรุหินอ่อน ผนังสองด้านปูกระเบื้องขาว (ซับเวย์) สูง 1.50 ท่อระบายน้ำที่พื้น ก๊อกน้ำติดผนังสูง 65 ซม."},
-    {"id": "fx_wash_rail", "room": "fl1_wash", "type": "drying_rail", "box": [7950, -275, 9200, 125], "z": 1900, "bars": 4,
-     "src": "เจ้าของบ้าน", "conf": "design", "note": "ราวตากผ้าสแตนเลสติดผนังคอนกรีตฝั่งกำแพงรั้ว ยื่น 40 ซม. สูง 1.90"},
+    # laundry extension: the masonry wash pit and the wall drying rail are now loose furniture (ff_wash_sink, ff_wash_rack)
     {"id": "fx_b2_wc", "room": "fl1_bath2", "type": "wc", "at": [650, 7100], "rot": 0, "src": "A-12, A-37", "conf": "scaled"},
     {"id": "fx_b2_basin", "room": "fl1_bath2", "type": "basin", "at": [1700, 7150], "src": "A-12, A-37", "conf": "scaled"},
     {"id": "fx_basin_out", "room": "fl1_basin", "type": "basin", "at": [1100, 8280], "src": "A-12", "conf": "scaled"},
@@ -491,6 +484,11 @@ def F(id, room, kind, box, h, src, **kw):
     d.update(kw)
     return d
 FURNITURE = [
+    # laundry extension (owner, 2026-12-18): free-standing pieces instead of the built-in pit and wall rail, so they can be moved/edited
+    F("ff_wash_sink", "fl1_wash", "laundry_sink", [9750, -275, 10350, 225], 850, "เจ้าของบ้าน", conf="design",
+      note="อ่างซักล้างสแตนเลสตั้งพื้น แทนที่ซักล้างก่อพื้นเดิม ตรงก๊อกน้ำเดิม (x 10050) ชิดผนังรั้ว"),
+    F("ff_wash_rack", "fl1_wash", "drying_rack", [7950, -275, 9450, 325], 1600, "เจ้าของบ้าน", conf="design",
+      note="ราวตากผ้าตั้งพื้น แทนราวสแตนเลสติดผนังเดิม (สูง 1.90) ฝั่งกำแพงรั้ว"),
     F("ff_dining_table", "fl1_dining", "dining_table", [700, 3650, 3100, 4600], 750, "render 01, 02", conf="estimate",
       top="ไม้โอ๊คอ่อน", base="ขาเดี่ยวลอน 2 ขา", note="โต๊ะ 8 ที่นั่ง 2.40 x 0.95 ตามเรนเดอร์ (เจ้าของบ้านเลือก) A-15 เป็นโต๊ะ 2.00 x 0.80"),
     F("ff_dining_chairs_n", "fl1_dining", "chair_row", [750, 3150, 3050, 3650], 800, "render 01, 02", conf="estimate", count=4, facing="south"),
