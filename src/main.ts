@@ -1035,4 +1035,4 @@ function renderGray(o: { pos: number[]; look: number[]; eye: number; fovH: numbe
   review.group.visible = LS.review;
   return g;
 }
-(window as any).__app = { bakeReady, exportBake: () => exportForBake(hb.layers, [{ tag: 'FURN', root: furn.group }, { tag: 'CTX', root: ctxGround }]), review, lights, post, setHour, startPT, stopPT, pt: () => ptm, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };
+(window as any).__app = { bakeReady, bakeU: BAKE_U, exportBake: () => exportForBake(hb.layers, [{ tag: 'FURN', root: furn.group }, { tag: 'CTX', root: ctxGround }]), review, lights, post, setHour, startPT, stopPT, pt: () => ptm, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };
