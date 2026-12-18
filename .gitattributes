@@ -1,0 +1,8 @@
+# Bake and image outputs are binary: never convert line endings (core.autocrlf corrupted sky.hdr on Windows).
+*.hdr binary
+*.bin binary
+*.exr binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.glb binary

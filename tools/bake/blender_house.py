@@ -14,7 +14,7 @@ import bpy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RS = json.load(open(os.path.join(ROOT, 'data', 'render-settings.json')))
-CMD, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+CMD, WORK, OUT = sys.argv[1], os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3])  # Blender resolves relative output paths itself
 os.makedirs(OUT, exist_ok=True)
 LAT = math.radians(RS['site']['lat_deg'])
 
@@ -53,11 +53,38 @@ def hex_lin(h):
 
 
 # ---------------- scene setup ----------------
+def use_gpu():
+    """Env DEVICE: AUTO (default: OPTIX, then CUDA/HIP/ONEAPI/METAL, else CPU), CPU, or one backend name.
+    Must run after read_factory_settings, which resets the Cycles preferences."""
+    want = os.environ.get('DEVICE', 'AUTO').upper()
+    if want == 'CPU':
+        return 'CPU'
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    order = ['OPTIX', 'CUDA', 'HIP', 'ONEAPI', 'METAL'] if want == 'AUTO' else [want]
+    for backend in order:
+        try:
+            prefs.compute_device_type = backend
+        except TypeError:
+            continue
+        prefs.get_devices()
+        gpus = [d for d in prefs.devices if d.type == backend]
+        if not gpus:
+            continue
+        for d in prefs.devices:
+            d.use = d.type == backend
+        log('device', backend, ', '.join(d.name for d in gpus))
+        return 'GPU'
+    if want != 'AUTO':
+        raise SystemExit(f'DEVICE={want}: no such GPU backend/device')
+    log('device CPU (no GPU found)')
+    return 'CPU'
+
+
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
-    sc.cycles.device = 'CPU'
+    sc.cycles.device = use_gpu()
     sc.cycles.use_light_tree = True
     sc.render.threads_mode = 'AUTO'
     sc.view_settings.view_transform = RS['tone']['view']

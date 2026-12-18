@@ -152,7 +152,7 @@ export function exportForBake(layers: Map<string, THREE.Group>, extra: { tag: st
 // ---------------- applying a bake ----------------
 
 /** Shared uniforms: k = bake strength (scaled with daylight), spec = specular occlusion from the baked AO, on = use the bake. */
-export const BAKE_U = { uBakeK: { value: 1 }, uBakeSpec: { value: 1 }, uBakeOn: { value: 1 }, uSkyN: { value: 3 }, uGlassSpec: { value: 1 } };
+export const BAKE_U = { uBakeK: { value: 1 }, uBakeSpec: { value: 1 }, uBakeOn: { value: 1 }, uSkyN: { value: 3 }, uGlassSpec: { value: 1 }, uGlassRefl: { value: 1 } };
 
 function patch(m: THREE.MeshStandardMaterial) {
   const c = m.clone(); c.clippingPlanes = m.clippingPlanes; // share the live cut planes (clone() copies them)
@@ -195,9 +195,10 @@ export function applyBake(layers: Map<string, THREE.Group>, info: BakeInfo, bin:
     c.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, BAKE_U);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nuniform float uBakeOn;\nuniform float uGlassSpec;')
+        .replace('#include <common>', '#include <common>\nuniform float uBakeOn;\nuniform float uGlassSpec;\nuniform float uGlassRefl;')
+        // reflection adds on top of what is behind the glass; alpha blending would scale it by opacity (grey, milky glass)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
-        if ( uBakeOn > 0.5 ) { reflectedLight.directDiffuse *= 0.12; reflectedLight.indirectDiffuse *= 0.12; reflectedLight.indirectSpecular *= uGlassSpec; }`);
+        if ( uBakeOn > 0.5 ) { reflectedLight.directDiffuse *= 0.12; reflectedLight.indirectDiffuse *= 0.12; reflectedLight.indirectSpecular *= uGlassSpec * uGlassRefl / max( opacity, 0.05 ); }`);
     };
     c.customProgramCacheKey = () => 'glass1';
     c.userData = { ...m.userData, glass: true };
@@ -229,7 +230,7 @@ export function applyBake(layers: Map<string, THREE.Group>, info: BakeInfo, bin:
     const a = new Float32Array(p.count * 4);
     const sky = info.sky.sky_irr_horizontal / Math.PI;
     for (let i = 0; i < p.count; i++) {
-      const v = localProbe(p.getX(i), p.getY(i), p.getZ(i));
+      const v = localProbeIndoor(p.getX(i), p.getY(i), p.getZ(i));
       a[i * 4] = v ? v.x : sky; a[i * 4 + 1] = v ? v.y : sky; a[i * 4 + 2] = v ? v.z : sky; a[i * 4 + 3] = 1;
     }
     g.setAttribute('bake', new THREE.BufferAttribute(a, 4));
@@ -264,6 +265,28 @@ export function localProbe(x: number, y: number, z: number) {
     const v = grid.get(`${ix + dx},${iy + dy},${iz + dz}`); if (v) { _pv.add(v); n++; }
   }
   return n ? _pv.multiplyScalar(1 / n) : null;
+}
+
+const _cells: THREE.Vector3[] = [];
+const lum = (v: THREE.Vector3) => 0.2126 * v.x + 0.7152 * v.y + 0.0722 * v.z;
+/**
+ * Like localProbe, but the mean of the darker half of the cells. For sheers hung just inside the glass: the 1.8 m
+ * neighbourhood also holds the facade and balcony outside, about 10x brighter, which made curtains glow white
+ * behind the glass seen from the street (Blender: dark, reflective glass). Reused vector.
+ */
+export function localProbeIndoor(x: number, y: number, z: number) {
+  if (!grid) return null;
+  const ix = Math.floor(x / PC), iy = Math.floor(y / PC), iz = Math.floor(z / PC);
+  _cells.length = 0;
+  for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+    const v = grid.get(`${ix + dx},${iy + dy},${iz + dz}`); if (v) _cells.push(v);
+  }
+  if (!_cells.length) return null;
+  _cells.sort((a, b) => lum(a) - lum(b));
+  const n = Math.ceil(_cells.length / 2);
+  _pv.set(0, 0, 0);
+  for (let i = 0; i < n; i++) _pv.add(_cells[i]);
+  return _pv.multiplyScalar(1 / n);
 }
 
 /** Kelvin white point -> per-channel gain (linear), normalised to luminance 1. Written by Blender to sky.json when available. */
