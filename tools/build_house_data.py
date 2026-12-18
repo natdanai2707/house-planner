@@ -142,6 +142,12 @@ for w in WALLS:
     if w["id"] in WALL_FIX:
         w["rect"] = WALL_FIX[w["id"]]; w["thk"] = 200
     # wall between the +2.56 landing and the flight up to the mezzanine: stops at landing level, so the stair runs through
+    # side of the main flight f2 facing the service yard: glass down to a stringer upstand that follows the stair (site photos
+    # 2026-12-18), not a brick wall up to the slab. The upstand top runs 250 above the nosing line; glass fl1_glass_stair_n sits above it.
+    if w["id"] == "fl1_w29":
+        w["top_slope"] = {"axis": "x", "y0": 7240, "z0": 760 + 250, "y1": 9580, "z1": 2560 + 250, "max": 2810}
+        w["keep_under_opening"] = True
+        w["note"] = "ผนังกันตกข้างบันไดหลัก ขอบบนลาดตามบันได กระจกอยู่ด้านบน (ภาพหน้างาน)"
     if w["id"] == "fl1_w46":
         w["top"] = 2560; w["note"] = "ผนังใต้ชานพัก +2.56 หยุดที่ระดับชานพัก บันไดขึ้นชั้นลอยเดินผ่านได้ (เจ้าของบ้าน)"
 # walls drawn on A-13 but missed by the extraction (tools/check/envelope.py): FL2 west wall of bath 3 / bedroom 2
@@ -281,6 +287,8 @@ OPENINGS = [
     # ---- FL2 doors ----
     O("fl2_d1_upper", "D1", "FL2", [7900, 6700, 8000, 8300], 4000, 6250, "fixed", "A-24, A-13", conf="estimate",
       frame=FRAME_ALU, transoms=[4550, 5850], note="กระจกส่วนบนของ D1 ต่อจากชั้น 1; ภาพหน้างาน: คานกรอบนอนแบ่ง 3 ช่วง"),
+    O("fl1_glass_stair_n", "GL", "FL1", [8000, 8200, 9600, 8300], 1000, 4000, "fixed", "ภาพหน้างาน", conf="design",
+      frame=FRAME_ALU, note="ผนังกระจกข้างบันไดหลักฝั่งลานบริการ ต่อลงมาจากชั้น 2 ขอบล่างลาดตามบันได (ผนังกันตก fl1_w29 บังส่วนล่าง)"),
     O("fl2_glass_stair_n", "GL", "FL2", [7950, 8200, 10700, 8300], 4000, 6250, "fixed", "A-13", conf="estimate",
       frame=FRAME_ALU, transoms=[4550, 5850], note="ผนังกระจกเหนือบันได (เส้นกรอบมีเสาเอ็นที่ x 8700, 9500, 10500) ไม่มีในตาราง; ภาพหน้างาน: มีคานกรอบนอนแบ่ง 3 ช่วง"),
     O("fl2_d5_br3", "D5", "FL2", [4230, 6550, 5230, 6650], 4000, 6250, "swing", "A-26, A-13",

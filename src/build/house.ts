@@ -74,6 +74,128 @@ export function frontDir(box: Rect, room?: Room): XY {
   return best[1];
 }
 
+/**
+ * Exterior plaster skin (owner: "a real house is plastered and painted smooth, no wall/column/beam joints show").
+ * The shell is built from separate wall pieces, columns (inset 10 mm) and beams, so every joint showed as a line or a
+ * 1-20 mm step on the facade. Per floor: rasterise the solids at 10 mm, close notches narrower than 300 mm, flood the
+ * outside from the border, and lay one 12 mm painted sheet on every run of outside face (not where it looks into a roofed
+ * room: those walls keep that room's finish), with holes for the openings.
+ */
+function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z1: number; type: string; slope?: Slope }[]) {
+  const C = 10, R = 15, T = 12, ext = mat('paint:' + P.ext_wall.hex, { wall: true });
+  for (const fg of ['FL1', 'FL2']) {
+    const sol: { r: Rect; z0: number; z1: number; skip: boolean }[] = [];
+    for (const p of pieces) if (p.fg === fg) sol.push({ r: p.rect, z0: p.z0, z1: p.z1, skip: !!p.slope || p.type === 'breeze_block' });
+    for (const c of H.columns) if (floorGroup(c.floor) === fg) {
+      const [x, y] = c.center, [w, d] = c.size;
+      sol.push({ r: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], z0: c.base, z1: c.top ?? WALL_TOP[fg], skip: false });
+    }
+    if (!sol.length) continue;
+    const X0 = Math.min(...sol.map((s) => s.r[0])) - 600, Y0 = Math.min(...sol.map((s) => s.r[1])) - 600;
+    const NX = Math.ceil((Math.max(...sol.map((s) => s.r[2])) + 600 - X0) / C), NY = Math.ceil((Math.max(...sol.map((s) => s.r[3])) + 600 - Y0) / C);
+    const N = NX * NY, solid = new Uint8Array(N), zlo = new Int16Array(N).fill(32000), zhi = new Int16Array(N).fill(-32000), skip = new Uint8Array(N);
+    const ix = (x: number) => Math.round((x - X0) / C), iy = (y: number) => Math.round((y - Y0) / C);
+    for (const s of sol) {
+      for (let j = iy(s.r[1]); j < iy(s.r[3]); j++) for (let i = ix(s.r[0]); i < ix(s.r[2]); i++) {
+        const k = j * NX + i; solid[k] = 1; zlo[k] = Math.min(zlo[k], s.z0); zhi[k] = Math.max(zhi[k], s.z1); if (s.skip) skip[k] = 1;
+      }
+    }
+    // closing with a (2R+1)^2 square: dilate, then erode (= dilate the complement)
+    const dil = (src: Uint8Array, val: number) => {
+      const a = new Uint8Array(N), b = new Uint8Array(N);
+      for (let j = 0; j < NY; j++) { let run = -1e9; for (let i = 0; i < NX; i++) { if (src[j * NX + i] === val) run = i; a[j * NX + i] = i - run <= R ? 1 : 0; } run = 1e9; for (let i = NX - 1; i >= 0; i--) { if (src[j * NX + i] === val) run = i; if (run - i <= R) a[j * NX + i] = 1; } }
+      for (let i = 0; i < NX; i++) { let run = -1e9; for (let j = 0; j < NY; j++) { if (a[j * NX + i]) run = j; b[j * NX + i] = j - run <= R ? 1 : 0; } run = 1e9; for (let j = NY - 1; j >= 0; j--) { if (a[j * NX + i]) run = j; if (run - j <= R) b[j * NX + i] = 1; } }
+      return b;
+    };
+    const d1 = dil(solid, 1), notD = dil(d1, 0); // notD = cells near the outside of the dilated shape
+    const closed = new Uint8Array(N); for (let k = 0; k < N; k++) closed[k] = d1[k] && !notD[k] ? 1 : 0;
+    for (let k = 0; k < N; k++) if (solid[k]) closed[k] = 1;
+    // outside = empty cells reached from the border
+    const out = new Uint8Array(N), st: number[] = [];
+    for (let i = 0; i < NX; i++) st.push(i, (NY - 1) * NX + i);
+    for (let j = 0; j < NY; j++) st.push(j * NX, j * NX + NX - 1);
+    while (st.length) {
+      const k = st.pop()!; if (out[k] || closed[k]) continue; out[k] = 1;
+      const i = k % NX, j = (k - i) / NX;
+      if (i > 0) st.push(k - 1); if (i < NX - 1) st.push(k + 1); if (j > 0) st.push(k - NX); if (j < NY - 1) st.push(k + NX);
+    }
+    // z of a face cell: from the nearest real solid behind it (closed-only cells borrow from their neighbours inward)
+    const zOf = (i: number, j: number, di: number, dj: number): [number, number] | null => {
+      for (let s = 0; s <= 2 * R + 2; s++) { const k = (j - dj * s) * NX + (i - di * s); if (k < 0 || k >= N) return null; if (solid[k]) return skip[k] ? null : [zlo[k], zhi[k]]; }
+      return null;
+    };
+    const fl = searchFloors(fg);
+    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as [number, number][]) {
+      const alongX = di === 0; // face normal along y -> runs along x
+      const nA = alongX ? NX : NY, nB = alongX ? NY : NX;
+      for (let b = 0; b < nB; b++) {
+        let run: { a0: number; a1: number; z0: number; z1: number } | null = null;
+        const flush = () => { if (run) emit(run, b); run = null; };
+        const emit = (r: { a0: number; a1: number; z0: number; z1: number }, bb: number) => {
+          if ((r.a1 - r.a0) * C < 150) return;
+          // exact face plane: outermost real face behind the run
+          const lineC = alongX ? Y0 + (bb + (dj > 0 ? 1 : 0)) * C : X0 + (bb + (di > 0 ? 1 : 0)) * C;
+          const A0 = (alongX ? X0 : Y0) + r.a0 * C, A1 = (alongX ? X0 : Y0) + r.a1 * C;
+          let F = di + dj > 0 ? -Infinity : Infinity;
+          for (const s of sol) {
+            const f = alongX ? (dj > 0 ? s.r[3] : s.r[1]) : (di > 0 ? s.r[2] : s.r[0]);
+            const l0 = alongX ? s.r[0] : s.r[1], l1 = alongX ? s.r[2] : s.r[3];
+            if (Math.abs(f - lineC) > 2 * R * C || overlap(l0, l1, A0, A1) < 1) continue;
+            if ((di + dj > 0 && f > lineC + C) || (di + dj < 0 && f < lineC - C)) continue;
+            F = di + dj > 0 ? Math.max(F, f) : Math.min(F, f);
+          }
+          if (!isFinite(F)) F = lineC;
+          let z0 = r.z0, z1 = r.z1;
+          if (fg === 'FL1' && z1 >= 3880) z1 = 4000;
+          if (fg === 'FL2') z0 = Math.max(z0, 4000);
+          if (z1 - z0 < 100) return;
+          // convex ends grow by T so the corner closes
+          // the cell just past the run end, in the solid's own row: outside there = outer corner
+          const isOut = (a: number) => { const k = (alongX ? bb : a) * NX + (alongX ? a : bb); return k >= 0 && k < N && out[k] === 1; };
+          const e0 = isOut(r.a0 - 1) ? T : 0, e1 = isOut(r.a1) ? T : 0;
+          const L0 = A0 - e0, L1 = A1 + e1;
+          // holes for openings that sit behind this face
+          const holes: { s0: number; s1: number; z0: number; z1: number }[] = [];
+          for (const o of H.openings) {
+            if (floorGroup(o.floor) !== fg && !(fg === 'FL1' && o.floor === 'MEZZ')) continue;
+            const a = alongX ? [o.rect[1], o.rect[3]] : [o.rect[0], o.rect[2]], l = alongX ? [o.rect[0], o.rect[2]] : [o.rect[1], o.rect[3]];
+            const behind = di + dj > 0 ? a[1] >= F - 450 && a[0] <= F + 1 : a[0] <= F + 450 && a[1] >= F - 1;
+            if (!behind || overlap(l[0], l[1], L0, L1) < 1) continue;
+            if (Math.min(o.head, z1) - Math.max(o.sill, z0) < 20) continue;
+            holes.push({ s0: Math.max(l[0], L0), s1: Math.min(l[1], L1), z0: o.sill, z1: o.head });
+          }
+          const cuts = [...new Set([L0, L1, ...holes.flatMap((h) => [h.s0, h.s1])])].filter((v) => v >= L0 && v <= L1).sort((p, q) => p - q);
+          const lay = `${fg}|walls`;
+          for (let c = 0; c < cuts.length - 1; c++) {
+            const s0 = cuts[c], s1 = cuts[c + 1]; if (s1 - s0 < 1) continue;
+            let zs: [number, number][] = [[z0, z1]];
+            for (const h of holes) if (h.s0 <= s0 + 0.5 && h.s1 >= s1 - 0.5) zs = subtract(zs, h.z0, h.z1);
+            for (const [za, zb] of zs) {
+              const n0 = di + dj > 0 ? F : F - T, n1 = di + dj > 0 ? F + T : F;
+              if (alongX) B.box(lay, ext, s0, n0, za, s1, n1, zb); else B.box(lay, ext, n0, s0, za, n1, s1, zb);
+            }
+          }
+        };
+        for (let a = 0; a < nA; a++) {
+          const i = alongX ? a : b, j = alongX ? b : a, k = j * NX + i;
+          const ko = (j + dj) * NX + (i + di);
+          let z: [number, number] | null = null;
+          if (closed[k] && ko >= 0 && ko < N && out[ko]) {
+            const ox = X0 + (i + 0.5 + di * 15) * C, oy = Y0 + (j + 0.5 + dj * 15) * C;
+            if (!roomAt(ox, oy, fl)?.ceiling_height) z = zOf(i, j, di, dj); // open yards count as outside (walls there take the exterior paint too)
+          }
+          if (!z) { flush(); continue; }
+          // columns run up past the wall top (parapets): clamp, or every column edge split the sheet and showed as a seam
+          z = [z[0], Math.min(z[1], WALL_TOP[fg])];
+          if (run && Math.abs(z[0] - run.z0) < 150 && Math.abs(z[1] - run.z1) < 150) { run.a1 = a + 1; run.z0 = Math.min(run.z0, z[0]); run.z1 = Math.max(run.z1, z[1]); }
+          else { flush(); run = { a0: a, a1: a + 1, z0: z[0], z1: z[1] }; }
+        }
+        flush();
+      }
+    }
+  }
+}
+
 export function buildHouse(): HouseBuild {
   const B = new Builder();
   const colliders: Collider[] = [];
@@ -171,7 +293,7 @@ export function buildHouse(): HouseBuild {
   };
   const openingSlope = (o: Opening): Slope | undefined => {
     const fg = floorGroup(o.floor);
-    return (H.walls.find((w) => floorGroup(w.floor) === fg && (w as any).top_slope && overlap(w.rect[0] - 1, w.rect[2] + 1, o.rect[0], o.rect[2]) > 1 && overlap(w.rect[1] - 1, w.rect[3] + 1, o.rect[1], o.rect[3]) > 1) as any)?.top_slope;
+    return (H.walls.find((w) => floorGroup(w.floor) === fg && (w as any).top_slope && (w as any).top_slope.axis !== 'x' && overlap(w.rect[0] - 1, w.rect[2] + 1, o.rect[0], o.rect[2]) > 1 && overlap(w.rect[1] - 1, w.rect[3] + 1, o.rect[1], o.rect[3]) > 1) as any)?.top_slope;
   };
   for (const w of H.walls) {
     const fg = floorGroup(w.floor);
@@ -191,7 +313,7 @@ export function buildHouse(): HouseBuild {
       const [ox0, oy0, ox1, oy1] = o.rect;
       const along = vert ? overlap(oy0, oy1, y0, y1) : overlap(ox0, ox1, x0, x1);
       const across = vert ? overlap(ox0, ox1, x0, x1) : overlap(oy0, oy1, y0, y1);
-      if (along > 1 && across > 1) segs = subtract(segs, vert ? oy0 : ox0, vert ? oy1 : ox1);
+      if (along > 1 && across > 1 && !(w as any).keep_under_opening) segs = subtract(segs, vert ? oy0 : ox0, vert ? oy1 : ox1);
     }
     for (const [s0, s1] of segs) {
       const r: Rect = vert ? [x0, s0, x1, s1] : [s0, y0, s1, y1];
@@ -269,9 +391,9 @@ export function buildHouse(): HouseBuild {
       // wall under a lean-to roof: its top follows the roof pitch (clamped under the slab above)
       const g = prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), p.z0, p.z0 + 100);
       const pos = g.getAttribute('position');
-      for (let i = 0; i < pos.count; i++) if (pos.getY(i) > (p.z0 + 50) * M) pos.setY(i, slopeZ(p.slope, pos.getZ(i) / M) * M);
+      for (let i = 0; i < pos.count; i++) if (pos.getY(i) > (p.z0 + 50) * M) pos.setY(i, slopeZ(p.slope, ((p.slope as any).axis === 'x' ? pos.getX(i) : pos.getZ(i)) / M) * M);
       g.computeVertexNormals();
-      B.add(lay, mat('paint:' + P.ext_wall.hex, { wall: true }), g);
+      B.add(lay, (p.slope as any).axis === 'x' ? intPaint : mat('paint:' + P.ext_wall.hex, { wall: true }), g);
       colliders.push({ kind: 'wall', id: p.id, floor: p.fg, rect: p.rect, z0: p.z0, z1: p.z1 });
       continue;
     }
@@ -342,6 +464,8 @@ export function buildHouse(): HouseBuild {
       s0 = s; k0 = k;
     }
   }
+
+  plasterSkin(B, wallPieces);
 
   // ---------- stair ----------
   const stairM = mat('wood:' + P.floor_wood_fl2.hex);

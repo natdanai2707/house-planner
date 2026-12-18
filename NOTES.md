@@ -65,6 +65,8 @@ vertex count of every baked mesh and skips a mesh that no longer matches (it the
 | D26 | Loose furniture: every mesh receives the sun's shadow | Owner: the dressing-table stools glowed; the seat was built without receiveShadow and was sunlit through the roof. |
 | D27 | Bedroom 3 built-ins: drawn wall panels of the same finish and depth that meet edge to edge are merged into one sheet (builtin_units.py merge_panels, room set SEAMLESS_ROOMS) | Owner site photo: one smooth sheet, no reveals between panel pieces. |
 | D28 | Walk-in: the door at D11 (unit 01) is light wood, not mirror; wardrobe 02 fronts are clear fluted glass, not the dark smoked glass | Owner: the bath door is a built-in wooden slider; the wardrobe fronts are fluted glass, not mirror. |
+| D29 | Exterior plaster skin: one 12 mm painted sheet over every outside face of walls, columns and beams (per floor, raster + close + flood fill), with holes for openings | Owner: a real house is plastered and painted smooth, so wall/column/beam joints must not show on the facade |
+| D30 | Stair glass along flight f2 (service-yard side) continues down to a stringer upstand whose top slopes with the stair (fl1_w29 top_slope axis x, keep_under_opening); new opening fl1_glass_stair_n | Site photos 2026-12-18: glass runs from the stair to the ceiling, not a brick wall up to the FL2 slab |
 | D14 | CPU only (no GPU in this container; superseded by D20 on a GPU machine): render samples exterior 192 / interior 400 with adaptive sampling + OIDN; bake 128 | Guide numbers for renders; the bake is per vertex and smooths over triangles. |
 
 ## Status
