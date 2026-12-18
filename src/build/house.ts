@@ -198,6 +198,23 @@ export function buildHouse(): HouseBuild {
       wallPieces.push({ fg, rect: r, z0: base, z1: top, id: w.id, type: w.type, slope: (w as any).top_slope });
     }
   }
+  // FL2 walls that start under the mezzanine slab overlap the FL1 wall below them: both had faces in one plane
+  // (z-fighting, and in the bake each blocked the other's rays -> black). Stop the FL1 wall where the FL2 wall starts.
+  for (const p2 of wallPieces.filter((w) => w.fg === 'FL2')) {
+    for (let i = 0; i < wallPieces.length; i++) {
+      const p1 = wallPieces[i];
+      if (p1.fg !== 'FL1' || p1.z1 <= p2.z0 || p1.z0 >= p2.z0 || p1.slope) continue;
+      const a = p1.rect, b = p2.rect;
+      if (overlap(a[0], a[2], b[0], b[2]) < 1 || overlap(a[1], a[3], b[1], b[3]) < 1) continue;
+      const vert = a[3] - a[1] > a[2] - a[0], lo = vert ? a[1] : a[0], hi = vert ? a[3] : a[2];
+      const o0 = Math.max(lo, vert ? b[1] : b[0]), o1 = Math.min(hi, vert ? b[3] : b[2]);
+      const part = (s0: number, s1: number, z1: number) => ({ ...p1, rect: (vert ? [a[0], s0, a[2], s1] : [s0, a[1], s1, a[3]]) as Rect, z1 });
+      const rep = [part(o0, o1, p2.z0)];
+      if (o0 - lo > 1) rep.push(part(lo, o0, p1.z1));
+      if (hi - o1 > 1) rep.push(part(o1, hi, p1.z1));
+      wallPieces.splice(i, 1, ...rep); i += rep.length - 1;
+    }
+  }
   // jambs: close small gaps (< 400 mm) between an opening and the wall/column it sits in
   const columnsAt = (fg: string) => H.columns.filter((c) => floorGroup(c.floor) === fg).map((c) => [c.center[0] - c.size[0] / 2, c.center[1] - c.size[1] / 2, c.center[0] + c.size[0] / 2, c.center[1] + c.size[1] / 2] as Rect);
   for (const o of H.openings) {
@@ -277,7 +294,7 @@ export function buildHouse(): HouseBuild {
   };
   // Columns and beams are inset 3 mm: where one is flush with a wall, the wall face now wins the depth test, and the
   // bake no longer sees two faces in one plane (each blocked the other's rays and both baked black).
-  const IN = 3;
+  const IN = 10;
   for (const c of H.columns) {
     const [x, y] = c.center, [w, d] = c.size;
     const top = (c as any).top != null && (c as any).top < (c.floor === 'FL1' ? 3900 : 7200) ? (c as any).top : c.floor === 'FL1' ? 3900 : 7200;
