@@ -191,6 +191,10 @@ function applyVisibility() {
   lights.refreshVisibility(S.view === 'walk' ? 1e5 : S.cut, S.view === 'walk', LS.markers, S.view);
   review.refresh(LS.review && !ib, (f) => S.view === 'walk' || S.floor === 'ALL' || f === S.floor, S.view === 'walk' ? 1e5 : S.cut);
   lightsDirty = true;
+  // the bake is only valid for the closed house (walk, or the whole house with its roof)
+  const opened = !(S.view === 'walk' || (S.view !== 'plan' && !ib && S.roof && S.floor === 'ALL' && cut >= 8700));
+  ctxGround.visible &&= !opened; // eye-level context for the baked view only
+  if (lights.opened !== opened) { lights.opened = opened; lights.apply(); if (lights.baked) post.setBaked(lights.bakeOn); }
   const out = $('#cutVal') as HTMLOutputElement;
   out.textContent = S.cut >= 9500 ? 'ทั้งหลัง' : `+${(S.cut / 1000).toFixed(2)} ม.`;
 }
@@ -675,6 +679,7 @@ let lightsDirty = true, lightsT = 0;
 const lbBody = $('.lb-body'), lbToggle = $('#lbToggle');
 function setHour(h: number) {
   lights.setTime(h);
+  if (lights.baked) post.setBaked(lights.bakeOn);
   ($('#tod') as HTMLInputElement).value = String(h);
   $('#todVal').textContent = fmtHour(h);
   $('#lightBox').classList.toggle('night', lights.night > 0.5);
@@ -756,7 +761,6 @@ async function loadBake() {
     (window as any).__bake = { ...res, built: (info as any).built, bytes: bin.byteLength };
     lights.baked = { sky: info.sky, bg: hdr, env };
     lights.doy = SETTINGS.sun.doy; // the bake is valid for this date; the slider moves the hour
-    post.setBaked(true);
     setHour(Number(new URLSearchParams(location.search).get('t') ?? SETTINGS.sun.hour));
     console.info('[bake]', res, (info as any).built);
   } catch (e) { console.warn('[bake] not loaded', e); }

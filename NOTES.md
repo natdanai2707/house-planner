@@ -50,6 +50,7 @@ vertex count of every baked mesh and skips a mesh that no longer matches (it the
 | D12 | Night (sun below about 4°): the bake fades out and the old lamp rig takes over | The bake is a daylight bake. A night bake with the E-11/E-15 lamps is a later step. |
 | D13 | Context ground: 160 m disc at road level around the plot | Eye-level views had a black/empty horizon in Blender and a flat colour in the browser. |
 | D15 | Bake denoise: 6 passes of neighbour averaging per welded mesh in `encode` (env SMOOTH) | 128 samples per vertex left visible blotches on interior ceilings; hard edges are separate vertices so they stay sharp. |
+| D16 | Bake on only for the closed house (walk, or whole house with roof). Section cut, roof off, plan or isolated room fall back to the old live lighting | The bake was computed with roof and ceilings in place, and the exterior exposure is 4.2 EV below the interior one, so opened rooms seen from above went black (owner report, phone, cut +3.45 m). |
 | D14 | CPU only (no GPU in this container): render samples exterior 192 / interior 400 with adaptive sampling + OIDN; bake 128 | Guide numbers for renders; the bake is per vertex and smooths over triangles. |
 
 ## Status

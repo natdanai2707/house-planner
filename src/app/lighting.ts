@@ -103,6 +103,8 @@ export class Lighting {
   /** Baked mode (sky.json from Blender): physical sun + HDRI sky, bounce light from the per-vertex bake. */
   baked: { sky: any; bg: THREE.Texture; env: THREE.Texture } | null = null;
   bakeOn = false;
+  /** House shown open (roof off, section cut, plan, isolated room): the bake assumed a closed house, so it is not valid. */
+  opened = false;
   /** Daylight relative to the baked sun (1 at the hour in data/render-settings.json). */
   dayK = 1;
 
@@ -214,7 +216,7 @@ export class Lighting {
   private oldEnv: THREE.Texture | null = null;
   private applyBaked(el: number) {
     const b = this.baked;
-    this.bakeOn = !!b && this.night < 0.5;
+    this.bakeOn = !!b && this.night < 0.5 && !this.opened;
     BAKE_U.uBakeOn.value = this.bakeOn ? 1 : 0;
     if (!b) return;
     if (this.oldEnv === null && this.scene.environment !== b.env) this.oldEnv = this.scene.environment;
