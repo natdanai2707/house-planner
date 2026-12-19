@@ -85,10 +85,13 @@ const STAIR_RECTS = (): Rect[] => [...H.stair.flights.map((f) => f.rect as Rect)
 function plasterSkin(B: Builder,pieces: { fg: string; rect: Rect; z0: number; z1: number; type: string; slope?: Slope }[]) {
   const C = 10, R = 15, T = 12, ext = mat('paint:' + P.ext_wall.hex, { wall: true });
   for (const fg of ['FL1', 'FL2']) for (const mode of ['ext', 'int'] as const) {
-    const sol: { r: Rect; z0: number; z1: number; skip: boolean }[] = [];
-    for (const p of pieces) if (p.fg === fg) sol.push({ r: p.rect, z0: p.z0, z1: p.z1, skip: !!p.slope || p.type === 'breeze_block' });
+    const sol: { r: Rect; z0: number; z1: number; skip: boolean; beam?: boolean }[] = [];
+    // walls that end under a stair landing are hidden by it: in the flat grid they made the end wall above look covered
+    const underLanding = (p: { rect: Rect; z1: number }) => H.stair.landings.some((l) => p.z1 <= l.level - 150 && overlap(p.rect[0], p.rect[2], l.rect[0], l.rect[2]) > 1 && overlap(p.rect[1], p.rect[3], l.rect[1], l.rect[3]) > 1);
+    for (const p of pieces) if (p.fg === fg && !underLanding(p)) sol.push({ r: p.rect, z0: p.z0, z1: p.z1, skip: !!p.slope || p.type === 'breeze_block' });
     // beams too: the wall under a beam stops at its underside, so the sheet stopped there and the beam face sat 22 mm back
-    for (const s of BEAMSEGS) if (s.fg === fg) sol.push({ r: s.r, z0: s.z0, z1: s.z1, skip: false });
+    // (only where a wall or column stands under the beam: a beam across a void made the walls below it read as covered in the flat grid)
+    for (const s of BEAMSEGS) if (s.fg === fg) sol.push({ r: s.r, z0: s.z0, z1: s.z1, skip: false, beam: true });
     for (const c of H.columns) if (floorGroup(c.floor) === fg) {
       const [x, y] = c.center, [w, d] = c.size;
       if (!glassCorner(c)) sol.push({ r: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], z0: colBase(c), z1: c.top ?? WALL_TOP[fg], skip: false });
@@ -96,11 +99,20 @@ function plasterSkin(B: Builder,pieces: { fg: string; rect: Rect; z0: number; z1
     if (!sol.length) continue;
     const X0 = Math.min(...sol.map((s) => s.r[0])) - 600, Y0 = Math.min(...sol.map((s) => s.r[1])) - 600;
     const NX = Math.ceil((Math.max(...sol.map((s) => s.r[2])) + 600 - X0) / C), NY = Math.ceil((Math.max(...sol.map((s) => s.r[3])) + 600 - Y0) / C);
-    const N = NX * NY, solid = new Uint8Array(N), zlo = new Int16Array(N).fill(32000), zhi = new Int16Array(N).fill(-32000), skip = new Uint8Array(N);
+    const N = NX * NY, solid = new Uint8Array(N), zlo = new Int16Array(N).fill(32000), zhi = new Int16Array(N).fill(-32000), skip = new Uint8Array(N), flat = new Uint8Array(N);
     const ix = (x: number) => Math.round((x - X0) / C), iy = (y: number) => Math.round((y - Y0) / C);
-    for (const s of sol) {
+    let base: Uint8Array | null = null;
+    for (const s of [...sol.filter((q) => !q.beam), ...sol.filter((q) => q.beam)]) {
+      if (s.beam && !base) base = solid.slice();
       for (let j = iy(s.r[1]); j < iy(s.r[3]); j++) for (let i = ix(s.r[0]); i < ix(s.r[2]); i++) {
-        const k = j * NX + i; solid[k] = 1; zlo[k] = Math.min(zlo[k], s.z0); zhi[k] = Math.max(zhi[k], s.z1); if (s.skip) skip[k] = 1;
+        const k = j * NX + i;
+        // beam cells count only on (or within 20 mm of) a wall or column
+        if (s.beam && !(base![k] || [1, 2].some((q) => base![k + q] || base![k - q] || base![k + q * NX] || base![k - q * NX]))) continue;
+        solid[k] = 1;
+        if (s.skip) { if (!flat[k]) skip[k] = 1; continue; }
+        // a flat solid in the cell wins over a sloped one (wall added over the sloped under-stair wall beside flight f3)
+        if (!flat[k]) { zlo[k] = 32000; zhi[k] = -32000; } flat[k] = 1; skip[k] = 0;
+        zlo[k] = Math.min(zlo[k], s.z0); zhi[k] = Math.max(zhi[k], s.z1);
       }
     }
     // closing with a (2R+1)^2 square: dilate, then erode (= dilate the complement)
@@ -148,8 +160,7 @@ function plasterSkin(B: Builder,pieces: { fg: string; rect: Rect; z0: number; z1
         const flush = () => {
           if (!run) return;
           if (pend && pend.a1 === run.a0 && pend.m === run.m && (short(run) || short(pend))) {
-            const keep = short(run) ? pend : run;
-            pend = { ...keep, a0: pend.a0, a1: run.a1, lo: pend.lo ?? run.lo };
+            pend = { ...pend, a0: pend.a0, a1: run.a1, z0: Math.min(pend.z0, run.z0), z1: Math.max(pend.z1, run.z1), lo: pend.lo ?? run.lo };
           } else { if (pend) emit(pend, b); pend = run; }
           run = null;
         };
@@ -194,7 +205,9 @@ function plasterSkin(B: Builder,pieces: { fg: string; rect: Rect; z0: number; z1
             let zs: [number, number][] = [[z0, z1]];
             for (const h of holes) if (h.s0 <= s0 + 0.5 && h.s1 >= s1 - 0.5) zs = subtract(zs, h.z0, h.z1);
             for (const [za, zb] of zs) {
-              const n0 = di + dj > 0 ? F : F - T, n1 = di + dj > 0 ? F + T : F;
+              // FL2 sheet in the stairwell (lo 0) overlaps the FL1 sheet below +3.95: 2 mm proud so the two never z-fight
+              const TT = fg === 'FL2' && r.lo === 0 ? T + 2 : T;
+              const n0 = di + dj > 0 ? F : F - TT, n1 = di + dj > 0 ? F + TT : F;
               const m = mode === 'ext' ? ext : r.m!;
               if (alongX) B.box(lay, m, s0, n0, za, s1, n1, zb); else B.box(lay, m, n0, s0, za, n1, s1, zb);
             }
@@ -212,10 +225,10 @@ function plasterSkin(B: Builder,pieces: { fg: string; rect: Rect; z0: number; z1
           if (mode === 'int' && closed[k] && ko >= 0 && ko < N && !closed[ko]) {
             const ox = X0 + (i + 0.5 + di * 15) * C, oy = Y0 + (j + 0.5 + dj * 15) * C, rm = roomAt(ox, oy, fl);
             // stair flights and landings are no room, but their walls are indoor walls too (slit at the +2.56 landing corner)
-            const inStair = !rm?.ceiling_height && fg === 'FL1' && STAIR_RECTS().some((q) => ox > q[0] - 100 && ox < q[2] + 100 && oy > q[1] - 100 && oy < q[3] + 100);
+            const inStair = !rm?.ceiling_height && STAIR_RECTS().some((q) => ox > q[0] - 100 && ox < q[2] + 100 && oy > q[1] - 100 && oy < q[3] + 100);
             if (rm?.ceiling_height || inStair) {
               z = zOf(i, j, di, dj); m = wallMatForRoom(rm?.ceiling_height ? rm.id : null);
-              if (fg === 'FL2' && rm) lo = rm.level - 10;
+              if (fg === 'FL2') lo = rm?.ceiling_height ? rm.level - 10 : 0;
             }
           }
           if (!z) { flush(); continue; }
@@ -426,7 +439,10 @@ export function buildHouse(): HouseBuild {
     if (p.type === 'breeze_block') { breeze(B, lay, p.rect, 300, p.z1); colliders.push({ kind: 'wall', id: p.id, floor: p.fg, rect: p.rect, z0: 300, z1: p.z1 }); continue; }
     if (p.slope) {
       // wall under a lean-to roof: its top follows the roof pitch (clamped under the slab above)
-      const g = prismFromShape(shapeFromPoly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]]), p.z0, p.z0 + 100);
+      // stair upstands get no plaster sheet (it is flat): thicken them by the sheet so their faces line up with the plastered column beside them
+      const t = (p.slope as any).axis === 'x' ? 12 : 0, thinX = x1 - x0 < y1 - y0;
+      const [q0, q1, q2, q3] = thinX ? [x0 - t, y0, x1 + t, y1] : [x0, y0 - t, x1, y1 + t];
+      const g = prismFromShape(shapeFromPoly([[q0, q1], [q2, q1], [q2, q3], [q0, q3]]), p.z0, p.z0 + 100);
       const pos = g.getAttribute('position');
       for (let i = 0; i < pos.count; i++) if (pos.getY(i) > (p.z0 + 50) * M) pos.setY(i, slopeZ(p.slope, ((p.slope as any).axis === 'x' ? pos.getX(i) : pos.getZ(i)) / M) * M);
       g.computeVertexNormals();
@@ -459,7 +475,7 @@ export function buildHouse(): HouseBuild {
     const top = (c as any).top != null && (c as any).top < (c.floor === 'FL1' ? 3900 : 7200) ? (c as any).top : c.floor === 'FL1' ? 3900 : 7200;
     const rect: Rect = [x - w / 2, y - d / 2, x + w / 2, y + d / 2];
     if (glassCorner(c)) { // site photo 11: where two glass walls meet, the column reads as a bronze aluminium post
-      B.box(`${c.floor}|structure`, mat('metal:' + P.frame_bronze.hex), rect[0] + IN, rect[1] + IN, colBase(c), rect[2] - IN, rect[3] - IN, top - IN);
+      B.box(`${c.floor}|structure`, mat('satin:' + P.frame_bronze.hex), rect[0] + IN, rect[1] + IN, colBase(c), rect[2] - IN, rect[3] - IN, top - IN);
       colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: colBase(c), z1: top }); continue;
     }
     B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, mat('paint:' + P.wall_interior.hex, { wall: true })), mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0] + IN, rect[1] + IN, colBase(c), rect[2] - IN, rect[3] - IN, top - IN);

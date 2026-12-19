@@ -302,7 +302,8 @@ OPENINGS = [
       frame=FRAME_ALU, transoms=[5850], note="กระจกส่วนบนของ D1 ต่อจากชั้น 1; ภาพหน้างาน: คานกรอบนอนแบ่ง 3 ช่วง"),
     O("fl1_glass_stair_n", "GL", "FL1", [8000, 8200, 9600, 8300], 1000, 4000, "fixed", "ภาพหน้างาน", conf="design",
       frame=FRAME_ALU, note="ผนังกระจกข้างบันไดหลักฝั่งลานบริการ ต่อลงมาจากชั้น 2 ขอบล่างลาดตามบันได (ผนังกันตก fl1_w29 บังส่วนล่าง)"),
-    O("fl2_glass_stair_n", "GL", "FL2", [7950, 8200, 10700, 8300], 4000, 6250, "fixed", "A-13", conf="estimate",
+    # sill 3900 (not 4000): the frames of the two glass rows meet as one bronze transom (site photo), no white 100 mm wall strip
+    O("fl2_glass_stair_n", "GL", "FL2", [7950, 8200, 10700, 8300], 3900, 6250, "fixed", "A-13", conf="estimate",
       frame=FRAME_ALU, transoms=[5850], note="ผนังกระจกเหนือบันได (เส้นกรอบมีเสาเอ็นที่ x 8700, 9500, 10500) ไม่มีในตาราง; ภาพหน้างาน: มีคานกรอบนอนแบ่ง 3 ช่วง"),
     O("fl2_d5_br3", "D5", "FL2", [4230, 6550, 5230, 6650], 4000, 6250, "swing", "A-26, A-13",
       width_schedule=1000, height_schedule=2250, swing={"hinge": [4230, 6600], "dir": "in", "into": "fl2_bedroom3"},
