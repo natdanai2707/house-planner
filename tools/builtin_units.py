@@ -89,8 +89,10 @@ PLACE = {
     "07-fl2-master-wardrobe-curved-desk": dict(
         room="fl2_bedroom3", origin=[3590, 7997], right=[-1, 0], avail=[0, 1890], fit_u=[0, 2000],
         wall="ผนังใต้ห้องนอนใหญ่ (หน้า y 7997) x 3590 ถึงขอบซอก x 1700; เสาโค้ง 400 ยื่นเลยขอบซอก 110. ส่วนซอกโต๊ะ (u 2000-3900) ซ้ำกับแบบ 06 จึงใช้แบบ 06",
-        drop=["dk", "dk_top", "dk_dr1", "dk_dr2", "dk_dr3", "dk_fill", "dk_d1", "dk_d2", "dk_curve", "dk_sock",
+        drop=["wd_d1l", "wd_d2l", "dk", "dk_top", "dk_dr1", "dk_dr2", "dk_dr3", "dk_fill", "dk_d1", "dk_d2", "dk_curve", "dk_sock",
               "up", "up_niche", "up_d1", "up_d2", "up_d3", "up_fill", "up_top"],
+        # site photo 2: the wardrobe has two full-height doors (no split at 800, which the drawing note only estimated)
+        zset={"wd_d1u": [100, 2700], "wd_d2u": [100, 2700]},
         replaces=["bi_br3_wardrobe"]),
     "08-fl2-master-bed-wall": dict(
         room="fl2_bedroom3", origin=[100, 7000], right=[0, -1], avail=[403, 4500],
@@ -99,6 +101,8 @@ PLACE = {
         # owner: the nook needs a free-standing 1200 desk on the west wall (y 8050 -> 6850, final render "corner desk");
         # cut the 900 panel's overhang past the room corner from 403 to 200 so it stops at y 6800, slot stays on W7
         trim={k: [200, 9999] for k in ("p900_ul", "p900_ll")},
+        # site photo 5: the headboard is one band of warm brown wood, not four upholstered panels
+        finish={"hb1": "teak_wood", "hb2": "teak_wood", "hb3": "teak_wood", "hb4": "teak_wood"},
         replaces=["bi_br3_bed", "bi_br3_headboard"]),
     "09-fl2-bedroom2-glass-wardrobe": dict(
         room="fl2_bedroom2", origin=[100, 12750], right=[0, -1], avail=[0, 1050],
@@ -186,6 +190,8 @@ def place_one(key, js, pl, src_els, anchor, suffix, wk):
             tr = pl.get("trim", {}).get(e["id"])
             if tr:
                 e["u"] = [max(e["u"][0], tr[0]), min(e["u"][1], tr[1])]; e["note"] = (e.get("note") or "") + f" (ตัดเหลือ u {tr[0]}-{tr[1]})"
+            zr = pl.get("zset", {}).get(e["id"])
+            if zr: e["z"] = [float(zr[0]), float(zr[1])]; e["note"] = (e.get("note") or "") + f" (สูง z {zr[0]}-{zr[1]} ตามภาพหน้างาน)"
             if e["id"] in shift.get("ids", []): e["u"] = [e["u"][0] + shift["du"], e["u"][1] + shift["du"]]; e["note"] = (e.get("note") or "") + f" (เลื่อน {shift['du']} พ้นมุมตู้ผนังหลัง)"
             els.append(e)
         if pl["room"] in SEAMLESS_ROOMS: els = merge_panels(els)

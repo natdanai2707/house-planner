@@ -86,9 +86,11 @@ function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z
   for (const fg of ['FL1', 'FL2']) for (const mode of ['ext', 'int'] as const) {
     const sol: { r: Rect; z0: number; z1: number; skip: boolean }[] = [];
     for (const p of pieces) if (p.fg === fg) sol.push({ r: p.rect, z0: p.z0, z1: p.z1, skip: !!p.slope || p.type === 'breeze_block' });
+    // beams too: the wall under a beam stops at its underside, so the sheet stopped there and the beam face sat 22 mm back
+    for (const s of BEAMSEGS) if (s.fg === fg) sol.push({ r: s.r, z0: s.z0, z1: s.z1, skip: false });
     for (const c of H.columns) if (floorGroup(c.floor) === fg) {
       const [x, y] = c.center, [w, d] = c.size;
-      sol.push({ r: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], z0: colBase(c), z1: c.top ?? WALL_TOP[fg], skip: false });
+      if (!glassCorner(c)) sol.push({ r: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], z0: colBase(c), z1: c.top ?? WALL_TOP[fg], skip: false });
     }
     if (!sol.length) continue;
     const X0 = Math.min(...sol.map((s) => s.r[0])) - 600, Y0 = Math.min(...sol.map((s) => s.r[1])) - 600;
@@ -248,7 +250,9 @@ export function buildHouse(): HouseBuild {
     if (r.ceiling_height) {
       // ceiling_poly: the ceiling covers only part of the room (the rest is open to a double-height void)
       const cpoly: XY[] | undefined = (r as any).ceiling_poly;
-      const g = new THREE.ShapeGeometry(cpoly ? shapeFromPoly(cpoly) : shape); g.rotateX(Math.PI / 2); g.translate(0, (r.level + r.ceiling_height) * M, 0);
+      const csh = cpoly ? shapeFromPoly(cpoly) : shapeFromPoly(r.polygon as XY[]);
+      for (const h of ((r as any).ceiling_holes ?? []) as Rect[]) csh.holes.push(new THREE.Path(shapeFromPoly([[h[0], h[1]], [h[2], h[1]], [h[2], h[3]], [h[0], h[3]]]).getPoints()));
+      const g = new THREE.ShapeGeometry(csh); g.rotateX(Math.PI / 2); g.translate(0, (r.level + r.ceiling_height) * M, 0);
       if (cpoly) {
         const zc = r.level + r.ceiling_height, zt = (r as any).ceiling_edge_top ?? 3800;
         for (let i = 0; i < cpoly.length; i++) {
@@ -293,7 +297,8 @@ export function buildHouse(): HouseBuild {
 
   // ---------- walls (cut by openings) ----------
   const opsByFloor = (fg: string) => H.openings.filter((o) => floorGroup(o.floor) === fg);
-  const wallPieces: { fg: string; rect: Rect; z0: number; z1: number; id: string; type: string; slope?: Slope; fixed?: boolean }[] = [];
+  BEAMSEGS.length = 0;
+  const wallPieces: { fg: string; rect: Rect; z0: number; z1: number; id: string; type: string; slope?: Slope; fixed?: boolean }[] = []; PIECES = wallPieces;
   // a wall may stop lower than the storey (extension walls under a canopy): its own `top`
   const capOf = (w: any, fg: string) => Math.min(WALL_TOP[fg], w.top ?? Infinity);
   const openingCap = (o: Opening) => {
@@ -431,6 +436,10 @@ export function buildHouse(): HouseBuild {
     const [x, y] = c.center, [w, d] = c.size;
     const top = (c as any).top != null && (c as any).top < (c.floor === 'FL1' ? 3900 : 7200) ? (c as any).top : c.floor === 'FL1' ? 3900 : 7200;
     const rect: Rect = [x - w / 2, y - d / 2, x + w / 2, y + d / 2];
+    if (glassCorner(c)) { // site photo 11: where two glass walls meet, the column reads as a bronze aluminium post
+      B.box(`${c.floor}|structure`, mat('metal:' + P.frame_bronze.hex), rect[0] + IN, rect[1] + IN, colBase(c), rect[2] - IN, rect[3] - IN, top - IN);
+      colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: colBase(c), z1: top }); continue;
+    }
     B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, mat('paint:' + P.wall_interior.hex, { wall: true })), mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0] + IN, rect[1] + IN, colBase(c), rect[2] - IN, rect[3] - IN, top - IN);
     colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: colBase(c), z1: top });
   }
@@ -463,8 +472,12 @@ export function buildHouse(): HouseBuild {
       const end = s >= L, k = end ? NaN : kind(s + STEP / 2);
       if (k === k0) continue;
       if (k0 > 0) {
-        const top = k0, bot = top - (b.top - b.bottom);
         const r: Rect = along ? [x0 + s0, y0, x0 + Math.min(s, L), y1] : [x0, y0 + s0, x1, y0 + Math.min(s, L)];
+        // a beam dropped under the mezzanine is made shallower over a window rather than hanging in front of its glass
+        // (landing window W1, owner screenshot 2026-12-19)
+        const top = k0, bot = Math.max(top - (b.top - b.bottom), ...H.openings.filter((o) => floorGroup(o.floor) === b.floor && o.head < top - 60 &&
+          overlap(o.rect[0], o.rect[2], r[0], r[2]) > 1 && overlap(o.rect[1], o.rect[3], r[1], r[3]) > 1).map((o) => o.head));
+        BEAMSEGS.push({ fg: floorGroup(b.floor), r, z0: bot, z1: top });
         const cm = mat('paint:' + P.ceiling.hex), fm = extFaces(r, b.floor, cm);
         // a beam whose side is outside is a facade band: paint the whole beam (soffit too) the exterior colour
         const outside = Object.values(fm).some((m) => m !== cm);
@@ -841,10 +854,28 @@ function buildOpening(B: Builder, o: Opening, sym: THREE.Group, swings: HouseBui
     const rv = (a: number, b: number, p: number, q: number, za: number, zb: number, m: THREE.Material) => {
       if (vert) B.box(lay, m, p, a, za, q, b, zb); else B.box(lay, m, a, p, za, b, q, zb);
     };
+    // only where a wall really meets the opening: at a glass-to-glass corner or glass stacked on glass the lining showed
+    // as white posts and beams in the glass (owner screenshot 2026-12-19)
+    const solid = (la: number, lb: number, za: number, zb: number) => {
+      const r: Rect = vert ? [A0 + 20, la, A1 - 20, lb] : [la, A0 + 20, lb, A1 - 20];
+      return PIECES.some((w) => w.fg === fg && overlap(w.rect[0], w.rect[2], r[0], r[2]) > 5 && overlap(w.rect[1], w.rect[3], r[1], r[3]) > 5 && overlap(w.z0, w.z1, za, zb) > 5) ||
+        H.columns.some((k) => floorGroup(k.floor) === fg && overlap(colBase(k), k.floor === 'FL1' ? 3900 : 7200, za, zb) > 5 && overlap(k.center[0] - k.size[0] / 2, k.center[0] + k.size[0] / 2, r[0], r[2]) > 5 && overlap(k.center[1] - k.size[1] / 2, k.center[1] + k.size[1] / 2, r[1], r[3]) > 5);
+    };
+    const jl = solid(L0 - 40, L0 - 2, z0, z1), jr = solid(L1 + 2, L1 + 40, z0, z1);
+    const hd = solid(L0 + 20, L1 - 20, z1 + 2, z1 + 40), sl = solid(L0 + 20, L1 - 20, z0 - 40, z0 - 2);
     if (A1 - A0 > 60 && A1 - A0 < 450 && !/slide_partition/.test(o.operation)) for (const [p, q, m] of halves) {
-      rv(L0, L0 + Rv, p, q, z0, z1, m); rv(L1 - Rv, L1, p, q, z0, z1, m);
-      rv(L0, L1, p, q, z1 - Rv, z1, m);
-      if (!/swing|slide|pocket|bifold/.test(o.operation)) rv(L0, L1, p, q, z0, z0 + Rv, m);
+      // jambs only over the height the wall or column beside them really has
+      for (const [la, lb, on] of [[L0 - 40, L0 - 2, jl], [L1 + 2, L1 + 40, jr]] as [number, number, boolean][]) {
+        if (!on) continue;
+        let r0 = -1;
+        for (let z = z0; z <= z1; z += 50) {
+          const ok = z < z1 && solid(la, lb, z, Math.min(z1, z + 50));
+          if (ok && r0 < 0) r0 = z;
+          if (!ok && r0 >= 0) { rv(la < L0 ? L0 : L1 - Rv, la < L0 ? L0 + Rv : L1, p, q, r0, Math.min(z, z1), m); r0 = -1; }
+        }
+      }
+      if (hd) rv(L0, L1, p, q, z1 - Rv, z1, m);
+      if (sl && !/swing|slide|pocket|bifold/.test(o.operation)) rv(L0, L1, p, q, z0, z0 + Rv, m);
     }
   }
   // outer frame
@@ -1161,6 +1192,12 @@ function buildDressing(B: Builder, d: { id: string; opening: string; type: strin
   if (!room) return;
   const lay = `${room.floor}|dressings`;
   const off = c + sign * (d.type === 'blind' ? 90 : 170);
+  if (d.type === 'roller') { // site photo 5: pale fabric roller blind in a slim cassette, a third drawn
+    const p0: XY = vert ? [c + sign * 70, L0 + 20] : [L0 + 20, c + sign * 70], p1: XY = vert ? [c + sign * 70, L1 - 20] : [L1 - 20, c + sign * 70];
+    B.bar(lay, mat('satin:#bdb8b0'), p0, p1, 70, o.head - 80, o.head);
+    B.bar(lay, mat('fabric:#d9d6d0'), p0, p1, 4, o.head - 80 - (o.head - o.sill) * 0.3, o.head - 80);
+    return;
+  }
   if (d.type === 'blind') {
     const m = mat('wood:' + colourOf(d.colour_key));
     for (let z = o.sill + 40; z < o.head - 20; z += 55) {
@@ -1214,4 +1251,12 @@ function colBase(c: { floor: string; center: number[]; size: number[]; base: num
     if (Math.min(...xs) < x + w / 2 + g && Math.max(...xs) > x - w / 2 - g && Math.min(...ys) < y + d / 2 + g && Math.max(...ys) > y - d / 2 - g) b = Math.min(b, r.level - 200);
   }
   return b;
+}
+
+let PIECES: { fg: string; rect: Rect; z0: number; z1: number }[] = []; // the wall pieces of the current build, for openings
+const BEAMSEGS: { fg: string; r: Rect; z0: number; z1: number }[] = []; // beam pieces as built, for the plaster skin
+function glassCorner(c: { floor: string; center: number[]; size: number[] }): boolean {
+  const [x, y] = c.center, [w, d] = c.size, r = [x - w / 2 - 60, y - d / 2 - 60, x + w / 2 + 60, y + d / 2 + 60];
+  return H.openings.filter((o) => floorGroup(o.floor) === floorGroup(c.floor) && o.head - o.sill > 2500 &&
+    o.rect[0] < r[2] && o.rect[2] > r[0] && o.rect[1] < r[3] && o.rect[3] > r[1]).length >= 2;
 }

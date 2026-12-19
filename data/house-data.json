@@ -781,7 +781,7 @@
     ]
    ],
    "level": 150,
-   "ceiling_height": 2930,
+   "ceiling_height": 2920,
    "floor_finish": 1,
    "ceiling_finish": 1,
    "src": "A-12",
@@ -790,7 +790,15 @@
    "dims_on_drawing": {
     "w": 8400,
     "d": 5000
-   }
+   },
+   "ceiling_holes": [
+    [
+     9600,
+     9597,
+     10700,
+     10250
+    ]
+   ]
   },
   {
    "id": "mz_study",
@@ -7037,9 +7045,9 @@
   {
    "id": "bl_w7",
    "opening": "fl2_w7",
-   "type": "blind",
+   "type": "roller",
    "colour_key": "wood_oak_laminate",
-   "src": "render 11"
+   "src": "ภาพหน้างาน 5: ม่านม้วนผ้าสีเทาอ่อน (render 11 เป็นมู่ลี่ไม้)"
   },
   {
    "id": "bl_w9a",
@@ -10677,7 +10685,7 @@
       1050.0
      ],
      "z": [
-      800.0,
+      100.0,
       2700.0
      ],
      "d": [
@@ -10688,7 +10696,8 @@
      "handle": "groove_side",
      "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)",
      "handle_side": "right",
-     "handle_len": 650
+     "handle_len": 650,
+     "note": " (สูง z 100-2700 ตามภาพหน้างาน)"
     },
     {
      "id": "wd_d2u",
@@ -10699,7 +10708,7 @@
       1571.0
      ],
      "z": [
-      800.0,
+      100.0,
       2700.0
      ],
      "d": [
@@ -10710,47 +10719,8 @@
      "handle": "groove_side",
      "src": "แบบ (518) / ประมาณ (เส้นแบ่ง 800)",
      "handle_side": "left",
-     "handle_len": 650
-    },
-    {
-     "id": "wd_d1l",
-     "name": "บานล่างซ้าย",
-     "type": "door",
-     "u": [
-      532.0,
-      1050.0
-     ],
-     "z": [
-      100.0,
-      797.0
-     ],
-     "d": [
-      582.0,
-      600.0
-     ],
-     "finish": "light_wood",
-     "handle": "none",
-     "src": "แบบ / ประมาณ"
-    },
-    {
-     "id": "wd_d2l",
-     "name": "บานล่างขวา",
-     "type": "door",
-     "u": [
-      1053.0,
-      1571.0
-     ],
-     "z": [
-      100.0,
-      797.0
-     ],
-     "d": [
-      582.0,
-      600.0
-     ],
-     "finish": "light_wood",
-     "handle": "none",
-     "src": "แบบ / ประมาณ"
+     "handle_len": 650,
+     "note": " (สูง z 100-2700 ตามภาพหน้างาน)"
     },
     {
      "id": "col_base",
@@ -11004,7 +10974,7 @@
       0.0,
       50.0
      ],
-     "finish": "fabric",
+     "finish": "teak_wood",
      "src": "แบบ (850) / ประมาณ (แบ่ง 4)"
     },
     {
@@ -11023,7 +10993,7 @@
       0.0,
       50.0
      ],
-     "finish": "fabric",
+     "finish": "teak_wood",
      "src": "แบบ / ประมาณ"
     },
     {
@@ -11042,7 +11012,7 @@
       0.0,
       50.0
      ],
-     "finish": "fabric",
+     "finish": "teak_wood",
      "src": "แบบ / ประมาณ"
     },
     {
@@ -11061,7 +11031,7 @@
       0.0,
       50.0
      ],
-     "finish": "fabric",
+     "finish": "teak_wood",
      "src": "แบบ / ประมาณ"
     },
     {
@@ -21395,7 +21365,7 @@
     5385,
     10344
    ],
-   "z": 3080,
+   "z": 3070,
    "drop": 0,
    "model": "Lamptitude GR-CEIL",
    "lm": 900,
@@ -21413,7 +21383,7 @@
     8986,
     10344
    ],
-   "z": 3080,
+   "z": 3070,
    "drop": 0,
    "model": "Lamptitude GR-CEIL",
    "lm": 900,
@@ -21431,7 +21401,7 @@
     5385,
     13549
    ],
-   "z": 3080,
+   "z": 3070,
    "drop": 0,
    "model": "Lamptitude GR-CEIL",
    "lm": 900,
@@ -21449,7 +21419,7 @@
     8986,
     13549
    ],
-   "z": 3080,
+   "z": 3070,
    "drop": 0,
    "model": "Lamptitude GR-CEIL",
    "lm": 900,

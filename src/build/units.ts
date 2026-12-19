@@ -37,6 +37,7 @@ export function finishMat(f: string | undefined): THREE.Material {
     case 'mirror': return mat('mirror');
     case 'metal': return mat('metal:#b9bbbd');
     case 'fabric': return mat('fabric:#cfc6b8');
+    case 'teak_wood': return mat('wood:#9b5d38'); // site photo 5: master bed headboard band
     case 'led': return mat('led');
     default: return mat('laminate:' + P.laminate_dark.hex);
   }
@@ -178,7 +179,7 @@ export function buildUnit(B: Builder, u: BuiltinUnit, room: Room, parts: UnitPar
         if (shared && pieces.length === 1 && e.type !== 'carcass') roundedUD(m, b, shared.radius ?? 100, shared.round!.slice(5), shared.radius_d);
         else if (e.radius && pieces.length === 1 && e.round?.startsWith('plan:')) roundedUD(m, b, e.radius, e.round.slice(5), e.radius_d);
         else if (e.radius && pieces.length === 1) roundedUZ(m, b, e.radius, e.round ?? 'all');
-        else { round = e.type === 'top' ? 3 : e.type === 'headboard' ? 15 : 0; for (const p of pieces) box(m, p); round = 0; }
+        else { round = e.type === 'top' ? 3 : e.type === 'headboard' && e.finish === 'fabric' ? 15 : 0; for (const p of pieces) box(m, p); round = 0; }
         if (['carcass', 'bed_platform'].includes(e.type) && e.z[0] < 1500)
           colliders.push({ kind: 'builtin', id: `${u.id}:${e.id}`, floor: floorGroup(room.floor), rect: rectOf(b), z0: z0w, z1: z1w });
         break;

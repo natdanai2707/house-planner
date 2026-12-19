@@ -81,8 +81,10 @@ ROOMS = [
     R("fl1_store", "FL1", "เก็บของใต้บันได", [[9600, 8400], [10800, 8400], [10800, 9500], [9600, 9500]], 300, 2030, 4, 1),
     R("fl1_car_store", "FL1", "ห้องเก็บอุปกรณ์รถ (ใต้บันได)", [[9600, 9600], [10700, 9600], [10700, 10250], [9600, 10250]], 150, None, 1, 1,
       src="เจ้าของบ้าน", conf="design", note="ห้องเล็กใต้บันไดขึ้นชั้นลอย ผนังทึบ ประตูบานเปิดด้านหน้า เข้าจากโรงรถ ห้องเก็บของใต้บันไดหลัง (fl1_store) เข้าจากประตูหลัง D3 เท่านั้น"),
-    R("fl1_carport", "FL1", "จอดรถ", [[4000, 9600], [12400, 9600], [12400, 14600], [4000, 14600]], 150, 2930, 1, 1,
-      dims_on_drawing={"w": 8400, "d": 5000}, note="กว้าง 5.40 + 2.80, ฝ้า 2.93/2.43/2.78 ตามตำแหน่ง"),
+    R("fl1_carport", "FL1", "จอดรถ", [[4000, 9600], [12400, 9600], [12400, 14600], [4000, 14600]], 150, 2920, 1, 1,  # 2930 on the drawing: 10 mm lower so it does not z-fight the mezzanine slab underside (+3.08)
+      dims_on_drawing={"w": 8400, "d": 5000}, note="กว้าง 5.40 + 2.80, ฝ้า 2.93/2.43/2.78 ตามตำแหน่ง",
+      # the stair to the mezzanine (f3) is walled off inside the carport; no carport ceiling over it (owner screenshot 2026-12-19)
+      ceiling_holes=[[9600, 9597, 10700, 10250]]),
     # MEZZ
     R("mz_study", "MEZZ", "ชั้นลอย", [[4900, 9050], [5400, 9050], [5400, 9700], [9600, 9700], [9600, 10300], [10700, 10300], [10700, 12300], [4900, 12300]], 3280, 4620, 6, 2,
       src="A-13", dims_on_drawing={"w": 5800, "d": 2550}, ceiling_follows_roof=True,
@@ -673,7 +675,7 @@ DRESSINGS = [
     {"id": "cur_d20", "opening": "fl2_d20", "type": "curtain", "layers": ["sheer", "drape"], "colour_key": "curtain_sheer", "src": "render 12"},
     {"id": "cur_d18", "opening": "fl2_d18", "type": "curtain", "layers": ["sheer"], "colour_key": "curtain_sheer", "src": "render 17, 20"},
     {"id": "cur_d17", "opening": "fl2_d17", "type": "curtain", "layers": ["sheer"], "colour_key": "curtain_sheer", "src": "render 10"},
-    {"id": "bl_w7", "opening": "fl2_w7", "type": "blind", "colour_key": "wood_oak_laminate", "src": "render 11"},
+    {"id": "bl_w7", "opening": "fl2_w7", "type": "roller", "colour_key": "wood_oak_laminate", "src": "ภาพหน้างาน 5: ม่านม้วนผ้าสีเทาอ่อน (render 11 เป็นมู่ลี่ไม้)"},
     {"id": "bl_w9a", "opening": "fl2_w9a", "type": "blind", "colour_key": "wood_oak_laminate", "src": "render 12"},
     {"id": "bl_w9b", "opening": "fl2_w9b", "type": "blind", "colour_key": "wood_oak_laminate", "src": "render 14"},
     {"id": "bl_w2", "opening": "fl1_w2", "type": "blind", "colour_key": "wood_oak_laminate", "src": "estimate"},
