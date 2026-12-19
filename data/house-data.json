@@ -2129,7 +2129,7 @@
    "orient": "h",
    "thk": 98,
    "base": 400,
-   "top": 2560,
+   "top": 2360,
    "type": "brick",
    "src": "A-12",
    "conf": "scaled",
@@ -3772,6 +3772,42 @@
    "conf": "design"
   },
   {
+   "id": "fl1_wf_f3_e",
+   "floor": "FL1",
+   "rect": [
+    10700,
+    9600,
+    10850,
+    10350
+   ],
+   "orient": "v",
+   "thk": 150,
+   "base": 2560,
+   "top": 3280,
+   "type": "brick",
+   "src": "เจ้าของบ้าน (ช่องแสงข้างบันไดขึ้นชั้นลอย)",
+   "conf": "design",
+   "full_height": true
+  },
+  {
+   "id": "fl1_wf_f3_w",
+   "floor": "FL1",
+   "rect": [
+    9450,
+    9600,
+    9600,
+    10300
+   ],
+   "orient": "v",
+   "thk": 150,
+   "base": 2560,
+   "top": 3280,
+   "type": "brick",
+   "src": "เจ้าของบ้าน (ช่องแสงข้างบันไดขึ้นชั้นลอย)",
+   "conf": "design",
+   "full_height": true
+  },
+  {
    "id": "fl1_elec_w",
    "floor": "FL1",
    "rect": [
@@ -4244,7 +4280,7 @@
    "orient": "h",
    "thk": 98,
    "base": 400,
-   "top": 2560,
+   "top": 2360,
    "type": "brick",
    "src": "ปิดช่อง 20 มม. ระหว่างปลายผนัง fl1_w46 กับเสา fl1_c12 (แสงลอด)",
    "conf": "design"
@@ -4278,7 +4314,7 @@
    "orient": "h",
    "thk": 98,
    "base": 400,
-   "top": 2560,
+   "top": 2360,
    "type": "brick",
    "src": "ปิดช่อง 40 มม. ระหว่างปลายผนัง fl1_w46 กับเสา fl1_c13 (แสงลอด)",
    "conf": "design"

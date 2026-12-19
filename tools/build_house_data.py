@@ -154,7 +154,7 @@ for w in WALLS:
         w["keep_under_opening"] = True
         w["note"] = "ผนังกันตกข้างบันไดหลัก ขอบบนลาดตามบันได กระจกอยู่ด้านบน (ภาพหน้างาน)"
     if w["id"] == "fl1_w46":
-        w["top"] = 2560; w["note"] = "ผนังใต้ชานพัก +2.56 หยุดที่ระดับชานพัก บันไดขึ้นชั้นลอยเดินผ่านได้ (เจ้าของบ้าน)"
+        w["top"] = 2360; w["note"] = "ผนังใต้ชานพัก +2.56 หยุดที่ระดับชานพัก บันไดขึ้นชั้นลอยเดินผ่านได้ (เจ้าของบ้าน)"
 # walls drawn on A-13 but missed by the extraction (tools/check/envelope.py): FL2 west wall of bath 3 / bedroom 2
 for i, r in enumerate([[-100, 10197, 100, 10400], [-100, 10900, 100, 12600], [-100, 12800, 100, 12920]]):
     WALLS.append({"id": f"fl2_wx{i}", "floor": "FL2", "rect": r, "orient": "v", "thk": 200, "base": WALL_BASE["FL2"],
@@ -170,6 +170,12 @@ WALLS += [
     # end wall of the +2.56 landing (owner, 2026-12-18): the wall sat 100 behind columns C10/C13 and beam B16, so the column return
     # caught a bright slit of light; fill it flush with the column and beam faces (x 10700) so the end wall reads as one plane
     {"id": "fl1_wf_landing_e", "floor": "FL1", "rect": [10700, 8400, 10800, 9480], "orient": "v", "thk": 100, "base": 2560, "top": 3500, "type": "brick", "src": "เจ้าของบ้าน (ผนังเรียบก่อนขึ้นชั้นลอย)", "conf": "design"},
+    # sides of the flight up to the mezzanine (f3): the under-stair walls follow the stair, the FL2 walls above start at +3.08;
+    # the strip between them opened onto the carport (owner screenshot 2026-12-19, bright gap beside the first steps)
+    {"id": "fl1_wf_f3_e", "floor": "FL1", "rect": [10700, 9600, 10850, 10350], "orient": "v", "thk": 150, "base": 2560, "top": 3280, "type": "brick",
+     "src": "เจ้าของบ้าน (ช่องแสงข้างบันไดขึ้นชั้นลอย)", "conf": "design", "full_height": True},
+    {"id": "fl1_wf_f3_w", "floor": "FL1", "rect": [9450, 9600, 9600, 10300], "orient": "v", "thk": 150, "base": 2560, "top": 3280, "type": "brick",
+     "src": "เจ้าของบ้าน (ช่องแสงข้างบันไดขึ้นชั้นลอย)", "conf": "design", "full_height": True},
     # electrical room behind D12: opens only to the front, closed off from the corridor (owner)
     {"id": "fl1_elec_w", "floor": "FL1", "rect": [3300, 8670, 3400, 9600], "orient": "v", "thk": 100, "base": 400, "top": 4000, "type": "brick", "src": "เจ้าของบ้าน", "conf": "design"},
     # under-stair car-equipment room (owner): solid side walls follow the flight, front wall up to the soffit

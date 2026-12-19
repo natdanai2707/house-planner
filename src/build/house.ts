@@ -81,7 +81,8 @@ export function frontDir(box: Rect, room?: Room): XY {
  * outside from the border, and lay one 12 mm painted sheet on every run of outside face (not where it looks into a roofed
  * room: those walls keep that room's finish), with holes for the openings.
  */
-function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z1: number; type: string; slope?: Slope }[]) {
+const STAIR_RECTS = (): Rect[] => [...H.stair.flights.map((f) => f.rect as Rect), ...H.stair.landings.map((l) => l.rect as Rect)];
+function plasterSkin(B: Builder,pieces: { fg: string; rect: Rect; z0: number; z1: number; type: string; slope?: Slope }[]) {
   const C = 10, R = 15, T = 12, ext = mat('paint:' + P.ext_wall.hex, { wall: true });
   for (const fg of ['FL1', 'FL2']) for (const mode of ['ext', 'int'] as const) {
     const sol: { r: Rect; z0: number; z1: number; skip: boolean }[] = [];
@@ -123,7 +124,15 @@ function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z
     }
     // z of a face cell: from the nearest real solid behind it (closed-only cells borrow from their neighbours inward)
     const zOf = (i: number, j: number, di: number, dj: number): [number, number] | null => {
-      for (let s = 0; s <= 2 * R + 2; s++) { const k = (j - dj * s) * NX + (i - di * s); if (k < 0 || k >= N) return null; if (solid[k]) return skip[k] ? null : [zlo[k], zhi[k]]; }
+      for (let s = 0; s <= 2 * R + 2; s++) {
+        const k = (j - dj * s) * NX + (i - di * s); if (k < 0 || k >= N) return null;
+        if (!solid[k]) continue;
+        if (skip[k]) return null;
+        // faces a few mm apart (a beam 3 mm proud of the wall under it) round to neighbouring cells: take both, or the sheet covered only the beam
+        let lo = zlo[k], hi = zhi[k];
+        for (let q = 1; q <= 2; q++) { const kk = (j - dj * (s + q)) * NX + (i - di * (s + q)); if (kk >= 0 && kk < N && solid[kk] && !skip[kk]) { lo = Math.min(lo, zlo[kk]); hi = Math.max(hi, zhi[kk]); } }
+        return [lo, hi];
+      }
       return null;
     };
     const fl = searchFloors(fg);
@@ -132,7 +141,18 @@ function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z
       const nA = alongX ? NX : NY, nB = alongX ? NY : NX;
       for (let b = 0; b < nB; b++) {
         let run: { a0: number; a1: number; z0: number; z1: number; m?: THREE.Material; lo?: number } | null = null;
-        const flush = () => { if (run) emit(run, b); run = null; };
+        // a piece under 150 mm (where two solids of different height meet) joins its neighbour instead of being dropped: a dropped piece left a dark slit
+        type Run = { a0: number; a1: number; z0: number; z1: number; m?: THREE.Material; lo?: number };
+        let pend: Run | null = null;
+        const short = (r: Run) => (r.a1 - r.a0) * C < 150;
+        const flush = () => {
+          if (!run) return;
+          if (pend && pend.a1 === run.a0 && pend.m === run.m && (short(run) || short(pend))) {
+            const keep = short(run) ? pend : run;
+            pend = { ...keep, a0: pend.a0, a1: run.a1, lo: pend.lo ?? run.lo };
+          } else { if (pend) emit(pend, b); pend = run; }
+          run = null;
+        };
         const emit = (r: { a0: number; a1: number; z0: number; z1: number; m?: THREE.Material; lo?: number }, bb: number) => {
           if ((r.a1 - r.a0) * C < 150) return;
           // exact face plane: outermost real face behind the run
@@ -191,9 +211,11 @@ function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z
           // interior: one sheet per wall plane of a roofed room, so wall/column/beam joints are plastered over (owner)
           if (mode === 'int' && closed[k] && ko >= 0 && ko < N && !closed[ko]) {
             const ox = X0 + (i + 0.5 + di * 15) * C, oy = Y0 + (j + 0.5 + dj * 15) * C, rm = roomAt(ox, oy, fl);
-            if (rm?.ceiling_height) {
-              z = zOf(i, j, di, dj); m = wallMatForRoom(rm.id);
-              if (fg === 'FL2') lo = rm.level - 10;
+            // stair flights and landings are no room, but their walls are indoor walls too (slit at the +2.56 landing corner)
+            const inStair = !rm?.ceiling_height && fg === 'FL1' && STAIR_RECTS().some((q) => ox > q[0] - 100 && ox < q[2] + 100 && oy > q[1] - 100 && oy < q[3] + 100);
+            if (rm?.ceiling_height || inStair) {
+              z = zOf(i, j, di, dj); m = wallMatForRoom(rm?.ceiling_height ? rm.id : null);
+              if (fg === 'FL2' && rm) lo = rm.level - 10;
             }
           }
           if (!z) { flush(); continue; }
@@ -202,7 +224,7 @@ function plasterSkin(B: Builder, pieces: { fg: string; rect: Rect; z0: number; z
           if (run && run.m === m && Math.abs(z[0] - run.z0) < 150 && Math.abs(z[1] - run.z1) < 150) { run.a1 = a + 1; run.z0 = Math.min(run.z0, z[0]); run.z1 = Math.max(run.z1, z[1]); if (lo != null) run.lo = Math.min(run.lo ?? 1e9, lo); }
           else { flush(); run = { a0: a, a1: a + 1, z0: z[0], z1: z[1], m, lo }; }
         }
-        flush();
+        flush(); if (pend) emit(pend, b); pend = null;
       }
     }
   }

@@ -139,16 +139,16 @@ export class Lighting {
       } else if (f.type === 'chandelier') {
         const dr = f.drop * M;
         const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, dr, 6), black); cable.position.y = -dr / 2; g.add(cable);
-        // site photos: a wooden slatted cage pendant (onion shape) with a small warm bulb inside, not a wire sphere
+        // site photo (stair void, 2026-12-19): thin rose-gold wire cage (onion shape) with a small warm bulb inside
         const prof = [[0.025, 0], [0.11, -0.07], [0.18, -0.2], [0.2, -0.31], [0.17, -0.43], [0.09, -0.52], [0.03, -0.55]];
-        const slat = new THREE.MeshStandardMaterial({ color: '#9c6a3c', roughness: 0.7 }); slat.clippingPlanes = CLIP.global;
+        const slat = new THREE.MeshStandardMaterial({ color: '#c89a72', metalness: 0.85, roughness: 0.35 }); slat.clippingPlanes = CLIP.global;
         const top = -dr;
-        for (let k = 0; k < 14; k++) {
-          const a = (k / 14) * Math.PI * 2;
+        for (let k = 0; k < 20; k++) {
+          const a = (k / 20) * Math.PI * 2;
           const curve = new THREE.CatmullRomCurve3(prof.map(([r, h]) => new THREE.Vector3(Math.cos(a) * r, top + h, Math.sin(a) * r)));
-          g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.011, 5, false), slat));
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.0035, 4, false), slat));
         }
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.01, 4, 32), slat); ring.rotation.x = Math.PI / 2; ring.position.y = top - 0.31; g.add(ring);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.004, 4, 32), slat); ring.rotation.x = Math.PI / 2; ring.position.y = top - 0.31; g.add(ring);
         const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), this.glow); bulb.position.y = top - 0.3; g.add(bulb);      } else if (f.type === 'linear_pendant') {
         // long wooden LED bar on two thin cables, lit strip on the underside
         const dr = f.drop * M, L = (f.len ?? 1500) * M, ax = f.axis === 'y';
