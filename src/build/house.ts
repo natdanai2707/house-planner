@@ -94,7 +94,7 @@ function plasterSkin(B: Builder,pieces: { fg: string; rect: Rect; z0: number; z1
     for (const s of BEAMSEGS) if (s.fg === fg) sol.push({ r: s.r, z0: s.z0, z1: s.z1, skip: false, beam: true });
     for (const c of H.columns) if (floorGroup(c.floor) === fg) {
       const [x, y] = c.center, [w, d] = c.size;
-      if (!glassCorner(c)) sol.push({ r: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], z0: colBase(c), z1: c.top ?? WALL_TOP[fg], skip: false });
+      if (!glassCorner(c)) sol.push({ r: [x - w / 2, y - d / 2, x + w / 2, y + d / 2], z0: colBase(c), z1: (c as any).glass_from ?? c.top ?? WALL_TOP[fg], skip: false });
     }
     if (!sol.length) continue;
     const X0 = Math.min(...sol.map((s) => s.r[0])) - 600, Y0 = Math.min(...sol.map((s) => s.r[1])) - 600;
@@ -426,8 +426,15 @@ export function buildHouse(): HouseBuild {
     const base = WALL_BASE[fg], top = openingCap(o);
     const r: Rect = [...o.rect] as Rect;
     const sillBase = o.floor === 'MEZZ' ? 3180 : base;
-    if (o.sill - sillBase > 20) wallPieces.push({ fg, rect: r, z0: sillBase, z1: o.sill, id: o.id + '_sill', type: 'infill' });
-    if (top - o.head > 20) wallPieces.push({ fg, rect: r, z0: o.head, z1: top, id: o.id + '_head', type: 'infill', slope: openingSlope(o) });
+    // openings stacked in one wall (storeroom door D3 under the landing glass): the infill of one stops at the other
+    const others = H.openings.filter((q) => q !== o && floorGroup(q.floor) === fg && overlap(q.rect[0], q.rect[2], r[0], r[2]) > 1 && overlap(q.rect[1], q.rect[3], r[1], r[3]) > 1);
+    const fill = (z0: number, z1: number, id: string, slope?: Slope) => {
+      let segs: [number, number][] = [[z0, z1]];
+      for (const q of others) segs = subtract(segs, q.sill, q.head);
+      for (const [a, b] of segs) if (b - a > 20) wallPieces.push({ fg, rect: r, z0: a, z1: b, id, type: 'infill', slope });
+    };
+    if (o.sill - sillBase > 20) fill(sillBase, o.sill, o.id + '_sill');
+    if (top - o.head > 20) fill(o.head, top, o.id + '_head', openingSlope(o));
   }
   for (const p of wallPieces) {
     if (!p.fixed) p.z1 = Math.min(p.z1, underMezzTop(p.fg, p.rect));
@@ -476,6 +483,13 @@ export function buildHouse(): HouseBuild {
     const rect: Rect = [x - w / 2, y - d / 2, x + w / 2, y + d / 2];
     if (glassCorner(c)) { // site photo 11: where two glass walls meet, the column reads as a bronze aluminium post
       B.box(`${c.floor}|structure`, mat('satin:' + P.frame_bronze.hex), rect[0] + IN, rect[1] + IN, colBase(c), rect[2] - IN, rect[3] - IN, top - IN);
+      colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: colBase(c), z1: top }); continue;
+    }
+    const gf = (c as any).glass_from as number | undefined;
+    if (gf) { // column in a glass line above an upstand (C09 at the +2.56 landing): concrete below, bronze post between the glass panes above
+      const paint = mat('paint:' + P.wall_interior.hex, { wall: true });
+      B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, paint), paint, rect[0] + IN, rect[1] + IN, colBase(c), rect[2] - IN, rect[3] - IN, gf);
+      B.box(`${c.floor}|structure`, mat('satin:' + P.frame_bronze.hex), rect[0] + IN, rect[1] + IN, gf, rect[2] - IN, rect[3] - IN, top - IN);
       colliders.push({ kind: 'column', id: c.id, floor: c.floor, rect, z0: colBase(c), z1: top }); continue;
     }
     B.boxM(`${c.floor}|structure`, extFaces(rect, c.floor, mat('paint:' + P.wall_interior.hex, { wall: true })), mat('paint:' + P.wall_interior.hex, { wall: true }), rect[0] + IN, rect[1] + IN, colBase(c), rect[2] - IN, rect[3] - IN, top - IN);

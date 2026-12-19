@@ -7,7 +7,7 @@
 | ✅ | ตัดชั้น iso ALL | floor=ALL cut=9500 |
 | ✅ | ตัดชั้น iso FL1 | floor=FL1 cut=1600 |
 | ✅ | ตัดชั้น iso FL2 | floor=FL2 cut=5200 |
-| ✅ | ภาพตัดชั้น 1 ต่างจากชั้น 2 (iso) | diff=3.7 |
+| ✅ | ภาพตัดชั้น 1 ต่างจากชั้น 2 (iso) | diff=3.8 |
 | ✅ | ตัดชั้น plan ALL | floor=FL2 cut=5200 |
 | ✅ | ตัดชั้น plan FL1 | floor=FL1 cut=1600 |
 | ✅ | ตัดชั้น plan FL2 | floor=FL2 cut=5200 |

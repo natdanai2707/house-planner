@@ -225,6 +225,9 @@ COLS = cols("FL1", [
 for c in COLS:
     if c["id"] == "fl1_c15":
         c["top"] = 3080; c["note"] = "หยุดใต้พื้นชั้นลอย ไม่โผล่หน้ากระจกสูงสองชั้น (เจ้าของบ้าน)"
+    # C09 stands in the stair glass line between the flight glass and the landing glass: above the upstand it is a bronze post (owner, 2026-12-19)
+    if c["id"] == "fl1_c09":
+        c["glass_from"] = 2810; c["note"] = "เหนือผนังกันตก +2.81 เป็นเสาอลูมิเนียมสีบรอนซ์ระหว่างกระจก (เจ้าของบ้าน)"
 
 # ---------------- openings ----------------
 FRAME_ALU = "อลูมิเนียม ORG/PREMIER Semi Euro สีบรอนซ์ (สีตามเรนเดอร์) กระจกเขียวตัดแสง"
@@ -302,6 +305,9 @@ OPENINGS = [
       frame=FRAME_ALU, transoms=[5850], note="กระจกส่วนบนของ D1 ต่อจากชั้น 1; ภาพหน้างาน: คานกรอบนอนแบ่ง 3 ช่วง"),
     O("fl1_glass_stair_n", "GL", "FL1", [8000, 8200, 9600, 8300], 1000, 4000, "fixed", "ภาพหน้างาน", conf="design",
       frame=FRAME_ALU, note="ผนังกระจกข้างบันไดหลักฝั่งลานบริการ ต่อลงมาจากชั้น 2 ขอบล่างลาดตามบันได (ผนังกันตก fl1_w29 บังส่วนล่าง)"),
+    # side of the +2.56 landing toward the service yard: glass above a 250 upstand (+2.81), the same as along the flight; it was a solid wall (owner, 2026-12-19)
+    O("fl1_glass_landing_n", "GL", "FL1", [9800, 8200, 10700, 8300], 2810, 4000, "fixed", "เจ้าของบ้าน + ภาพหน้างาน", conf="design",
+      frame=FRAME_ALU, note="กระจกข้างชานพัก +2.56 ต่อจากกระจกข้างบันได เหนือผนังกันตกสูง 0.25"),
     # sill 3900 (not 4000): the frames of the two glass rows meet as one bronze transom (site photo), no white 100 mm wall strip
     O("fl2_glass_stair_n", "GL", "FL2", [7950, 8200, 10700, 8300], 3900, 6250, "fixed", "A-13", conf="estimate",
       frame=FRAME_ALU, transoms=[5850], note="ผนังกระจกเหนือบันได (เส้นกรอบมีเสาเอ็นที่ x 8700, 9500, 10500) ไม่มีในตาราง; ภาพหน้างาน: มีคานกรอบนอนแบ่ง 3 ช่วง"),
