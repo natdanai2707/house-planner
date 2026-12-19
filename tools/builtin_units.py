@@ -85,6 +85,11 @@ PLACE = {
         avail=[0, 2297], fit_u=[0, 2297],
         wall="มุม nook ตะวันตกเฉียงใต้: ผนังหลัง = ผนังใต้ (หน้า y 8650) เต็มช่วง x 1699 (ชิดข้างเสา/ผนังซอก) ถึงผนังตะวันตก (x -598) ตามภาพหน้างานห้องนอน 3; ผนังขวา = ผนังตะวันตก fl2_w29 (หน้า x -598) จากมุม",
         shift={"right": {"ids": ["r_upper", "r_band", "r_d1", "r_d2", "r_d3"], "du": 350}},
+        # site photos 9-10: the wood side of the curved column (bu_07 col_side, 110 thick, x 1590-1700) runs back to this wall,
+        # so the back run starts at u 110; the four upper doors and three drawers share what is left evenly
+        trim={k: [110, 9999] for k in ("b_upper", "b_band", "b_niche", "b_niche_back", "b_shelf", "b_sp1", "b_top", "b_knee", "b_low1")},
+        uset={"b_d1": [110, 567], "b_d2": [570, 1027], "b_d3": [1030, 1487], "b_d4": [1490, 1947],
+              "b_dr1": [110, 834], "b_dr2": [839, 1563], "b_dr3": [1568, 2297]},
         replaces=["bi_br3_nook_closet", "bi_br3_desk"]),
     "07-fl2-master-wardrobe-curved-desk": dict(
         room="fl2_bedroom3", origin=[3590, 7997], right=[-1, 0], avail=[0, 1890], fit_u=[0, 2000],
@@ -93,6 +98,12 @@ PLACE = {
               "up", "up_niche", "up_d1", "up_d2", "up_d3", "up_fill", "up_top"],
         # site photo 2: the wardrobe has two full-height doors (no split at 800, which the drawing note only estimated)
         zset={"wd_d1u": [100, 2700], "wd_d2u": [100, 2700]},
+        # site photos 9-10: the column is solid back to the wall (no 150 slot behind it), and its right side is one wood
+        # face that runs straight back past the nook jog (x 1700) to the desk wall, where the white upper cabinets start
+        dset={k: [0, None] for k in ("col_base", "col_base_top", "col_back", "col_canopy")},
+        add=[{"id": "col_side", "name": "แผงไม้ข้างเสาโค้ง ต่อถึงผนังหลังซอกโต๊ะ", "type": "panel", "u": [1890, 2000], "z": [0, 2800],
+              "d": [-653, 0], "finish": "light_wood", "src": "ภาพหน้างาน 9-10",
+              "note": "ข้างเสาด้านซอกโต๊ะเป็นไม้ผืนเดียวยาวถึงผนังหลังซอก ตู้แขวนขาวชนแผงนี้ (เจ้าของบ้าน)"}],
         replaces=["bi_br3_wardrobe"]),
     "08-fl2-master-bed-wall": dict(
         room="fl2_bedroom3", origin=[100, 7000], right=[0, -1], avail=[403, 4500],
@@ -192,8 +203,14 @@ def place_one(key, js, pl, src_els, anchor, suffix, wk):
                 e["u"] = [max(e["u"][0], tr[0]), min(e["u"][1], tr[1])]; e["note"] = (e.get("note") or "") + f" (ตัดเหลือ u {tr[0]}-{tr[1]})"
             zr = pl.get("zset", {}).get(e["id"])
             if zr: e["z"] = [float(zr[0]), float(zr[1])]; e["note"] = (e.get("note") or "") + f" (สูง z {zr[0]}-{zr[1]} ตามภาพหน้างาน)"
+            ur = pl.get("uset", {}).get(e["id"])
+            if ur: e["u"] = [float(ur[0]), float(ur[1])]
+            dr = pl.get("dset", {}).get(e["id"])
+            if dr: e["d"] = [float(dr[0]) if dr[0] is not None else e["d"][0], float(dr[1]) if dr[1] is not None else e["d"][1]]
             if e["id"] in shift.get("ids", []): e["u"] = [e["u"][0] + shift["du"], e["u"][1] + shift["du"]]; e["note"] = (e.get("note") or "") + f" (เลื่อน {shift['du']} พ้นมุมตู้ผนังหลัง)"
             els.append(e)
+        if wk is None or wk == "_":
+            for a in pl.get("add", []): els.append({**a, "u": [float(a["u"][0]), float(a["u"][1])], "z": [float(a["z"][0]), float(a["z"][1])], "d": [float(a["d"][0]), float(a["d"][1])]})
         if pl["room"] in SEAMLESS_ROOMS: els = merge_panels(els)
         return {"id": "bu_" + key[:2] + suffix, "key": key + suffix, "room": pl["room"], "file": js["file"], "title": js["title"] + (f" ({wk})" if wk else ""),
                 "anchor": anchor, "elements": els, "overall": js.get("overall"), "issues": js.get("issues", [])}

@@ -12,7 +12,6 @@ import { Furniture, defaultItems, floorGroup, type FItem } from './app/furniture
 import { Walk } from './app/walk';
 import { Lighting, fmtHour, type LightMode } from './app/lighting';
 import { Post, type Quality } from './app/post';
-import { Review, REVIEW } from './app/review';
 import { exportForBake, applyBake, probeMaterial, localProbe, SETTINGS, BAKE_U, type BakeInfo } from './app/bake';
 import type { XY, Room } from './types';
 import { designsFor, thumb, SWATCHES } from './app/designs';
@@ -68,15 +67,12 @@ const poche = new THREE.Mesh(new THREE.BufferGeometry(), pocheMat); poche.render
 // lighting: sun by time of day + luminaires from E-11 / E-15
 const QUALITY: Quality = (localStorage.getItem('b8.quality') as Quality) || (isTouch ? 'low' : 'high');
 const lights = new Lighting(scene, sun, hemi, renderer, QUALITY === 'high' ? 14 : 6, QUALITY === 'high' ? 6 : 2);
-const LS = { markers: false, review: localStorage.getItem('b8.review') !== '0' };
+const LS = { markers: false };
 
 // furniture
 const furn = new Furniture(hb);
 scene.add(furn.group);
 
-// review pins (G-1 fit, G-2 drawing vs render) — temporary, see src/app/review.ts
-const review = new Review((room) => { if (S.room !== room) flyToRoom(room); });
-scene.add(review.group);
 
 // ---------------- cameras ----------------
 const CENTER = new THREE.Vector3(5.2, 2, 8);
@@ -193,7 +189,6 @@ function applyVisibility() {
   updatePoche(); updateFurnOutline();
   lights.setFloorFilter((f) => S.view === 'walk' || S.floor === 'ALL' || (f.floor === 'MEZZ' ? 'FL2' : f.floor) === S.floor);
   lights.refreshVisibility(S.view === 'walk' ? 1e5 : S.cut, S.view === 'walk', LS.markers, S.view);
-  review.refresh(LS.review && !ib, (f) => S.view === 'walk' || S.floor === 'ALL' || f === S.floor, S.view === 'walk' ? 1e5 : S.cut);
   lightsDirty = true;
   // the bake is only valid for the closed house (walk, or the whole house with its roof)
   const opened = !(S.view === 'walk' || (S.view !== 'plan' && !ib && S.roof && S.floor === 'ALL' && cut >= 8700));
@@ -855,15 +850,6 @@ document.querySelectorAll<HTMLButtonElement>('#quality button').forEach((b) => {
   b.classList.toggle('on', b.dataset.q === QUALITY);
   b.addEventListener('click', () => { localStorage.setItem('b8.quality', b.dataset.q!); location.reload(); });
 });
-$('#tReview').addEventListener('change', (e) => { LS.review = (e.target as HTMLInputElement).checked; localStorage.setItem('b8.review', LS.review ? '1' : '0'); applyVisibility(); });
-($('#tReview') as HTMLInputElement).checked = LS.review;
-$('#reviewList').innerHTML = REVIEW.map((p) => `<li><button data-rv="${p.unit}"><b>${p.label}</b><span>${p.notes.map((n) => `<em class="${n.kind}">${n.code}</em>`).join(' ')}</span></button></li>`).join('') || '<li class="rv-empty">ไม่มีจุดค้างตรวจ</li>';
-$('#reviewList').addEventListener('click', (e) => {
-  const b = (e.target as HTMLElement).closest('button[data-rv]') as HTMLElement | null; if (!b) return;
-  const pin = review.pins.find((p) => p.pin.unit === b.dataset.rv); if (!pin) return;
-  if (!LS.review) { LS.review = true; ($('#tReview') as HTMLInputElement).checked = true; }
-  flyToRoom(pin.room); applyVisibility(); review.open(pin.pin.unit);
-});
 $('#tLightMk').addEventListener('change', (e) => { LS.markers = (e.target as HTMLInputElement).checked; applyVisibility(); });
 addEventListener('keydown', (e) => {
   if ((e.target as HTMLElement).closest('input, select, textarea')) return;
@@ -1003,7 +989,6 @@ frame();
 (window as any).__data = H;
 /** Test/export hook: render the scene with an orthographic camera to a PNG data URL of w x h pixels. */
 function renderOrtho(o: { pos: number[]; target: number[]; up?: number[]; halfW: number; halfH: number; w: number; h: number }) {
-  review.group.visible = false; // pins never show in exported images
   const cam = new THREE.OrthographicCamera(-o.halfW, o.halfW, o.halfH, -o.halfH, 0.1, 300);
   cam.position.fromArray(o.pos); if (o.up) cam.up.fromArray(o.up); cam.lookAt(new THREE.Vector3().fromArray(o.target));
   cam.updateProjectionMatrix();
@@ -1012,12 +997,10 @@ function renderOrtho(o: { pos: number[]; target: number[]; up?: number[]; halfW:
   post.render(cam);
   const url = canvas.toDataURL('image/png');
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize();
-  review.group.visible = LS.review;
   return url;
 }
 /** Render from an eye point (plan mm) with horizontal FOV, like a render camera. */
 function renderEye(o: { pos: number[]; look: number[]; eye: number; lookEye?: number; fovH: number; w: number; h: number }) {
-  review.group.visible = false; // pins never show in exported images
   const a = o.w / o.h;
   const fovV = (2 * Math.atan(Math.tan((o.fovH * Math.PI) / 360) / a) * 180) / Math.PI;
   const cam = new THREE.PerspectiveCamera(fovV, a, 0.05, 200);
@@ -1029,13 +1012,11 @@ function renderEye(o: { pos: number[]; look: number[]; eye: number; lookEye?: nu
   post.render(cam);
   const url = canvas.toDataURL('image/jpeg', 0.88);
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); resize();
-  review.group.visible = LS.review;
   return url;
 }
 /** Fitting hook: luminance (0..1) of a w x h render from an eye point, rendered off-screen without shadows. */
 const fitRT = new THREE.WebGLRenderTarget(1, 1);
 function renderGray(o: { pos: number[]; look: number[]; eye: number; fovH: number; w: number; h: number }) {
-  review.group.visible = false; // pins never show in exported images
   const a = o.w / o.h;
   const fovV = (2 * Math.atan(Math.tan((o.fovH * Math.PI) / 360) / a) * 180) / Math.PI;
   const cam = new THREE.PerspectiveCamera(fovV, a, 0.05, 200);
@@ -1049,7 +1030,6 @@ function renderGray(o: { pos: number[]; look: number[]; eye: number; fovH: numbe
   const px = new Uint8Array(o.w * o.h * 4); renderer.readRenderTargetPixels(fitRT, 0, 0, o.w, o.h, px);
   const g = new Array(o.w * o.h);
   for (let y = 0; y < o.h; y++) for (let x = 0; x < o.w; x++) { const i = ((o.h - 1 - y) * o.w + x) * 4; g[y * o.w + x] = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255; }
-  review.group.visible = LS.review;
   return g;
 }
-(window as any).__app = { bakeReady, bakeU: BAKE_U, exportBake: () => exportForBake(hb.layers, [{ tag: 'FURN', root: furn.group }, { tag: 'CTX', root: ctxGround }]), review, lights, post, setHour, startPT, stopPT, pt: () => ptm, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };
+(window as any).__app = { bakeReady, bakeU: BAKE_U, exportBake: () => exportForBake(hb.layers, [{ tag: 'FURN', root: furn.group }, { tag: 'CTX', root: ctxGround }]), lights, post, setHour, startPT, stopPT, pt: () => ptm, renderGray, renderOrtho, renderEye, S, furn, setView, setFloor, flyToRoom, select, applyVisibility, renderRoomPanel, walk, hb };
