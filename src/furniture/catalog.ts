@@ -437,6 +437,111 @@ const wallRail: Builder = (w, d, h, c) => {
   for (let k = 0; k < n; k++) box(g, m, 0, bh + (h - bh) / 2, -d / 2 + 0.08 + ((d - 0.12) * k) / (n - 1), w, h - bh, 0.024);
   return g;
 };
+
+/** Dark walnut: canvas grain (long streaks along local X of each part), one shared material. */
+let walnutM: THREE.MeshStandardMaterial | null = null;
+export function walnut() {
+  if (walnutM) return walnutM;
+  const W = 512, Hh = 128, cv = document.createElement('canvas'); cv.width = W; cv.height = Hh; const g = cv.getContext('2d')!;
+  g.fillStyle = '#7a5539'; g.fillRect(0, 0, W, Hh);
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 140; i++) {
+    const y = rnd() * Hh, a = 0.04 + rnd() * 0.12, dark = rnd() < 0.6;
+    g.strokeStyle = dark ? `rgba(40,22,12,${a * 1.6})` : `rgba(150,108,76,${a})`; g.lineWidth = 0.6 + rnd() * 2.2;
+    g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= W; x += 32) g.lineTo(x, y + Math.sin(x / 90 + i) * 2 + (rnd() - 0.5) * 1.5);
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.colorSpace = THREE.SRGBColorSpace;
+  walnutM = new THREE.MeshStandardMaterial({ map: t, roughness: 0.55 });
+  walnutM.clippingPlanes = CLIP.global; walnutM.clipShadows = true;
+  return walnutM;
+}
+/** Tapered round bar between two points (metres, group space). */
+function bar(g: THREE.Group, m: THREE.Material, a: THREE.Vector3, b: THREE.Vector3, r0: number, r1: number, seg = 14) {
+  const d = b.clone().sub(a), L = d.length();
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, L, seg), m);
+  mesh.position.copy(a).addScaledVector(d, 0.5);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+  mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); return mesh;
+}
+/** Solid wood dining table: 30 mm top, slim apron, four tapered round legs (owner's photos: dark walnut). */
+const tableWalnut: Builder = (w, d, h) => {
+  const g = new THREE.Group(); const m = walnut(); const t = 0.03;
+  rbox(g, m, 0, h - t / 2, 0, w, t, d, 0.008, 2);
+  const ix = w / 2 - 0.12, iz = d / 2 - 0.1, ah = 0.075, ay = h - t - ah / 2;
+  box(g, m, 0, ay, -iz, 2 * ix, ah, 0.022); box(g, m, 0, ay, iz, 2 * ix, ah, 0.022);
+  box(g, m, -ix, ay, 0, 0.022, ah, 2 * iz); box(g, m, ix, ay, 0, 0.022, ah, 2 * iz);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1])
+    bar(g, m, new THREE.Vector3(sx * (ix + 0.02), 0, sz * (iz + 0.015)), new THREE.Vector3(sx * ix, h - t, sz * iz), 0.021, 0.029, 20);
+  return g;
+};
+/** Dining armchair: one continuous arm + back rail, tapered legs, upholstered pad (colour = seat fabric).
+ *  About W 568 x D 530 x H 765, seat 425, arm 655: the bentwood armchair in the owner's photos (generic stand-in). */
+const diningArmchair: Builder = (w, d, h, c) => {
+  const g = new THREE.Group(); const m = walnut(); const f = fabric(c);
+  const sx = w / 0.568, sz = d / 0.53, sy = h / 0.765;                 // keep proportions when resized
+  const P = (x: number, y: number, z: number) => new THREE.Vector3(x * sx, y * sy, z * sz); // z = +front
+  const armZ = 0.655, fx = 0.235, fz = 0.205, bx = 0.205, bz = -0.15;
+  for (const s of [-1, 1]) {
+    bar(g, m, P(s * (fx + 0.012), 0, fz + 0.025), P(s * fx, armZ - 0.03, fz), 0.0145, 0.0185);
+    bar(g, m, P(s * (bx + 0.012), 0, bz - 0.11), P(s * bx, armZ + 0.02, bz), 0.0145, 0.019);
+    box(g, m, s * fx * sx, 0.355 * sy, (fz + bz) / 2 * sz, 0.022, 0.04, (fz - bz) * sz);
+  }
+  box(g, m, 0, 0.355 * sy, fz * sz, 2 * fx * sx, 0.04, 0.024); box(g, m, 0, 0.355 * sy, (bz - 0.025) * sz, 2 * bx * sx, 0.04, 0.024);
+  // seat board + pad (trapezoid, wider at the front)
+  const trap = (fw: number, bw: number, z0: number, z1: number, r: number) => {
+    // rounded trapezoid: straight edges, corner radius r
+    const pts = [[-fw, z0], [fw, z0], [bw, z1], [-bw, z1]].map(([x, z]) => new THREE.Vector2(x * sx, z * sz));
+    const sh = new THREE.Shape();
+    for (let i = 0; i < 4; i++) {
+      const p0 = pts[(i + 3) % 4], p1 = pts[i], p2 = pts[(i + 1) % 4];
+      const a = p0.clone().sub(p1).normalize(), b = p2.clone().sub(p1).normalize();
+      const s0 = p1.clone().addScaledVector(a, r), s1 = p1.clone().addScaledVector(b, r);
+      if (i === 0) sh.moveTo(s0.x, s0.y); else sh.lineTo(s0.x, s0.y);
+      sh.quadraticCurveTo(p1.x, p1.y, s1.x, s1.y);
+    }
+    sh.closePath(); return sh;
+  };
+  const board = new THREE.ExtrudeGeometry(trap(0.245, 0.215, 0.235, -0.175, 0.05), { depth: 0.018, bevelEnabled: false, curveSegments: 6 });
+  board.rotateX(Math.PI / 2); board.translate(0, 0.393 * sy, 0);
+  const bmesh = new THREE.Mesh(board, m); bmesh.castShadow = bmesh.receiveShadow = true; g.add(bmesh);
+  const pad = new THREE.ExtrudeGeometry(trap(0.232, 0.203, 0.222, -0.16, 0.06), { depth: 0.022, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.012, bevelSegments: 3, curveSegments: 6 });
+  pad.rotateX(Math.PI / 2); pad.translate(0, (0.425 - 0.01) * sy, 0);
+  const pm = new THREE.Mesh(pad, f); pm.castShadow = pm.receiveShadow = true; g.add(pm);
+  // arm + back rail swept along a U (plan), section 4 verts: inner-bottom, outer-bottom, outer-top, inner-top
+  const path: [number, number][] = [];
+  const zs = Array.from({ length: 9 }, (_, i) => 0.232 - i * (0.06 + 0.232) / 8);
+  for (const z of zs) path.push([-0.25, z]);
+  for (let i = 1; i < 24; i++) { const th = Math.PI + (Math.PI * i) / 24; path.push([0.25 * Math.cos(th), -0.06 + 0.205 * Math.sin(th)]); }
+  for (const z of [...zs].reverse()) path.push([0.25, z]);
+  const Ls = [0]; for (let i = 1; i < path.length; i++) Ls.push(Ls[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+  const mid = Ls[Ls.length - 1] / 2, pos: number[] = [], idx: number[] = [];
+  path.forEach((p, i) => {
+    const a = path[Math.max(i - 1, 0)], b = path[Math.min(i + 1, path.length - 1)];
+    let tx = b[0] - a[0], tz = b[1] - a[1]; const tl = Math.hypot(tx, tz); tx /= tl; tz /= tl;
+    let nx = tz, nz = -tx; if (nx * p[0] + nz * (p[1] + 0.06) < 0) { nx = -nx; nz = -nz; }
+    const u = Math.abs(Ls[i] - mid) / mid; let wv = Math.max(0, Math.min(1, (0.62 - u) / 0.42)); wv = wv * wv * (3 - 2 * wv);
+    let hg = 0.032 + 0.103 * wv; const th = 0.046 - 0.024 * wv, top = armZ + (0.765 - armZ) * wv, lean = 0.03 * wv;
+    if (u > 0.92) hg *= 1 - (u - 0.92) * 2.5;
+    const ib = [p[0] - nx * th / 2, p[1] - nz * th / 2], ob = [p[0] + nx * th / 2, p[1] + nz * th / 2];
+    for (const [q, y, l] of [[ib, top - hg, 0], [ob, top - hg, 0], [ob, top, lean], [ib, top, lean]] as [number[], number, number][])
+      pos.push((q[0] + nx * l) * sx, y * sy, (q[1] + nz * l) * sz);
+  });
+  const n = path.length;
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < 4; k++) {
+    const a = i * 4 + k, b = i * 4 + ((k + 1) % 4), c2 = (i + 1) * 4 + ((k + 1) % 4), d2 = (i + 1) * 4 + k;
+    idx.push(a, d2, c2, a, c2, b);
+  }
+  idx.push(0, 1, 2, 0, 2, 3); const e = (n - 1) * 4; idx.push(e, e + 2, e + 1, e, e + 3, e + 2);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx);
+  // UV along the rail so the grain follows it
+  const uv: number[] = []; path.forEach((_, i) => { for (let k = 0; k < 4; k++) uv.push(Ls[i] * 2, k * 0.05); });
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.computeVertexNormals();
+  const rail = new THREE.Mesh(geo, m); rail.castShadow = rail.receiveShadow = true; g.add(rail);
+  return g;
+};
+
 export const CATALOG: CatalogItem[] = [
   { type: 'sofa', category: 'โซฟา', label: 'โซฟา 3 ที่นั่ง', w: 2200, d: 900, h: 800, color: '#E6E0D6', build: sofa },
   { type: 'sofa_2', category: 'โซฟา', label: 'โซฟา 2 ที่นั่ง', w: 1600, d: 880, h: 800, color: '#E6E0D6', build: sofa },
@@ -449,12 +554,14 @@ export const CATALOG: CatalogItem[] = [
   { type: 'bed_5', category: 'เตียง', label: 'เตียง 5 ฟุต', w: 1600, d: 2100, h: 450, color: '#C9C2B6', build: bed },
   { type: 'bedding', category: 'เตียง', label: 'ที่นอน+ชุดเครื่องนอน (วางบนฐานบิลท์อิน)', w: 1800, d: 2000, h: 350, color: '#B9AE9E', build: beddingOnly },
   { type: 'bed_35', category: 'เตียง', label: 'เตียง 3.5 ฟุต', w: 1100, d: 2050, h: 450, color: '#C9C2B6', build: bed },
+  { type: 'dining_table_walnut', category: 'โต๊ะ', label: 'โต๊ะอาหารไม้วอลนัท 2.00x1.00', w: 2000, d: 1000, h: 750, color: '#4A3122', build: tableWalnut },
   { type: 'dining_table', category: 'โต๊ะ', label: 'โต๊ะอาหาร 8 ที่นั่ง', w: 2400, d: 950, h: 750, color: '#D9C2A0', build: tablePedestal },
   { type: 'table', category: 'โต๊ะ', label: 'โต๊ะสี่เหลี่ยม', w: 1600, d: 800, h: 750, color: '#D9C2A0', build: table },
   { type: 'coffee_table', category: 'โต๊ะ', label: 'โต๊ะกลาง', w: 1100, d: 600, h: 400, color: '#D9C2A0', build: table },
   { type: 'side_table_round', category: 'โต๊ะ', label: 'โต๊ะข้างกลม', w: 450, d: 450, h: 520, color: '#D9C2A0', build: sideRound },
   { type: 'desk', category: 'โต๊ะ', label: 'โต๊ะทำงาน', w: 1200, d: 600, h: 750, color: '#D9C2A0', build: desk },
   { type: 'desk_long', category: 'โต๊ะ', label: 'โต๊ะทำงานยาว', w: 3000, d: 600, h: 750, color: '#D9C2A0', build: table },
+  { type: 'dining_armchair', category: 'เก้าอี้', label: 'อาร์มแชร์ทานข้าว ไม้วอลนัท', w: 568, d: 530, h: 765, color: '#5A6B3C', build: diningArmchair },
   { type: 'chair', category: 'เก้าอี้', label: 'เก้าอี้', w: 500, d: 520, h: 820, color: '#B5AEA4', build: chair },
   { type: 'chair_row', category: 'เก้าอี้', label: 'เก้าอี้ (แถว)', w: 2000, d: 500, h: 820, color: '#B5AEA4', build: chairRow },
   { type: 'stool', category: 'เก้าอี้', label: 'สตูล', w: 400, d: 400, h: 450, color: '#CFC7BB', build: stool },

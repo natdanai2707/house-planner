@@ -19914,52 +19914,109 @@
    "note": "ราวตากผ้าสแตนเลสติดผนังคอนกรีตฝั่งกำแพงรั้ว ยื่น 40 ซม. สูง 1.90"
   },
   {
-   "id": "ff_dining_table",
+   "id": "ff_dining_table_w",
    "room": "fl1_dining",
-   "type": "dining_table",
+   "type": "dining_table_walnut",
    "box": [
-    700,
-    3650,
-    3100,
-    4600
+    900,
+    3625,
+    2900,
+    4625
    ],
    "height": 750,
-   "src": "render 01, 02",
-   "conf": "estimate",
-   "top": "ไม้โอ๊คอ่อน",
-   "base": "ขาเดี่ยวลอน 2 ขา",
-   "note": "โต๊ะ 8 ที่นั่ง 2.40 x 0.95 ตามเรนเดอร์ (เจ้าของบ้านเลือก) A-15 เป็นโต๊ะ 2.00 x 0.80"
+   "src": "เจ้าของบ้าน",
+   "conf": "design",
+   "top": "ไม้วอลนัทเข้ม",
+   "note": "โต๊ะ 2.00 x 1.00 ไม้สีเข้มชุดเดียวกับเก้าอี้ กลางโต๊ะใต้โคมแขวน lt_28 (แทนโต๊ะ 2.40 ตามเรนเดอร์เดิม)"
   },
   {
-   "id": "ff_dining_chairs_n",
+   "id": "ff_dining_armchair_1",
    "room": "fl1_dining",
-   "type": "chair_row",
+   "type": "dining_armchair",
    "box": [
-    750,
-    3150,
-    3050,
-    3650
+    966,
+    3130,
+    1534,
+    3660
    ],
-   "height": 800,
-   "src": "render 01, 02",
-   "conf": "estimate",
-   "count": 4,
+   "height": 765,
+   "src": "เจ้าของบ้าน (รูปเก้าอี้ที่เลือก)",
+   "conf": "design",
    "facing": "south"
   },
   {
-   "id": "ff_dining_chairs_s",
+   "id": "ff_dining_armchair_2",
    "room": "fl1_dining",
-   "type": "chair_row",
+   "type": "dining_armchair",
    "box": [
-    750,
-    4600,
-    3050,
-    5100
+    1616,
+    3130,
+    2184,
+    3660
    ],
-   "height": 800,
-   "src": "render 01, 02",
-   "conf": "estimate",
-   "count": 4,
+   "height": 765,
+   "src": "เจ้าของบ้าน (รูปเก้าอี้ที่เลือก)",
+   "conf": "design",
+   "facing": "south"
+  },
+  {
+   "id": "ff_dining_armchair_3",
+   "room": "fl1_dining",
+   "type": "dining_armchair",
+   "box": [
+    2266,
+    3130,
+    2834,
+    3660
+   ],
+   "height": 765,
+   "src": "เจ้าของบ้าน (รูปเก้าอี้ที่เลือก)",
+   "conf": "design",
+   "facing": "south"
+  },
+  {
+   "id": "ff_dining_armchair_4",
+   "room": "fl1_dining",
+   "type": "dining_armchair",
+   "box": [
+    966,
+    4590,
+    1534,
+    5120
+   ],
+   "height": 765,
+   "src": "เจ้าของบ้าน (รูปเก้าอี้ที่เลือก)",
+   "conf": "design",
+   "facing": "north"
+  },
+  {
+   "id": "ff_dining_armchair_5",
+   "room": "fl1_dining",
+   "type": "dining_armchair",
+   "box": [
+    1616,
+    4590,
+    2184,
+    5120
+   ],
+   "height": 765,
+   "src": "เจ้าของบ้าน (รูปเก้าอี้ที่เลือก)",
+   "conf": "design",
+   "facing": "north"
+  },
+  {
+   "id": "ff_dining_armchair_6",
+   "room": "fl1_dining",
+   "type": "dining_armchair",
+   "box": [
+    2266,
+    4590,
+    2834,
+    5120
+   ],
+   "height": 765,
+   "src": "เจ้าของบ้าน (รูปเก้าอี้ที่เลือก)",
+   "conf": "design",
    "facing": "north"
   },
   {
