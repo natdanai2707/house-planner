@@ -30,3 +30,38 @@ Download: https://raw.githubusercontent.com/natdanai2707/house-planner/claude/op
 | `cam_wide` | From the desk side, wall with the stair window behind |
 
 Previews (48 samples): `mezzanine_cam_*.jpg` in this folder.
+
+---
+
+# dining.blend: house B8, dining room (ห้องทานข้าว), for furniture planning
+
+Made by `tools/bake/blender_house.py scene WORK OUT dining`. Same sky, sun and render settings as mezzanine.blend
+(exposure 0.0). Furniture builders: `tools/bake/furniture_blend.py`.
+
+Download: https://raw.githubusercontent.com/natdanai2707/house-planner/claude/optimistic-allen-5cryng/assets/blender/dining.blend
+
+## Room
+- fl1_dining: plan x 0.10 to 3.85 m, y 2.50 to 6.30 m. Floor Z = 0.40, ceiling Z = 3.30.
+- South wall: built-in 18 (white base, upper doors, glass niches, lit tall shelf), front face at plan y 5.70 (Blender Y -5.70).
+- West: sliding glass to the side garden. East: open to the living room. Coffee counter (built-in 19) on the living side.
+
+## Collection "New dining set" (the old loose dining set is removed)
+| Object | Notes |
+|---|---|
+| `Dining table` | 2000 x 1000 x 750, top 30 mm, four tapered round legs, dark walnut. Centre at plan (1.90, 4.125) |
+| `Armchair`, `Armchair.001` to `.005` | Linked duplicates (edit one mesh, all follow). W 568 x D 530 x H 765, seat 425, arm 655. Dark walnut, green felt pad. Generic stand-in for the bentwood armchair in the owner's photos |
+| `Linear pendant` + `pendant_led` | 1500 mm wood bar on brass rods, bottom 1.36 m below the ceiling (lt_28, E-11). Area light 25 W warm |
+
+Materials: `walnut_dark` (procedural grain), `seat_felt_green` (swap Base Color for grey or black leather), `brass_brushed`.
+Empty `TABLE_CENTRE` marks the table centre on the floor.
+
+## Cameras
+| Camera | View |
+|---|---|
+| `cam_from_living` | From the living room towards the garden glass (active) |
+| `cam_to_builtin` | From the north wall towards built-in 18 |
+| `cam_from_glass` | From the garden glass corner towards the living room and coffee counter |
+| `cam_top` | High corner view, whole set |
+| `cam_chair` | Close-up of one chair at the table (portrait) |
+
+Previews: `dining_cam_*.jpg` in this folder.

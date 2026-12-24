@@ -549,7 +549,55 @@ SCENES = {
             'cam_wide': {'pos': [6200, 11900], 'look': [10700, 10600], 'eye': 4950, 'look_eye': 4500, 'fov_h': 84, 'w': 1600, 'h': 1100},
         },
     },
+    # dining room (fl1_dining, floor +0.40, ceiling +3.30): built-in 18 on the south wall, sliding glass west, open to living east.
+    # The current loose dining set is dropped and a new one is built in collection 'New dining set' (tools/bake/furniture_blend.py).
+    'dining': {
+        'title': 'ห้องทานข้าว (fl1_dining) · โต๊ะ 2000x1000 + อาร์มแชร์ 6 ตัว ไม้วอลนัทเข้ม',
+        'box': [-2500, 0, 8100, 8600], 'z': [-200, 3700],
+        'floor_mm': 400,
+        'ev': 0.0,
+        'drop_furn': [100, 2500, 3850, 6300],
+        'mark': {'name': 'TABLE_CENTRE', 'at': [1900, 4125], 'note': 'กลางโต๊ะใต้โคมแขวน lt_28 (E-11) พื้น +0.40 ฝ้า +3.30 หน้าตู้บิ้วอิน 18 อยู่ที่ plan y 5.70'},
+        'dining_set': {'table': {'at': [1900, 4125], 'w': 2000, 'd': 1000, 'h': 750},
+                       'chairs': [[1250, 3395, 0], [1900, 3395, 0], [2550, 3395, 0], [1250, 4855, 180], [1900, 4855, 180], [2550, 4855, 180]],
+                       'pendant': {'at': [1900, 4125], 'ceiling': 3300, 'drop': 1360, 'len': 1500}},
+        'cameras': {
+            'cam_from_living': {'pos': [5300, 3150], 'look': [600, 4700], 'eye': 1950, 'look_eye': 1300, 'fov_h': 72, 'w': 1600, 'h': 1100},
+            'cam_to_builtin': {'pos': [1900, 2650], 'look': [1900, 6000], 'eye': 1900, 'look_eye': 1350, 'fov_h': 84, 'w': 1600, 'h': 1100},
+            'cam_from_glass': {'pos': [350, 2750], 'look': [3400, 5300], 'eye': 1900, 'look_eye': 1300, 'fov_h': 80, 'w': 1600, 'h': 1100},
+            'cam_top': {'pos': [3700, 2750], 'look': [1900, 4125], 'eye': 3150, 'look_eye': 600, 'fov_h': 70, 'w': 1600, 'h': 1100},
+            'cam_chair': {'pos': [3350, 2950], 'look': [2500, 3500], 'eye': 1350, 'look_eye': 850, 'fov_h': 48, 'w': 1100, 'h': 1400},
+        },
+    },
 }
+
+
+def build_dining_set(A, coll):
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('furniture_blend', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'furniture_blend.py'))
+    F = importlib.util.module_from_spec(spec); spec.loader.exec_module(F)
+    D = A['dining_set']; fz = A['floor_mm'] / 1000
+    wd = F.wood(); st = F.felt()
+    t = D['table']
+    tb = F.dining_table(wd, t['w'] / 1000, t['d'] / 1000, t['h'] / 1000)
+    tb.location = (t['at'][0] / 1000, -t['at'][1] / 1000, fz); coll.objects.link(tb)
+    proto = None
+    for i, (x, y, rot) in enumerate(D['chairs']):
+        if proto is None:
+            proto = F.armchair_bentwood(wd, st, name='Armchair')
+            ob = proto
+        else:
+            ob = proto.copy(); ob.name = f'Armchair.{i:03d}'   # linked duplicate: edit one mesh, all chairs follow
+        ob.location = (x / 1000, -y / 1000, fz); ob.rotation_euler = (0, 0, math.radians(rot))
+        coll.objects.link(ob)
+    p = D['pendant']
+    pd = F.linear_pendant(wd, p['len'] / 1000, p['drop'] / 1000)
+    pd.location = (p['at'][0] / 1000, -p['at'][1] / 1000, p['ceiling'] / 1000); coll.objects.link(pd)
+    ld = bpy.data.lights.new('pendant_led', 'AREA'); ld.shape = 'RECTANGLE'
+    ld.size = p['len'] / 1000 - 0.06; ld.size_y = 0.024; ld.energy = 25; ld.color = (1.0, 0.78, 0.55)
+    lo = bpy.data.objects.new('pendant_led', ld)
+    lo.location = (p['at'][0] / 1000, -p['at'][1] / 1000, (p['ceiling'] - p['drop']) / 1000 - 0.006); coll.objects.link(lo)
+    log('dining set: table', t['w'], 'x', t['d'], ',', len(D['chairs']), 'chairs, pendant')
 
 
 def cmd_scene(name):
@@ -577,6 +625,9 @@ def cmd_scene(name):
         keep = (C[:, 0] > x0) & (C[:, 0] < x1) & (C[:, 2] > y0) & (C[:, 2] < y1) & (C[:, 1] > z0) & (C[:, 1] < z1)
         if m['layer'] == 'CTX':
             keep[:] = True  # context ground disc stays whole
+        if m['layer'] == 'FURN' and A.get('drop_furn'):
+            fx0, fy0, fx1, fy1 = [v / 1000 for v in A['drop_furn']]
+            keep &= ~((C[:, 0] > fx0) & (C[:, 0] < fx1) & (C[:, 2] > fy0) & (C[:, 2] < fy1))
         if not keep.any():
             continue
         I = I[keep]
@@ -612,6 +663,8 @@ def cmd_scene(name):
         sc.collection.objects.unlink(ob); lc.objects.link(ob)
         first = first or ob
     sc.camera = first
+    if A.get('dining_set'):
+        build_dining_set(A, col('New dining set'))
     mk = A['mark']
     e = bpy.data.objects.new(mk['name'], None); e.empty_display_type = 'ARROWS'; e.empty_display_size = 0.5
     e.location = (mk['at'][0] / 1000, -mk['at'][1] / 1000, A['floor_mm'] / 1000); e['note'] = mk['note']
