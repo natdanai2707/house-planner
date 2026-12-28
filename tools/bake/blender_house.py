@@ -581,8 +581,10 @@ SCENES['dining_options'] = dict(SCENES['dining'], **{
                    'chair_sets': {'Curve': 'armchair_curve', 'Classic': 'armchair_classic'}, 'seat_mat': 'seat_fabric_cream', 'seat_rgb': [226, 219, 204],
                    'chairs': [[1200, 3395, 0], [1900, 3395, 0], [2600, 3395, 0], [1200, 4855, 180], [1900, 4855, 180], [2600, 4855, 180]],
                    'pendant': {'at': [1900, 4125], 'ceiling': 3300, 'drop': 1360, 'len': 1500}},
-    'cameras': dict(SCENES['dining']['cameras'], cam_side={'pos': [3750, 2700], 'look': [1500, 4500], 'eye': 1500, 'look_eye': 900, 'fov_h': 72, 'w': 1600, 'h': 1100}),
-    'variant_cams': ['cam_side'],
+    'cameras': dict(SCENES['dining']['cameras'], cam_side={'pos': [3750, 2700], 'look': [1500, 4500], 'eye': 1500, 'look_eye': 900, 'fov_h': 72, 'w': 1600, 'h': 1100},
+                    cam_wide={'pos': [4600, 2950], 'look': [1300, 4500], 'eye': 1650, 'look_eye': 850, 'fov_h': 76, 'w': 1600, 'h': 1100},
+                    cam_wide_b={'pos': [5300, 3000], 'look': [1200, 4500], 'eye': 1650, 'look_eye': 850, 'fov_h': 74, 'w': 1600, 'h': 1100}),
+    'variant_cams': ['cam_side', 'cam_wide'],
 })
 
 
@@ -732,7 +734,7 @@ def cmd_scene(name):
                         continue
                     for o in tcols:
                         o.hide_render = o is not c
-                    for cn in A['variant_cams']:
+                    for cn in [x for x in os.environ.get('VCAMS', ','.join(A['variant_cams'])).split(',') if x]:
                         sc.camera = bpy.data.objects[cn]
                         sc.render.filepath = os.path.join(OUT, f"{name}_{tag}_{cn}.png")
                         t = time.time(); bpy.ops.render.render(write_still=True); log('preview', tag, cn, round(time.time() - t), 's')
