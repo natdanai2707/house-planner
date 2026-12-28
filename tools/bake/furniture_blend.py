@@ -430,7 +430,7 @@ def table_linden(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Linden'):
     """Linden (brochure): 40 mm top. Near each end a closed rectangular frame: two flat posts (75 x 45) standing on a
     floor rail and joined by a top rail; outer face 160 mm in from the end. A 60 mm apron runs flush with the post
     faces, 20 mm in from the top edge, with a small curved bracket inside each post."""
-    bm = bmesh.new(); t = 0.04; pw, pt = 0.075, 0.045
+    bm = bmesh.new(); t = 0.04; pw, pt = 0.085, 0.06
     _top(bm, w, d, h, t, 0.006)
     fx = w / 2 - 0.16 - pw / 2; fy = d / 2 - 0.02 - pt / 2
     zt = h - t
@@ -438,11 +438,14 @@ def table_linden(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Linden'):
         x = sx * fx
         for sy in (1, -1):
             _box(bm, (x - pw / 2, sy * fy - pt / 2, 0), (x + pw / 2, sy * fy + pt / 2, zt), 0)
-        _box(bm, (x - pw / 2, -fy + pt / 2, 0), (x + pw / 2, fy - pt / 2, 0.055), 0)          # floor rail
+        _box(bm, (x - pw / 2, -fy + pt / 2, 0), (x + pw / 2, fy - pt / 2, 0.07), 0)           # floor rail
         _box(bm, (x - pw / 2, -fy + pt / 2, zt - 0.06), (x + pw / 2, fy - pt / 2, zt), 0)     # top rail
     for sy in (1, -1):
         yo = sy * (fy + pt / 2 - 0.011)
-        _box(bm, (-fx + pw / 2, yo - 0.011, zt - 0.06), (fx - pw / 2, yo + 0.011, zt), 0)
+        _box(bm, (-fx + pw / 2, yo - 0.011, zt - 0.08), (fx - pw / 2, yo + 0.011, zt), 0)
+        for sx in (1, -1):                                       # 45-degree bracket under the apron at each post
+            x0 = sx * (fx - pw / 2)
+            _slab(bm, (x0, yo, zt - 0.08 - 0.045), (x0 - sx * 0.045, yo, zt - 0.08), 0.02, 0.022)
     ob = _finish(name, bm, [wood_mat], bevel=0.0025)
     ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
     return ob
@@ -458,38 +461,38 @@ def _frustum(bm, x, w0, w1, d0, d1, z0, z1, mat=0, x1=None):
         bm.faces.new((vb[i], vb[(i + 1) % 4], vt[(i + 1) % 4], vt[i])).material_index = mat
 
 
-def table_taper(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Taper'):
-    """Taper (brochure): 45 mm top with rounded corners on two solid block legs 200 mm in from the ends. Each leg is
-    340 mm wide under the top and 210 mm at the floor; the inner face slopes, the outer face flares out slightly."""
+def table_taper(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Taper', inset=0.30, thick=0.12):
+    """Taper (brochure): 45 mm top with rounded corners on two solid slab legs that run across the depth of the table.
+    Each slab is 100 mm thick and widens towards the floor: D - 460 mm deep under the top, D - 240 mm at the floor,
+    so the front and back edges lean out. Outer face `inset` in from the end."""
     bm = bmesh.new(); t = 0.045
     _top(bm, w, d, h, t, 0.03)
     for sx in (1, -1):
-        xo_top = sx * (w / 2 - 0.20); xo_bot = sx * (w / 2 - 0.185)
-        _frustum(bm, xo_bot - sx * 0.105, 0.21, 0.34, 0.66, 0.68, 0, h - t, 0, x1=xo_top - sx * 0.17)
+        x = sx * (w / 2 - inset - thick / 2)
+        _frustum(bm, x, thick, thick, d - 0.24, d - 0.46, 0, h - t, 0)
     ob = _finish(name, bm, [wood_mat], bevel=0.008)
     ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
     return ob
 
 
 def table_linea(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Linea'):
-    """Linea (brochure): 25 mm top with large rounded corners and a bevelled edge. Four slim legs lean out strongly
-    towards the ends (top 150 mm in, foot 340 mm in) and stand on a low rectangular rail frame with curved joints;
-    the leg runs past the rail to a small foot."""
-    bm = bmesh.new(); t = 0.025; rr = 0.11
+    """Linea (brochure): 25 mm top with large rounded corners and a bevelled edge. The base has 180-degree symmetry:
+    at the left end the front leg is plumb and the back leg leans out towards the end, at the right end the back
+    leg is plumb and the front leg leans out. A floor rail runs across the depth at each end and a diagonal floor
+    stretcher joins the feet of the two plumb legs. 42 mm square sections."""
+    bm = bmesh.new(); t = 0.025; rr = 0.11; s_ = 0.05
     _prism(bm, _rounded_poly([(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)], rr, 8), h - 0.012, h, 0)
     i = 0.025
     _prism(bm, _rounded_poly([(-w / 2 + i, -d / 2 + i), (w / 2 - i, -d / 2 + i), (w / 2 - i, d / 2 - i), (-w / 2 + i, d / 2 - i)], rr - i, 8), h - t, h - 0.012, 0)
-    xt, xb, y = w / 2 - 0.15, w / 2 - 0.34, d / 2 - 0.09
-    z0, z1 = 0.02, 0.06                                           # rail band
+    xf, xl, y = w / 2 - 0.24, w / 2 - 0.115, d / 2 - 0.12         # feet, leaning-leg tops, leg line
+    zr = 0.045                                                   # rail top
     for sx in (1, -1):
-        for sy in (1, -1):
-            _slab(bm, (sx * xb, sy * y, 0.0), (sx * xt, sy * y, h - t), 0.045, 0.040)
-            # curved joints: short braces from leg to rail on both sides
-    for sy in (1, -1):
-        _box(bm, (-xb, sy * y - 0.017, z0), (xb, sy * y + 0.017, z1), 0)
-    for sx in (1, -1):
-        _box(bm, (sx * xb - 0.017, -y, z0), (sx * xb + 0.017, y, z1), 0)
-    ob = _finish(name, bm, [wood_mat], bevel=0.003)
+        plumb_y, lean_y = (-y, y) if sx < 0 else (y, -y)
+        _slab(bm, (sx * xf, plumb_y, 0), (sx * xf, plumb_y, h - t), s_, s_)
+        _slab(bm, (sx * xf, lean_y, 0.012), (sx * xl, lean_y, h - t), s_, s_)
+        _box(bm, (sx * xf - s_ / 2, -y - s_ / 2, 0.012), (sx * xf + s_ / 2, y + s_ / 2, zr), 0)       # end rail
+    _slab(bm, (-xf, -y, 0.03), (xf, y, 0.03), s_, 0.04)                                             # diagonal stretcher
+    ob = _finish(name, bm, [wood_mat], bevel=0.004)
     ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
     return ob
 
@@ -529,10 +532,10 @@ def table_atlas(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Atlas'):
     for sx in (1, -1):
         node = Vector((sx * nx, 0, nz))
         for sy in (1, -1):
-            _slab(bm, node, (sx * (nx + 0.21), sy * (d / 2 - 0.06), 0), 0.075, 0.052, mat=1)          # legs
-            _slab(bm, node, (sx * (nx + 0.22), sy * (d / 2 - 0.12), h - t), 0.07, 0.048, mat=1)       # arms
+            _slab(bm, node, (sx * (nx + 0.21), sy * (d / 2 - 0.06), 0), 0.085, 0.06, mat=1)          # legs
+            _slab(bm, node, (sx * (nx + 0.22), sy * (d / 2 - 0.12), h - t - 0.035), 0.08, 0.055, mat=1)       # arms
         _box(bm, node - Vector((0.055, 0.06, 0.08)), node + Vector((0.055, 0.06, 0.04)), 1)
-    _box(bm, (-nx, -0.045, nz - 0.07), (nx, 0.045, nz - 0.0), 1)
+    _box(bm, (-nx, -0.05, nz - 0.08), (nx, 0.05, nz), 1)
     ob = _finish(name, bm, [wood_mat, matte_black()], bevel=0.006)
     ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
     return ob
@@ -552,7 +555,7 @@ def table_nord(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Nord'):
     for sx in (1, -1):
         _box(bm, (sx * ax - 0.02 * (sx > 0), -ay, h - t - 0.05), (sx * ax + 0.02 * (sx < 0), ay, h - t), 1)
         for sy in (1, -1):
-            _cyl(bm, (sx * (w / 2 - 0.07), sy * (d / 2 - 0.02), 0), (sx * ix, sy * iy, h - t - 0.05), 0.018, 0.032, seg=24, mat=0)
+            _cyl(bm, (sx * (w / 2 - 0.02), sy * (d / 2 + 0.01), 0), (sx * ix, sy * iy, h - t - 0.05), 0.019, 0.034, seg=24, mat=0)
     ob = _finish(name, bm, [wood_mat, matte_black()], bevel=0.003)
     ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
     return ob
@@ -560,17 +563,19 @@ def table_nord(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Nord'):
 
 def table_haven(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Haven'):
     """Haven (brochure): 45 mm top. At each end two square legs (68 mm) lean out towards the end (top 360 mm in, foot
-    200 mm in), a rail under the top and a low rail at 235 mm join them, and one long stretcher joins the low rails."""
-    bm = bmesh.new(); t = 0.045; s_ = 0.068
+    200 mm in), joined by a rail under the top and a low rail at 235 mm. A centre brace parallel to the legs drops
+    from under the top to the low rail, and one long stretcher joins the two low rails."""
+    bm = bmesh.new(); t = 0.045; s_ = 0.08
     _top(bm, w, d, h, t, 0.004)
-    zt, zr = h - t, 0.235
+    zt, zr = h - t, 0.20
     xt, xf, y = w / 2 - 0.36, w / 2 - 0.20, d / 2 - 0.10
     xr = xf + (xt - xf) * zr / zt
     for sx in (1, -1):
         for sy in (1, -1):
             _slab(bm, (sx * xf, sy * y, 0), (sx * xt, sy * y, zt), s_, s_)
-        _slab(bm, (sx * xr, -y, zr), (sx * xr, y, zr), 0.045, 0.06)                      # low end rail
-        _slab(bm, (sx * xt, -y, zt - 0.04), (sx * xt, y, zt - 0.04), 0.045, 0.08)       # rail under top
+        _slab(bm, (sx * xr, -y, zr), (sx * xr, y, zr), 0.05, 0.06)                          # low end rail
+        _slab(bm, (sx * xt, -y, zt - 0.04), (sx * xt, y, zt - 0.04), 0.045, 0.08)           # rail under top
+        _slab(bm, (sx * xr, 0, zr), (sx * xt, 0, zt - 0.08), 0.055, 0.05)   # centre brace
     _slab(bm, (-xr, 0, zr), (xr, 0, zr), 0.05, 0.055)
     ob = _finish(name, bm, [wood_mat], bevel=0.003)
     ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
