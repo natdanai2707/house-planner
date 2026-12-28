@@ -37,7 +37,7 @@ wd = F.wood()
 seat = os.environ.get('SEAT', 'd6cdbe')
 st = F.felt('seat', tuple(int(seat[i:i + 2], 16) for i in (0, 2, 4)))
 fn = getattr(F, PIECE)
-ob = fn(wd, st) if 'chair' in PIECE else fn(wd)
+ob = fn(wd, st) if 'chair' in PIECE else fn(wd, **({'w': float(os.environ['W'])} if os.environ.get('W') else {}))
 sc.collection.objects.link(ob)
 dims = ob.dimensions
 big = max(dims.x, dims.y)
