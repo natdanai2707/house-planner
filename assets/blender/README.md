@@ -65,3 +65,10 @@ Empty `TABLE_CENTRE` marks the table centre on the floor.
 | `cam_chair` | Close-up of one chair at the table (portrait) |
 
 Previews: `dining_cam_*.jpg` in this folder.
+
+## Dining options: 6 tables × 2 chairs (dining_options.blend)
+
+- Tables (BNGM brochure size 2400 × 1000 × 750): Linden, Taper, Linea, Atlas, Nord, Haven. Each is in its own collection `Table <name>`. Show one at a time.
+- Chairs: `Chairs Curve` and `Chairs Classic`, 6 each, dark walnut with a cream seat.
+- Renders: `dining_options/dining_options_<table>_<chair>_cam_side.jpg`, chair close-ups `dining_options_<chair>_cam_chair.jpg`, contact sheet `dining_options/dining_12_combos.jpg`.
+- Models are built in `tools/bake/furniture_blend.py`. Studio check: `python tools/bake/studio.py OUT <piece> front34 side back34`.
