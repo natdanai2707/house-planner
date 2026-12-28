@@ -27,7 +27,7 @@ def _inp(bsdf, *names):
     return None
 
 
-def wood(name='walnut_dark', dark=(46, 30, 20), mid=(66, 44, 30), light=(86, 60, 42), rough=0.4):
+def wood(name='walnut_dark', dark=(44, 24, 13), mid=(66, 38, 21), light=(86, 52, 30), rough=0.38):
     """Procedural straight-grain hardwood. Grain runs along object X; pass a mapping rotation per part if needed."""
     if name in _M:
         return _M[name]
@@ -35,7 +35,7 @@ def wood(name='walnut_dark', dark=(46, 30, 20), mid=(66, 44, 30), light=(86, 60,
     nt = mt.node_tree; N = nt.nodes; L = nt.links
     bsdf = N['Principled BSDF']
     tc = N.new('ShaderNodeTexCoord'); mp = N.new('ShaderNodeMapping')
-    mp.inputs['Scale'].default_value = (0.8, 22.0, 22.0)          # long streaks along X
+    mp.inputs['Scale'].default_value = (0.5, 6.0, 6.0)          # long streaks along X
     L.new(tc.outputs['Object'], mp.inputs['Vector'])
     wave = N.new('ShaderNodeTexWave'); wave.wave_type = 'BANDS'; wave.bands_direction = 'Y'
     wave.inputs['Scale'].default_value = 1.0; wave.inputs['Distortion'].default_value = 4.0
@@ -43,11 +43,11 @@ def wood(name='walnut_dark', dark=(46, 30, 20), mid=(66, 44, 30), light=(86, 60,
     L.new(mp.outputs['Vector'], wave.inputs['Vector'])
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0; nz.inputs['Detail'].default_value = 10.0
     L.new(mp.outputs['Vector'], nz.inputs['Vector'])
-    mix = N.new('ShaderNodeMix'); mix.data_type = 'FLOAT'; mix.inputs['Factor'].default_value = 0.55
+    mix = N.new('ShaderNodeMix'); mix.data_type = 'FLOAT'; mix.inputs['Factor'].default_value = 0.8
     L.new(wave.outputs['Fac'], mix.inputs['A']); L.new(nz.outputs['Fac'], mix.inputs['B'])
     ramp = N.new('ShaderNodeValToRGB'); E = ramp.color_ramp.elements
-    E[0].position = 0.3; E[0].color = (*_srgb(dark), 1)
-    E[1].position = 0.75; E[1].color = (*_srgb(light), 1)
+    E[0].position = 0.35; E[0].color = (*_srgb(dark), 1)
+    E[1].position = 0.7; E[1].color = (*_srgb(light), 1)
     e = E.new(0.55); e.color = (*_srgb(mid), 1)
     L.new(mix.outputs['Result'], ramp.inputs['Fac'])
     L.new(ramp.outputs['Color'], bsdf.inputs['Base Color'])
@@ -284,4 +284,285 @@ def linear_pendant(wood_mat, length=1.5, drop=1.36, name='Linear pendant'):
         _cyl(bm, (sx * length * 0.3, 0, bz + 0.045), (sx * length * 0.3, 0, -0.02), 0.0015, 0.0015, seg=8, mat=1)
     _box(bm, (-length * 0.33, -0.03, -0.025), (length * 0.33, 0.03, 0), 1)                     # brass canopy
     ob = _finish(name, bm, [wood_mat, brass(), emit()], bevel=0.002)
+    return ob
+
+
+# ---------------------------------------------------------------- owner's shortlist (Dec 2026)
+def _sweep(bm, pts, rn, rb, seg=16, mat=0, centre=(0.0, 0.0), cap=True, sq=None):
+    """Elliptic section swept along a 3D polyline. rn: half-size along the outward horizontal normal (from `centre`),
+    rb: half-size along tangent x normal. rn/rb are lists (one per point)."""
+    P = [Vector(p) for p in pts]; rings = []
+    for i, p in enumerate(P):
+        t = (P[min(i + 1, len(P) - 1)] - P[max(i - 1, 0)]).normalized()
+        n = Vector((p.x - centre[0], p.y - centre[1], 0.0))
+        n = n - t * n.dot(t)
+        n = n.normalized() if n.length > 1e-6 else t.orthogonal().normalized()
+        b = t.cross(n).normalized()
+        e = 1.0 if sq is None else sq[i]                  # 1 = ellipse, <1 = squarer section
+        ring = []
+        for k in range(seg):
+            c, s_ = math.cos(2 * math.pi * k / seg), math.sin(2 * math.pi * k / seg)
+            c = math.copysign(abs(c) ** e, c); s_ = math.copysign(abs(s_) ** e, s_)
+            ring.append(bm.verts.new(p + n * (rn[i] * c) + b * (rb[i] * s_)))
+        rings.append(ring)
+    for i in range(len(rings) - 1):
+        A, B = rings[i], rings[i + 1]
+        for k in range(seg):
+            bm.faces.new((A[k], A[(k + 1) % seg], B[(k + 1) % seg], B[k])).material_index = mat
+    if cap:
+        bm.faces.new(list(reversed(rings[0]))).material_index = mat
+        bm.faces.new(rings[-1]).material_index = mat
+
+
+def _seat(bm, SH, apron, pad_t, front_w, back_w, y0, y1):
+    """Wood seat frame (apron) and an upholstered pad with soft edges."""
+    fr = [(-front_w / 2 + 0.01, y0 + 0.01), (front_w / 2 - 0.01, y0 + 0.01), (back_w / 2 - 0.01, y1 - 0.01), (-back_w / 2 + 0.01, y1 - 0.01)]
+    _prism(bm, _rounded_poly(fr, 0.02), SH - pad_t - apron, SH - pad_t, 0)
+    pd = [(-front_w / 2, y0), (front_w / 2, y0), (back_w / 2, y1), (-back_w / 2, y1)]
+    # pad: three stacked rings so the edge rolls over
+    lo = SH - pad_t
+    rings = [(_rounded_poly(pd, 0.035), lo), (_rounded_poly(pd, 0.035), SH - 0.014)]
+    inner = [(x * 0.96, y0 * 0.96 + (y - y0) * 0.96 if False else y * 0.96 + (y0 + y1) * 0.02) for x, y in pd]
+    rings.append((_rounded_poly(inner, 0.03), SH))
+    vs = [[bm.verts.new((x, y, z)) for x, y in poly] for poly, z in rings]
+    n = len(vs[0])
+    bm.faces.new(list(reversed(vs[0]))).material_index = 1
+    for A, B in zip(vs, vs[1:]):
+        for k in range(n):
+            bm.faces.new((A[k], A[(k + 1) % n], B[(k + 1) % n], B[k])).material_index = 1
+    bm.faces.new(vs[-1]).material_index = 1
+
+
+def _band_profile(i, nh, na, top_back, top_arm, bot_back, bot_arm, t_back, t_arm, w_arm):
+    """Section of the arm/back stroke at index i: returns centre z, rn (horizontal half), rb (vertical half)."""
+    u = (i - nh + 1) / (na + 1)                 # 0..1 along the back arc
+    w = math.sin(math.pi * u) ** 0.8            # 1 at the back centre
+    top = top_arm + (top_back - top_arm) * w
+    bot = bot_arm + (bot_back - bot_arm) * w
+    rn = w_arm + (t_back - w_arm) * min(1, w * 1.6)
+    return (top + bot) / 2, rn, (top - bot) / 2
+
+
+def armchair_curve(wood_mat, seat_mat, name='Armchair'):
+    """Owner's photo chair A: each front leg rakes back as it rises and bends, in one piece, into the arm; the arms run
+    into a thin curved back band; raked back legs meet the band where the arms start; deep apron, cream pad.
+    About W 560 x D 540 x H 750, seat 450, arm 640. Front faces -Y, origin on the floor under the seat centre."""
+    bm = bmesh.new()
+    H, SH = 0.75, 0.45
+    half = []
+    foot, knee = Vector((-0.272, -0.28, 0.0)), Vector((-0.245, -0.185, 0.50))
+    for i in range(8):
+        half.append(foot.lerp(knee, i / 7))
+    R = 0.09                                                     # bend: centre behind and above the knee
+    c = Vector((-0.243, knee.y + R, knee.z))
+    d0 = (knee - c).normalized()
+    for i in range(1, 10):
+        a = (math.pi / 2) * i / 9
+        # rotate from 'forward' (-Y) to 'up' (+Z) in the Y-Z plane
+        half.append(Vector((-0.243, c.y - R * math.cos(a), c.z + R * math.sin(a) * 1.4)))
+    arm_end = Vector((-0.245, 0.06, half[-1].z + 0.01))
+    st = half[-1]
+    for i in range(1, 7):
+        half.append(st.lerp(arm_end, i / 6))
+    na = 25
+    arc = []
+    for i in range(1, na + 1):
+        th = math.pi + math.pi * i / (na + 1)
+        arc.append(Vector((0.245 * math.cos(th), 0.06 - 0.20 * math.sin(th), 0)))
+    pts = half + arc + [Vector((-p.x, p.y, p.z)) for p in reversed(half)]
+    nh = len(half); rn, rb, sq = [], [], []
+    armz = arm_end.z
+    for i, p in enumerate(pts):
+        if nh <= i < nh + na:
+            z, a_, b_ = _band_profile(i, nh, na, H, armz + 0.017, H - 0.11, armz - 0.017, 0.010, 0.017, 0.017)
+            p.z = z; rn.append(a_); rb.append(b_); sq.append(0.75)
+        else:
+            j = i if i < nh else len(pts) - 1 - i
+            r = 0.0135 + 0.0045 * min(1, j / 8)                   # leg thickens towards the bend
+            rn.append(r); rb.append(r); sq.append(1.0)
+    _sweep(bm, [tuple(p) for p in pts], rn, rb, seg=20, mat=0, centre=(0.0, 0.05), sq=sq)
+    for sx in (1, -1):                                           # back legs meet the band at the arm ends
+        _cyl(bm, (sx * 0.25, 0.26, 0), (sx * 0.240, 0.075, armz - 0.005), 0.0135, 0.0185, seg=18, mat=0)
+    _seat(bm, SH, 0.065, 0.05, 0.495, 0.455, -0.215, 0.205)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = _finish(name, bm, [wood_mat, seat_mat], bevel=0.0)
+    ob['size_mm'] = 'W 560 x D 540 x H 750, seat 450, arm 640'
+    return ob
+
+
+def armchair_classic(wood_mat, seat_mat, name='Armchair'):
+    """Owner's photo chair B: plumb round front legs carry a flat arm that runs back and sweeps up into a tall back band
+    with a straight top edge; back legs rake forward to meet the arm; thin apron, thick cream pad.
+    About W 560 x D 520 x H 765, seat 440, arm 665. Front faces -Y, origin on the floor under the seat centre."""
+    bm = bmesh.new()
+    H, SH, armz = 0.765, 0.44, 0.65
+    yb = 0.09                                                      # arms run straight back to here
+    half = [Vector((-0.25, -0.245 + 0.01 * i / 3, armz)) for i in range(4)]
+    for i in range(1, 11):
+        half.append(Vector((-0.25, -0.235 + (yb + 0.235) * i / 10, armz)))
+    na = 29
+    arc = [Vector((0.25 * math.cos(math.pi + math.pi * i / (na + 1)), yb - 0.165 * math.sin(math.pi + math.pi * i / (na + 1)), 0))
+           for i in range(1, na + 1)]
+    pts = half + arc + [Vector((-p.x, p.y, p.z)) for p in reversed(half)]
+    nh = len(half); rn, rb, sq = [], [], []
+    for i, p in enumerate(pts):
+        if nh <= i < nh + na:
+            u = (i - nh + 1) / (na + 1)
+            w = max(0.0, min(1.0, (math.sin(math.pi * u) - 0.2) / 0.5)); w = w * w * (3 - 2 * w)   # flat top, quick wings
+            top = armz + 0.016 + (H - armz - 0.016) * w
+            bot = armz - 0.016 + (H - 0.16 - armz + 0.016) * w
+            p.z = (top + bot) / 2; rb.append((top - bot) / 2); rn.append(0.027 + (0.011 - 0.027) * min(1, w * 1.5)); sq.append(0.55)
+        else:
+            j = i if i < nh else len(pts) - 1 - i
+            rn.append(0.028); rb.append(0.016 if j > 0 else 0.013); sq.append(0.6)
+    _sweep(bm, [tuple(p) for p in pts], rn, rb, seg=24, mat=0, centre=(0.0, 0.06), sq=sq)
+    for sx in (1, -1):
+        _cyl(bm, (sx * 0.255, -0.25, 0), (sx * 0.25, -0.222, armz - 0.01), 0.015, 0.021, seg=18, mat=0)    # front
+        _cyl(bm, (sx * 0.232, 0.275, 0), (sx * 0.25, 0.07, armz - 0.01), 0.0135, 0.0185, seg=18, mat=0)    # back
+    _seat(bm, SH, 0.045, 0.06, 0.48, 0.44, -0.225, 0.195)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    ob = _finish(name, bm, [wood_mat, seat_mat], bevel=0.0)
+    ob['size_mm'] = 'W 560 x D 520 x H 765, seat 440, arm 665'
+    return ob
+
+
+def table_linden(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Linden'):
+    """Linden: 40 mm top; at each end a closed rectangular frame (two square posts, floor rail, top rail) about 240 mm
+    in from the end; slim apron flush with the post faces, with a small curved bracket at each post."""
+    bm = bmesh.new(); t = 0.04; p = 0.09
+    _top(bm, w, d, h, t, 0.006)
+    fx = w / 2 - 0.24 - p / 2; fy = d / 2 - 0.05 - p / 2
+    for sx in (1, -1):
+        x = sx * fx
+        for sy in (1, -1):
+            _box(bm, (x - p / 2, sy * fy - p / 2, p * 0.8), (x + p / 2, sy * fy + p / 2, h - t), 0)          # posts
+        _box(bm, (x - p / 2, -fy - p / 2, 0), (x + p / 2, fy + p / 2, p * 0.8), 0)                             # floor rail
+        _box(bm, (x - p / 2, -fy + p / 2, h - t - 0.06), (x + p / 2, fy - p / 2, h - t), 0)                    # top rail
+    ah = 0.06
+    for sy in (1, -1):
+        yo = sy * (fy + p / 2 - 0.011)
+        _box(bm, (-fx + p / 2, yo - 0.011, h - t - ah), (fx - p / 2, yo + 0.011, h - t), 0)
+    ob = _finish(name, bm, [wood_mat], bevel=0.0025); ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
+    return ob
+
+
+def _frustum(bm, x, w0, w1, d0, d1, z0, z1, mat=0, x1=None):
+    """Block from w0 x d0 at z0 (centre x) to w1 x d1 at z1 (centre x1)."""
+    x1 = x if x1 is None else x1
+    vb = [bm.verts.new((x + sx * w0 / 2, sy * d0 / 2, z0)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    vt = [bm.verts.new((x1 + sx * w1 / 2, sy * d1 / 2, z1)) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    bm.faces.new(list(reversed(vb))).material_index = mat; bm.faces.new(vt).material_index = mat
+    for i in range(4):
+        bm.faces.new((vb[i], vb[(i + 1) % 4], vt[(i + 1) % 4], vt[i])).material_index = mat
+
+
+def table_taper(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Taper'):
+    """Taper: 45 mm top, softly rounded corners, on two solid block legs ~340 mm in from the ends; each leg is 360 mm
+    wide under the top and 240 mm at the floor (the inner face slopes, the outer face is nearly plumb), 620 mm deep."""
+    bm = bmesh.new(); t = 0.045
+    _top(bm, w, d, h, t, 0.03)
+    for sx in (1, -1):
+        xo = sx * (w / 2 - 0.34)                                    # outer face line
+        _frustum(bm, xo - sx * 0.12 + sx * 0.01, 0.24, 0.36, 0.60, 0.62, 0, h - t, 0, x1=xo - sx * 0.18)
+    ob = _finish(name, bm, [wood_mat], bevel=0.006); ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
+    return ob
+
+
+def table_linea(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Linea'):
+    """Linea: 25 mm top with large rounded corners and a thin bevelled edge; four slim square legs leaning out at the
+    top, standing on a floor-level rectangular rail frame."""
+    bm = bmesh.new(); t = 0.025
+    rr = 0.10
+    _prism(bm, _rounded_poly([(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)], rr, 8), h - 0.012, h, 0)
+    i = 0.02
+    _prism(bm, _rounded_poly([(-w / 2 + i, -d / 2 + i), (w / 2 - i, -d / 2 + i), (w / 2 - i, d / 2 - i), (-w / 2 + i, d / 2 - i)], rr - i, 8), h - t, h - 0.012, 0)
+    xt, xb, y = w / 2 - 0.12, w / 2 - 0.20, d / 2 - 0.10
+    for sx in (1, -1):
+        for sy in (1, -1):
+            _slab(bm, (sx * xb, sy * y, 0.0), (sx * xt, sy * y, h - t), 0.045, 0.040)
+    rz = 0.045
+    for sy in (1, -1):
+        _box(bm, (-xb, sy * y - 0.0175, 0), (xb, sy * y + 0.0175, rz), 0)
+    for sx in (1, -1):
+        _box(bm, (sx * xb - 0.0175, -y, 0), (sx * xb + 0.0175, y, rz), 0)
+    ob = _finish(name, bm, [wood_mat], bevel=0.003); ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
+    return ob
+
+
+def matte_black(name='wood_black'):
+    if name in _M:
+        return _M[name]
+    mt = bpy.data.materials.new(name); mt.use_nodes = True
+    b = mt.node_tree.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (0.018, 0.018, 0.02, 1); b.inputs['Roughness'].default_value = 0.55
+    _M[name] = mt
+    return mt
+
+
+def _slab(bm, a, b, sx, sy, mat=0):
+    """Square-section bar from a to b, sx x sy section."""
+    a, b = Vector(a), Vector(b); d = b - a
+    M = Matrix.Translation((a + b) / 2) @ d.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Diagonal((sx, sy, d.length, 1))
+    res = bmesh.ops.create_cube(bm, size=1.0, matrix=M)
+    for v in res['verts']:
+        for f in v.link_faces:
+            f.material_index = mat
+
+
+def _top(bm, w, d, h, t, r=0.006):
+    _prism(bm, _rounded_poly([(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)], r, 2), h - t, h, 0)
+
+
+def table_atlas(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Atlas'):
+    """Atlas: 20 mm wood top with a dark bevelled edge, black base. At each end a node on the centre line about 700 mm
+    in from the end and 500 mm up: two legs splay down to the front and back feet, two arms rise to the top corners,
+    and a long beam joins the two nodes."""
+    bm = bmesh.new(); t = 0.02
+    _prism(bm, _rounded_poly([(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)], 0.012, 2), h - 0.008, h, 0)
+    _prism(bm, _rounded_poly([(-w / 2 + 0.012, -d / 2 + 0.012), (w / 2 - 0.012, -d / 2 + 0.012), (w / 2 - 0.012, d / 2 - 0.012), (-w / 2 + 0.012, d / 2 - 0.012)], 0.01, 2), h - t, h - 0.008, 1)
+    nz = 0.48
+    for sx in (1, -1):
+        node = Vector((sx * (w / 2 - 0.70), 0, nz))
+        for sy in (1, -1):
+            _slab(bm, node, (sx * (w / 2 - 0.47), sy * (d / 2 - 0.10), 0), 0.062, 0.05, mat=1)
+            _slab(bm, node, (sx * (w / 2 - 0.37), sy * (d / 2 - 0.22), h - t), 0.062, 0.05, mat=1)
+        _box(bm, node - Vector((0.05, 0.045, 0.06)), node + Vector((0.05, 0.045, 0.045)), 1)
+    _box(bm, (-(w / 2 - 0.70), -0.03, nz - 0.07), (w / 2 - 0.70, 0.03, nz - 0.005), 1)
+    ob = _finish(name, bm, [wood_mat, matte_black()], bevel=0.004); ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
+    return ob
+
+
+def table_nord(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Nord'):
+    """Nord: 35 mm top with a chamfered underside edge, dark recessed apron, four round tapered legs splayed out towards
+    the corners (top 250 mm in from the end, foot 120 mm)."""
+    bm = bmesh.new(); t = 0.035
+    _prism(bm, _rounded_poly([(-w / 2, -d / 2), (w / 2, -d / 2), (w / 2, d / 2), (-w / 2, d / 2)], 0.01, 2), h - 0.02, h, 0)
+    i = 0.015
+    _prism(bm, _rounded_poly([(-w / 2 + i, -d / 2 + i), (w / 2 - i, -d / 2 + i), (w / 2 - i, d / 2 - i), (-w / 2 + i, d / 2 - i)], 0.01, 2), h - t, h - 0.02, 0)
+    ix, iy = w / 2 - 0.25, d / 2 - 0.12
+    for sy in (1, -1):
+        _box(bm, (-ix, sy * iy - 0.01, h - t - 0.055), (ix, sy * iy + 0.01, h - t), 1)
+    for sx in (1, -1):
+        _box(bm, (sx * ix - 0.01, -iy, h - t - 0.055), (sx * ix + 0.01, iy, h - t), 1)
+        for sy in (1, -1):
+            _cyl(bm, (sx * (w / 2 - 0.10), sy * (d / 2 - 0.04), 0), (sx * ix, sy * iy, h - t), 0.018, 0.03, seg=24, mat=0)
+    ob = _finish(name, bm, [wood_mat, matte_black()], bevel=0.003); ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
+    return ob
+
+
+def table_haven(wood_mat, w=2.4, d=1.0, h=0.75, name='Table Haven'):
+    """Haven: 40 mm top; four square legs (65 mm) leaning out towards the ends (top 480 mm in, foot 310 mm in), an end
+    rail across each pair of legs at 200 mm and one long centre stretcher at the same height."""
+    bm = bmesh.new(); t = 0.045; s = 0.072
+    _top(bm, w, d, h, t, 0.004)
+    zt, zs = h - t, 0.20
+    for sx in (1, -1):
+        for sy in (1, -1):
+            y = sy * (d / 2 - 0.11)
+            _slab(bm, (sx * (w / 2 - 0.31), y, 0), (sx * (w / 2 - 0.48), y, zt), s, s)
+        xs = sx * (w / 2 - 0.31 - 0.17 * zs / zt)                                         # leg centre at rail height
+        _slab(bm, (xs, -(d / 2 - 0.11), zs), (xs, d / 2 - 0.11, zs), 0.045, 0.05)
+        _slab(bm, (sx * (w / 2 - 0.48), -(d / 2 - 0.11), zt - 0.035), (sx * (w / 2 - 0.48), d / 2 - 0.11, zt - 0.035), 0.05, 0.07)
+    _slab(bm, (-(w / 2 - 0.31 - 0.17 * zs / zt), 0, zs), (w / 2 - 0.31 - 0.17 * zs / zt, 0, zs), 0.05, 0.05)
+    ob = _finish(name, bm, [wood_mat], bevel=0.003); ob['size_mm'] = f'{round(w * 1000)} x {round(d * 1000)} x {round(h * 1000)}'
     return ob

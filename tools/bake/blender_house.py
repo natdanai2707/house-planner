@@ -572,24 +572,53 @@ SCENES = {
 }
 
 
+# owner's shortlist (Dec 2026): curved-arm chair, cream seat; tables Linden / Taper / Linea at 2400 x 1000 (catalogue size)
+SCENES['dining_options'] = dict(SCENES['dining'], **{
+    'title': 'ห้องทานข้าว (fl1_dining) · โต๊ะ 6 แบบ (Linden Taper Linea Atlas Nord Haven) 2400x1000 x เก้าอี้ 2 แบบ (Curve Classic) เบาะครีม ไม้วอลนัทเข้ม',
+    'dining_set': {'table': {'at': [1900, 4125], 'w': 2400, 'd': 1000, 'h': 750},
+                   'tables': {'Linden': 'table_linden', 'Taper': 'table_taper', 'Linea': 'table_linea',
+                              'Atlas': 'table_atlas', 'Nord': 'table_nord', 'Haven': 'table_haven'},
+                   'chair_sets': {'Curve': 'armchair_curve', 'Classic': 'armchair_classic'}, 'seat_mat': 'seat_fabric_cream', 'seat_rgb': [226, 219, 204],
+                   'chairs': [[1200, 3395, 0], [1900, 3395, 0], [2600, 3395, 0], [1200, 4855, 180], [1900, 4855, 180], [2600, 4855, 180]],
+                   'pendant': {'at': [1900, 4125], 'ceiling': 3300, 'drop': 1360, 'len': 1500}},
+    'cameras': dict(SCENES['dining']['cameras'], cam_side={'pos': [3750, 2700], 'look': [1500, 4500], 'eye': 1500, 'look_eye': 900, 'fov_h': 72, 'w': 1600, 'h': 1100}),
+    'variant_cams': ['cam_side'],
+})
+
+
 def build_dining_set(A, coll):
     import importlib.util
     spec = importlib.util.spec_from_file_location('furniture_blend', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'furniture_blend.py'))
     F = importlib.util.module_from_spec(spec); spec.loader.exec_module(F)
     D = A['dining_set']; fz = A['floor_mm'] / 1000
-    wd = F.wood(); st = F.felt()
+    wd = F.wood()
+    st = F.felt(D.get('seat_mat', 'seat_felt_green'), tuple(D.get('seat_rgb', (74, 88, 52))))
     t = D['table']
-    tb = F.dining_table(wd, t['w'] / 1000, t['d'] / 1000, t['h'] / 1000)
-    tb.location = (t['at'][0] / 1000, -t['at'][1] / 1000, fz); coll.objects.link(tb)
-    proto = None
-    for i, (x, y, rot) in enumerate(D['chairs']):
-        if proto is None:
-            proto = F.armchair_bentwood(wd, st, name='Armchair')
-            ob = proto
-        else:
-            ob = proto.copy(); ob.name = f'Armchair.{i:03d}'   # linked duplicate: edit one mesh, all chairs follow
-        ob.location = (x / 1000, -y / 1000, fz); ob.rotation_euler = (0, 0, math.radians(rot))
-        coll.objects.link(ob)
+    tables = D.get('tables') or {'Dining table': 'dining_table'}
+    for i, (tname, fn) in enumerate(tables.items()):
+        tc = coll if len(tables) == 1 else bpy.data.collections.new('Table ' + tname)
+        if tc is not coll:
+            coll.children.link(tc)
+            if i:
+                tc.hide_render = True; tc.hide_viewport = True   # one table at a time: toggle the collections
+        tb = getattr(F, fn)(wd, t['w'] / 1000, t['d'] / 1000, t['h'] / 1000, name='Table ' + tname)
+        tb.location = (t['at'][0] / 1000, -t['at'][1] / 1000, fz); tc.objects.link(tb)
+    sets = D.get('chair_sets') or {'': D.get('chair', 'armchair_bentwood')}
+    for k, (cname, fn) in enumerate(sets.items()):
+        cc = coll if len(sets) == 1 else bpy.data.collections.new('Chairs ' + cname)
+        if cc is not coll:
+            coll.children.link(cc)
+            if k:
+                cc.hide_render = True; cc.hide_viewport = True
+        proto = None
+        for i, (x, y, rot) in enumerate(D['chairs']):
+            nm = ('Armchair ' + cname).strip()
+            if proto is None:
+                proto = getattr(F, fn)(wd, st, name=nm); ob = proto
+            else:
+                ob = proto.copy(); ob.name = f'{nm}.{i:03d}'   # linked duplicate: edit one mesh, all chairs follow
+            ob.location = (x / 1000, -y / 1000, fz); ob.rotation_euler = (0, 0, math.radians(rot))
+            cc.objects.link(ob)
     p = D['pendant']
     pd = F.linear_pendant(wd, p['len'] / 1000, p['drop'] / 1000)
     pd.location = (p['at'][0] / 1000, -p['at'][1] / 1000, p['ceiling'] / 1000); coll.objects.link(pd)
@@ -689,12 +718,40 @@ def cmd_scene(name):
     if os.environ.get('PREVIEW'):
         sc.cycles.samples = int(os.environ.get('SPP', '64'))
         sc.render.resolution_percentage = int(os.environ.get('PCT', '50'))
-        for cn in A['cameras']:
+        sc.render.image_settings.file_format = 'PNG'
+        tcols = [c for c in bpy.data.collections if c.name.startswith('Table ')]
+        ccols = [c for c in bpy.data.collections if c.name.startswith('Chairs ')] or [None]
+        only = os.environ.get('ONLY', '')
+        if tcols and A.get('variant_cams'):
+            for ch in ccols:
+                for o in ccols:
+                    if o: o.hide_render = o is not ch
+                for c in tcols:
+                    tag = c.name[6:].lower() + ('_' + ch.name[7:].lower() if ch else '')
+                    if only and only not in tag:
+                        continue
+                    for o in tcols:
+                        o.hide_render = o is not c
+                    for cn in A['variant_cams']:
+                        sc.camera = bpy.data.objects[cn]
+                        sc.render.filepath = os.path.join(OUT, f"{name}_{tag}_{cn}.png")
+                        t = time.time(); bpy.ops.render.render(write_still=True); log('preview', tag, cn, round(time.time() - t), 's')
+                # chair close-up for this chair
+                for cn in [x for x in os.environ.get('CAMS', 'cam_chair').split(',') if x]:
+                    sc.camera = bpy.data.objects[cn]
+                    sc.render.filepath = os.path.join(OUT, f"{name}_{ch.name[7:].lower() if ch else ''}_{cn}.png")
+                    t = time.time(); bpy.ops.render.render(write_still=True); log('preview', cn, round(time.time() - t), 's')
+            for o in tcols:
+                o.hide_render = o is not tcols[0]
+            for o in ccols:
+                if o: o.hide_render = o is not ccols[0]
+            cams = []
+        else:
+            cams = list(A['cameras'])
+        for cn in cams:
             sc.camera = bpy.data.objects[cn]
             sc.render.filepath = os.path.join(OUT, f'{name}_{cn}.png')
-            sc.render.image_settings.file_format = 'PNG'
             t = time.time(); bpy.ops.render.render(write_still=True); log('preview', cn, round(time.time() - t), 's')
-
 
 if CMD == 'sky':
     cmd_sky()
